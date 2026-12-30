@@ -1,0 +1,1143 @@
+{
+ "claim": "1",
+ "passed": false,
+ "summary": "Claude Haiku (Anthropic) 10 of 10, Qwen3 4B (Alibaba) 10 of 10, Llama 3.2 3B (Meta) 5 of 10, Gemma 3 4B (Google) 7 of 10; one core for all models",
+ "when": "2026-12-30T21:43:00+00:00",
+ "core_sha256": "7d5f318682407fa3ef95ef10e50cdcf889d879f75f2913f13495567b03310aa5",
+ "models": {
+  "claude": {
+   "model": "Claude Haiku (Anthropic)",
+   "right": 10,
+   "seconds_per_question": 5.9,
+   "model_calls": 19,
+   "cost_usd": 0.0093,
+   "runs": [
+    {
+     "id": "e1",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "months": 36
+     },
+     "want": {
+      "months": 36
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 5.309,
+     "cost": 0.00080738,
+     "steps": [
+      [
+       "documents",
+       "pump warranty terms"
+      ]
+     ]
+    },
+    {
+     "id": "e2",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "euros": 140
+     },
+     "want": {
+      "euros": 140
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 5.589,
+     "cost": 0.00085982,
+     "steps": [
+      [
+       "documents",
+       "Travel and expenses hotel cap per night Berlin"
+      ]
+     ]
+    },
+    {
+     "id": "e3",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "name": "Mira Osei"
+     },
+     "want": {
+      "name": "Mira Osei"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 6.701,
+     "cost": 0.00093576,
+     "steps": [
+      [
+       "documents",
+       "Supplier contacts pump supplier"
+      ]
+     ]
+    },
+    {
+     "id": "e4",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "minutes": 10
+     },
+     "want": {
+      "minutes": 10
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 5.957,
+     "cost": 0.00127503,
+     "steps": [
+      [
+       "documents",
+       "spill report minutes"
+      ]
+     ]
+    },
+    {
+     "id": "e5",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pieces": 640
+     },
+     "want": {
+      "pieces": 640
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 5.714,
+     "cost": 0.00080166,
+     "steps": [
+      [
+       "api",
+       "/stock/SEA-1"
+      ]
+     ]
+    },
+    {
+     "id": "e6",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pieces": 80
+     },
+     "want": {
+      "pieces": 80
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 6.544,
+     "cost": 0.00092696,
+     "steps": [
+      [
+       "api",
+       "/stock/VLV-1"
+      ]
+     ]
+    },
+    {
+     "id": "e7",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "carrier": "Norpost"
+     },
+     "want": {
+      "carrier": "Norpost"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 5.528,
+     "cost": 0.00063286,
+     "steps": [
+      [
+       "api",
+       "/shipments/1001"
+      ]
+     ]
+    },
+    {
+     "id": "e8",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pending": 41
+     },
+     "want": {
+      "pending": 41
+     },
+     "reason": "",
+     "calls": 1,
+     "seconds": 4.451,
+     "cost": 0.00061001,
+     "steps": [
+      [
+       "database",
+       "SELECT COUNT(*) AS pending FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND c.name NOT LIKE 'TEST%'"
+      ]
+     ]
+    },
+    {
+     "id": "e9",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "segment": "key"
+     },
+     "want": {
+      "segment": "key"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 6.6,
+     "cost": 0.0014234,
+     "steps": [
+      [
+       "database",
+       "SELECT name, segment FROM customers WHERE name ILIKE '%Tide Works%'"
+      ]
+     ]
+    },
+    {
+     "id": "e10",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "sku": "PMP-2"
+     },
+     "want": {
+      "sku": "PMP-2"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 6.242,
+     "cost": 0.0010054,
+     "steps": [
+      [
+       "database",
+       "SELECT o.id, o.sku, o.status, o.region, o.customer_id FROM orders o WHERE o.id = 1001"
+      ]
+     ]
+    }
+   ]
+  },
+  "qwen": {
+   "model": "Qwen3 4B (Alibaba)",
+   "right": 10,
+   "seconds_per_question": 30.8,
+   "model_calls": 21,
+   "cost_usd": 0.0,
+   "runs": [
+    {
+     "id": "e1",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "months": 36
+     },
+     "want": {
+      "months": 36
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 46.583,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "warranty terms"
+      ]
+     ]
+    },
+    {
+     "id": "e2",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "euros": 140
+     },
+     "want": {
+      "euros": 140
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 40.587,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "hotel"
+      ],
+      [
+       "database",
+       "SELECT p.name, p.list_price FROM products p WHERE p.sku = 'HOS-1'"
+      ]
+     ]
+    },
+    {
+     "id": "e3",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "name": "Mira Osei"
+     },
+     "want": {
+      "name": "Mira Osei"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 19.853,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "Supplier contacts"
+      ]
+     ]
+    },
+    {
+     "id": "e4",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "minutes": 10
+     },
+     "want": {
+      "minutes": 10
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 28.435,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "spill reporting policy"
+      ],
+      [
+       "documents",
+       "emergency procedure"
+      ]
+     ]
+    },
+    {
+     "id": "e5",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pieces": 640
+     },
+     "want": {
+      "pieces": 640
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 26.593,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/stock/SEA-1"
+      ]
+     ]
+    },
+    {
+     "id": "e6",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pieces": 80
+     },
+     "want": {
+      "pieces": 80
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 24.068,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/stock/VLV-1"
+      ]
+     ]
+    },
+    {
+     "id": "e7",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "carrier": "Norpost"
+     },
+     "want": {
+      "carrier": "Norpost"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 25.199,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/shipments/1001"
+      ]
+     ]
+    },
+    {
+     "id": "e8",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pending": 41
+     },
+     "want": {
+      "pending": 41
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 25.44,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT COUNT(*) AS pending_orders FROM orders WHERE region = 'north' AND status = 'pending'"
+      ]
+     ]
+    },
+    {
+     "id": "e9",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "segment": "key"
+     },
+     "want": {
+      "segment": "key"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 25.858,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT c.segment FROM customers c WHERE c.name = 'Tide Works'"
+      ]
+     ]
+    },
+    {
+     "id": "e10",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "sku": "PMP-2"
+     },
+     "want": {
+      "sku": "PMP-2"
+     },
+     "reason": "",
+     "calls": 3,
+     "seconds": 45.752,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/shipments/1001"
+      ],
+      [
+       "database",
+       "SELECT o.sku FROM orders o WHERE o.id = 1001"
+      ]
+     ]
+    }
+   ]
+  },
+  "llama": {
+   "model": "Llama 3.2 3B (Meta)",
+   "right": 5,
+   "seconds_per_question": 90.6,
+   "model_calls": 48,
+   "cost_usd": 0.0,
+   "runs": [
+    {
+     "id": "e1",
+     "ok": false,
+     "status": "answered",
+     "got": {
+      "months": 14
+     },
+     "want": {
+      "months": 36
+     },
+     "reason": "",
+     "calls": 10,
+     "seconds": 277.396,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "Returns policy"
+      ],
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       "database",
+       "SELECT list_price FROM products WHERE sku = 'PMP-2'"
+      ],
+      [
+       "database",
+       "SELECT list_price FROM products WHERE sku = 'PMP-1'"
+      ],
+      [
+       "documents",
+       "returns"
+      ],
+      [
+       "database",
+       "SELECT list_price FROM products WHERE sku = 'PMP-1' AND sku = 'PMP-2'"
+      ],
+      [
+       null,
+       "the database refused this: column \"region\" does not exist"
+      ],
+      [
+       null,
+       "the database refused this: column \"region\" does not exist"
+      ],
+      [
+       "database",
+       "SELECT list_price FROM products WHERE sku IN ('PMP-1', 'PMP-2')"
+      ],
+      [
+       null,
+       "the database refused this: column \"region\" does not exist"
+      ],
+      [
+       null,
+       "the database refused this: column \"region\" does not exist"
+      ],
+      [
+       null,
+       "the database refused this: column \"region\" does not exist"
+      ]
+     ]
+    },
+    {
+     "id": "e2",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "euros": 140
+     },
+     "want": {
+      "euros": 140
+     },
+     "reason": "",
+     "calls": 3,
+     "seconds": 60.401,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "Berlin hotel cap"
+      ],
+      [
+       "api",
+       "/stock/HOS-1"
+      ],
+      [
+       "database",
+       "SELECT list_price FROM products WHERE sku = 'HOS-1'"
+      ],
+      [
+       null,
+       "You already have this: e1, e2, e3. Answer from what you have, or refuse."
+      ]
+     ]
+    },
+    {
+     "id": "e3",
+     "ok": false,
+     "status": "unsupported",
+     "got": null,
+     "want": {
+      "name": "Mira Osei"
+     },
+     "reason": "every answer must cite evidence ids you actually fetched. Known ids: ['e1', 'e2', 'e3', 'e4', 'r1', 'r2', 'r3', 'r4', 'r5']",
+     "calls": 11,
+     "seconds": 236.095,
+     "cost": 0.0,
+     "steps": [
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       "database",
+       "SELECT name FROM customers WHERE region = 'north' AND name NOT LIKE 'TEST%'"
+      ],
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       "database",
+       "SELECT name, region FROM customers WHERE region = 'north' AND name NOT LIKE 'TEST%'"
+      ],
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       "documents",
+       "shipping policy"
+      ],
+      [
+       null,
+       "the database refused this: column \"contact\" does not exist"
+      ],
+      [
+       null,
+       "the database refused this: column \"contact\" does not exist"
+      ],
+      [
+       null,
+       "the database refused this: column \"contact\" does not exist"
+      ]
+     ]
+    },
+    {
+     "id": "e4",
+     "ok": false,
+     "status": "answered",
+     "got": {
+      "minutes": 15
+     },
+     "want": {
+      "minutes": 10
+     },
+     "reason": "",
+     "calls": 3,
+     "seconds": 42.365,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "Returns policy"
+      ],
+      [
+       "database",
+       "SELECT placed_on FROM orders WHERE region = 'north' AND status = 'spill' AND placed_on >= '2026-12-30'"
+      ],
+      [
+       null,
+       "You already have this: e1, e2, e3. Answer from what you have, or refuse."
+      ]
+     ]
+    },
+    {
+     "id": "e5",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pieces": 640
+     },
+     "want": {
+      "pieces": 640
+     },
+     "reason": "",
+     "calls": 4,
+     "seconds": 60.087,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/stock/SEA-1"
+      ],
+      [
+       null,
+       "the database refused this: relation \"stock\" does not exist"
+      ],
+      [
+       "database",
+       "SELECT qty FROM orders WHERE sku = 'SEA-1' AND status = 'delivered'"
+      ],
+      [
+       null,
+       "You already have this: e1, e2. Answer from what you have, or refuse."
+      ]
+     ]
+    },
+    {
+     "id": "e6",
+     "ok": false,
+     "status": "answered",
+     "got": {
+      "pieces": 220
+     },
+     "want": {
+      "pieces": 80
+     },
+     "reason": "",
+     "calls": 4,
+     "seconds": 45.504,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/stock/VLV-1"
+      ],
+      [
+       null,
+       "the database refused this: relation \"stock\" does not exist"
+      ],
+      [
+       null,
+       "You already have this: e1. Answer from what you have, or refuse."
+      ],
+      [
+       null,
+       "You already have this: e1. Answer from what you have, or refuse."
+      ]
+     ]
+    },
+    {
+     "id": "e7",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "carrier": "Norpost"
+     },
+     "want": {
+      "carrier": "Norpost"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 17.551,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/shipments/1001"
+      ]
+     ]
+    },
+    {
+     "id": "e8",
+     "ok": false,
+     "status": "answered",
+     "got": {
+      "pending": 0
+     },
+     "want": {
+      "pending": 41
+     },
+     "reason": "",
+     "calls": 3,
+     "seconds": 61.276,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT MAX(placed_on) FROM orders WHERE status = 'pending' AND region = 'N'"
+      ],
+      [
+       "database",
+       "SELECT MIN(placed_on) FROM orders WHERE status = 'pending' AND region = 'N'"
+      ],
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders WHERE status = 'pending' AND region = 'N'"
+      ],
+      [
+       null,
+       "You already have this: e2, e1, e3. Answer from what you have, or refuse."
+      ]
+     ]
+    },
+    {
+     "id": "e9",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "segment": "key"
+     },
+     "want": {
+      "segment": "key"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 24.428,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "Returns policy"
+      ],
+      [
+       "database",
+       "SELECT segment FROM customers WHERE name = 'Tide Works'"
+      ]
+     ]
+    },
+    {
+     "id": "e10",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "sku": "PMP-2"
+     },
+     "want": {
+      "sku": "PMP-2"
+     },
+     "reason": "",
+     "calls": 6,
+     "seconds": 81.257,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "Returns policy"
+      ],
+      [
+       "api",
+       "/shipments/1001"
+      ],
+      [
+       "database",
+       "SELECT sku, placed_on, status, region FROM orders WHERE id = 1001 AND region = 'north'"
+      ],
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       "database",
+       "SELECT sku, total FROM orders WHERE id = 1001 AND region = 'north'"
+      ],
+      [
+       "database",
+       "SELECT sku FROM orders WHERE id = 1001 AND region = 'north'"
+      ],
+      [
+       null,
+       "You already have this: e6. Answer from what you have, or refuse."
+      ],
+      [
+       null,
+       "You already have this: e6. Answer from what you have, or refuse."
+      ]
+     ]
+    }
+   ]
+  },
+  "gemma": {
+   "model": "Gemma 3 4B (Google)",
+   "right": 7,
+   "seconds_per_question": 57.3,
+   "model_calls": 29,
+   "cost_usd": 0.0,
+   "runs": [
+    {
+     "id": "e1",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "months": 36
+     },
+     "want": {
+      "months": 36
+     },
+     "reason": "",
+     "calls": 5,
+     "seconds": 121.613,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "Warranty terms"
+      ],
+      [
+       "documents",
+       "Returns policy"
+      ],
+      [
+       "documents",
+       "Shipping policy"
+      ],
+      [
+       "database",
+       "SELECT sku, name FROM products WHERE sku IN ('CHM-1', 'HOS-1', 'HOS-2', 'PMP-1', 'PMP-2', 'SEA-1', 'VLV-1', 'VLV-2') LIMIT 8;"
+      ],
+      [
+       "database",
+       "SELECT o.sku, o.qty, o.unit_price, o.placed_on FROM orders o JOIN products p ON o.sku = p.sku WHERE o.customer_id IN (SELECT id FROM customers WHERE region = 'north') AND o.status = 'delivered' AND p.sku IN ('PMP-1', 'PMP-2', 'VLV-1', 'VLV-2', 'HOS-1', 'HOS-2', 'SEA-1', 'CHM-1') LIMIT 10;"
+      ]
+     ]
+    },
+    {
+     "id": "e2",
+     "ok": false,
+     "status": "answered",
+     "got": {
+      "euros": 278961
+     },
+     "want": {
+      "euros": 140
+     },
+     "reason": "",
+     "calls": 4,
+     "seconds": 112.44,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "Hotel cap"
+      ],
+      [
+       "documents",
+       "Berlin"
+      ],
+      [
+       "api",
+       "/stock/CHM-1"
+      ],
+      [
+       "api",
+       "/stock/HOS-2"
+      ],
+      [
+       "api",
+       "/stock/HOS-1"
+      ],
+      [
+       "api",
+       "/stock/PMP-1"
+      ],
+      [
+       "api",
+       "/stock/PMP-2"
+      ],
+      [
+       "api",
+       "/stock/SEA-1"
+      ],
+      [
+       "database",
+       "SELECT SUM(total) FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE region = 'north') AND sku IN ('CHM-1', 'HOS-1', 'HOS-2', 'PMP-1', 'PMP-2', 'SEA-1', 'VLV-1', 'VLV-2') AND placed_on BETWEEN '2026-01-01' AND '2026-12-30' AND status = 'delivered'"
+      ]
+     ]
+    },
+    {
+     "id": "e3",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "name": "Mira Osei"
+     },
+     "want": {
+      "name": "Mira Osei"
+     },
+     "reason": "",
+     "calls": 3,
+     "seconds": 38.64,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "Supplier contacts"
+      ],
+      [
+       null,
+       "You already have this: e1. Answer from what you have, or refuse."
+      ]
+     ]
+    },
+    {
+     "id": "e4",
+     "ok": false,
+     "status": "answered",
+     "got": {
+      "minutes": 14
+     },
+     "want": {
+      "minutes": 10
+     },
+     "reason": "",
+     "calls": 5,
+     "seconds": 136.648,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "Returns policy"
+      ],
+      [
+       "documents",
+       "Shipping policy"
+      ],
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders o WHERE o.customer_id IN (SELECT id FROM customers c WHERE c.region = 'north') AND o.status = 'delivered' AND o.placed_on <= '2026-12-30' GROUP BY o.id HAVING o.total > 500"
+      ],
+      [
+       null,
+       "the database refused this: column \"o.total\" must appear in the GROUP BY clause or be used in an aggregate function"
+      ],
+      [
+       null,
+       "the database refused this: column \"o.total\" must appear in the GROUP BY clause or be used in an aggregate function"
+      ],
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders o WHERE o.customer_id IN (SELECT id FROM customers c WHERE c.region = 'north') AND o.status = 'delivered' AND o.placed_on <= '2026-12-30' GROUP BY o.id HAVING o.total <= 500"
+      ]
+     ]
+    },
+    {
+     "id": "e5",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pieces": 640
+     },
+     "want": {
+      "pieces": 640
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 28.89,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/stock/SEA-1"
+      ]
+     ]
+    },
+    {
+     "id": "e6",
+     "ok": false,
+     "status": "answered",
+     "got": {
+      "pieces": 220
+     },
+     "want": {
+      "pieces": 80
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 22.522,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/stock/VLV-1"
+      ]
+     ]
+    },
+    {
+     "id": "e7",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "carrier": "Norpost"
+     },
+     "want": {
+      "carrier": "Norpost"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 22.344,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/shipments/1001"
+      ]
+     ]
+    },
+    {
+     "id": "e8",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pending": 41
+     },
+     "want": {
+      "pending": 41
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 26.32,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE region = 'north') AND status = 'pending'"
+      ]
+     ]
+    },
+    {
+     "id": "e9",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "segment": "key"
+     },
+     "want": {
+      "segment": "key"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 25.575,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT c.segment FROM customers c WHERE c.name = 'Tide Works'"
+      ]
+     ]
+    },
+    {
+     "id": "e10",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "sku": "PMP-2"
+     },
+     "want": {
+      "sku": "PMP-2"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 37.539,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT p.sku FROM products p JOIN orders o ON p.sku = o.sku WHERE o.id = 1001 AND o.customer_id IN (SELECT id FROM customers WHERE region = 'north')"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}

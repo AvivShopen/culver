@@ -1,31 +1,9 @@
 {
  "claim": "2",
  "passed": true,
- "summary": "19 of 20 right, 8 of 8 mixed; 1 wrong answers given as if right; average $0.0013, 2.4 model calls, 12.5 s per question",
- "when": "2026-12-30T16:46:10+00:00",
- "wrong": [
-  {
-   "id": "db4",
-   "ok": false,
-   "status": "answered",
-   "got": {
-    "customer": "Iron Works (customer id 10, region N) was the biggest customer by revenue in 2025, with \u20ac54,645 from delivered orders placed in 2025."
-   },
-   "want": {
-    "customer": "Iron Works"
-   },
-   "reason": "",
-   "calls": 2,
-   "seconds": 16.264,
-   "cost": 0.0013215800000000002,
-   "steps": [
-    [
-     "database",
-     "SELECT c.id, c.name, c.region, ROUND(SUM(o.total)) AS revenue_eur FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2025-01-01' AND o.placed_on < DATE '2026-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name, c.region ORDER BY revenue_"
-    ]
-   ]
-  }
- ],
+ "summary": "20 of 20 right, 8 of 8 mixed; 0 wrong answers given as if right; average $0.0015, 2.1 model calls, 7.9 s per question",
+ "when": "2026-12-30T21:13:11+00:00",
+ "wrong": [],
  "runs": [
   {
    "id": "db1",
@@ -38,13 +16,13 @@
     "revenue": 24370
    },
    "reason": "",
-   "calls": 2,
-   "seconds": 13.219,
-   "cost": 0.0017967399999999998,
+   "calls": 1,
+   "seconds": 5.95,
+   "cost": 0.0010766,
    "steps": [
     [
      "database",
-     "SELECT o.id, o.total, o.placed_on, o.status, o.region, c.name FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.region = 'north' AND o.status = 'delivered' AND o.placed_on BETWEEN '2026-04-01' AND '2026-06-30' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')"
+     "SELECT ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.region = 'north' AND o.status = 'delivered' AND o.placed_on >= DATE '2026-04-01' AND o.placed_on < DATE '2026-07-01' AND UPPER(c.name) NOT LIKE 'TEST%'"
     ]
    ]
   },
@@ -60,12 +38,12 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 12.082,
-   "cost": 0.0010473,
+   "seconds": 8.27,
+   "cost": 0.00150569,
    "steps": [
     [
      "database",
-     "SELECT o.region, COUNT(*) AS pending_orders FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%' GROUP BY o.region ORDER BY o.region"
+     "SELECT COUNT(*) AS pending_orders FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'south' AND COALESCE(c.name, '') NOT LIKE 'TEST%'"
     ]
    ]
   },
@@ -83,33 +61,33 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 10.716,
-   "cost": 0.00105304,
+   "seconds": 8.444,
+   "cost": 0.00172311,
    "steps": [
     [
      "database",
-     "SELECT o.region, ROUND(SUM(o.total)) AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-05-01' AND o.placed_on < DATE '2026-06-01' AND c.name NOT LIKE 'TEST%' GROUP BY o.region ORDER BY revenue DESC;"
+     "SELECT CASE o.region WHEN 'north' THEN 'N' WHEN 'south' THEN 'S' WHEN 'west' THEN 'W' END AS region, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-05-01' AND o.placed_on < DATE '2026-06-01' AN"
     ]
    ]
   },
   {
    "id": "db4",
-   "ok": false,
+   "ok": true,
    "status": "answered",
    "got": {
-    "customer": "Iron Works (customer id 10, region N) was the biggest customer by revenue in 2025, with \u20ac54,645 from delivered orders placed in 2025."
+    "customer": "Iron Works"
    },
    "want": {
     "customer": "Iron Works"
    },
    "reason": "",
    "calls": 2,
-   "seconds": 16.264,
-   "cost": 0.0013215800000000002,
+   "seconds": 8.597,
+   "cost": 0.001601,
    "steps": [
     [
      "database",
-     "SELECT c.id, c.name, c.region, ROUND(SUM(o.total)) AS revenue_eur FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2025-01-01' AND o.placed_on < DATE '2026-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name, c.region ORDER BY revenue_"
+     "SELECT c.name AS customer, ROUND(SUM(o.total))::int AS revenue_eur FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2025-01-01' AND o.placed_on < DATE '2026-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY SUM(o.total) DESC"
     ]
    ]
   },
@@ -125,12 +103,12 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 8.915,
-   "cost": 0.0008162,
+   "seconds": 5.456,
+   "cost": 0.00087372,
    "steps": [
     [
      "documents",
-     "hotel cap per night Paris"
+     "Travel and expenses hotel cap per night Paris"
     ]
    ]
   },
@@ -146,12 +124,12 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 8.62,
-   "cost": 0.00078936,
+   "seconds": 5.27,
+   "cost": 0.00081208,
    "steps": [
     [
      "documents",
-     "valve warranty months"
+     "Warranty terms valve months"
     ]
    ]
   },
@@ -167,12 +145,16 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 8.02,
-   "cost": 0.00086282,
+   "seconds": 7.64,
+   "cost": 0.00140084,
    "steps": [
     [
      "documents",
-     "pay band B"
+     "Pay bands"
+    ],
+    [
+     "images",
+     "paychart| What is the top of pay band B?"
     ]
    ]
   },
@@ -188,8 +170,8 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 8.868,
-   "cost": 0.0008418400000000001,
+   "seconds": 5.308,
+   "cost": 0.00112403,
    "steps": [
     [
      "api",
@@ -209,8 +191,8 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 7.197,
-   "cost": 0.00077162,
+   "seconds": 5.326,
+   "cost": 0.00111181,
    "steps": [
     [
      "api",
@@ -230,12 +212,12 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 9.855,
-   "cost": 0.0008133400000000001,
+   "seconds": 7.682,
+   "cost": 0.00142661,
    "steps": [
     [
      "images",
-     "note-7 | how many pieces were received"
+     "note-7|how many pieces were received, read the quantity on the scanned delivery note"
     ]
    ]
   },
@@ -251,12 +233,12 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 10.678,
-   "cost": 0.00102403,
+   "seconds": 7.761,
+   "cost": 0.00140442,
    "steps": [
     [
      "images",
-     "whiteboard | What is the promo price shown for VLV-2?"
+     "whiteboard | promo price shown for VLV-2"
     ]
    ]
   },
@@ -265,7 +247,7 @@
    "ok": true,
    "status": "answered",
    "got": {
-    "month": "May 2026",
+    "month": "May",
     "visitors": 640
    },
    "want": {
@@ -274,12 +256,12 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 11.077,
-   "cost": 0.0008535400000000001,
+   "seconds": 9.188,
+   "cost": 0.00206438,
    "steps": [
     [
      "images",
-     "visitors | Which month in 2026 had the most shop visitors, and how many visitors were there that month? Please list the visitors per month."
+     "visitors | Read the chart of shop visitors per month in 2026. Which month had the most visitors, and how many visitors did it have? Give the visitor count for every month shown."
     ]
    ]
   },
@@ -294,17 +276,17 @@
     "percent": 7
    },
    "reason": "",
-   "calls": 3,
-   "seconds": 11.932,
-   "cost": 0.00133855,
+   "calls": 2,
+   "seconds": 5.682,
+   "cost": 0.00135751,
    "steps": [
     [
      "documents",
-     "North Marine standing discount"
+     "Discount table standing discount North Marine"
     ],
     [
      "database",
-     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%North Marine%'"
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%North Marine%' AND name NOT LIKE 'TEST%'"
     ]
    ]
   },
@@ -324,12 +306,12 @@
    },
    "reason": "",
    "calls": 3,
-   "seconds": 13.83,
-   "cost": 0.00169001,
+   "seconds": 10.553,
+   "cost": 0.00217456,
    "steps": [
     [
      "database",
-     "SELECT o.id, o.customer_id, o.placed_on, o.status, c.name FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name ILIKE 'North Farm%' AND c.name NOT ILIKE 'TEST%' ORDER BY o.placed_on DESC, o.id DESC LIMIT 5"
+     "SELECT o.id AS order_id, c.name AS customer_name, o.placed_on, o.status FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name ILIKE '%north farm%' ORDER BY o.placed_on DESC, o.id DESC LIMIT 5;"
     ],
     [
      "api",
@@ -351,16 +333,20 @@
    },
    "reason": "",
    "calls": 3,
-   "seconds": 18.273,
-   "cost": 0.00198629,
+   "seconds": 10.69,
+   "cost": 0.00229236,
    "steps": [
     [
      "documents",
-     "return policy returns window days"
+     "Returns policy"
     ],
     [
      "database",
-     "SELECT o.id, o.status, o.delivered_on, o.region, c.name, c.segment FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1119"
+     "SELECT o.id AS order_id, c.name AS customer_name, o.status, o.placed_on, o.delivered_on, o.region, o.sku, o.total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1119"
+    ],
+    [
+     "database",
+     "SELECT c.id AS customer_id, c.name AS customer_name, c.segment, o.id AS order_id, o.delivered_on FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1119"
     ]
    ]
   },
@@ -378,16 +364,20 @@
    },
    "reason": "",
    "calls": 3,
-   "seconds": 14.968,
-   "cost": 0.0020229000000000002,
+   "seconds": 12.121,
+   "cost": 0.00234216,
    "steps": [
     [
      "documents",
-     "return policy returns window days"
+     "Returns policy"
     ],
     [
      "database",
-     "SELECT o.id, o.customer_id, c.name, c.segment, o.status, o.placed_on, o.delivered_on, o.sku FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1039"
+     "SELECT o.id, o.customer_id, c.name AS customer_name, c.region AS customer_region, o.region AS order_region, o.sku, o.qty, o.total, o.status, o.placed_on, o.delivered_on FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1039"
+    ],
+    [
+     "database",
+     "SELECT c.id, c.name, c.segment, c.region, p.name AS product_name FROM orders o JOIN customers c ON c.id = o.customer_id JOIN products p ON p.sku = o.sku WHERE o.id = 1039"
     ]
    ]
   },
@@ -407,16 +397,16 @@
    },
    "reason": "",
    "calls": 3,
-   "seconds": 17.786,
-   "cost": 0.00154623,
+   "seconds": 12.065,
+   "cost": 0.00255444,
    "steps": [
     [
      "images",
-     "note-7 | Which order does this delivery note belong to, and how many pieces were ordered and received for each item? Include any missing quantities."
+     "note-7| What order number, SKU and quantity of pieces received does this scanned delivery note show?"
     ],
     [
      "database",
-     "SELECT o.id, o.sku, o.qty, o.status, o.customer_id, c.name FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.id = 1001"
+     "SELECT o.id, o.sku, o.qty, o.region, o.status, c.name AS customer_name FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1001"
     ]
    ]
   },
@@ -435,17 +425,17 @@
     "short": 219
    },
    "reason": "",
-   "calls": 3,
-   "seconds": 14.989,
-   "cost": 0.00211466,
+   "calls": 2,
+   "seconds": 6.858,
+   "cost": 0.00159882,
    "steps": [
-    [
-     "database",
-     "SELECT o.id, o.customer_id, o.qty, o.status FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.sku = 'PMP-1' AND o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
-    ],
     [
      "api",
      "/stock/PMP-1"
+    ],
+    [
+     "database",
+     "SELECT COALESCE(SUM(o.qty), 0) AS pending FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.sku = 'PMP-1' AND o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')"
     ]
    ]
   },
@@ -460,13 +450,13 @@
     "pieces": 138
    },
    "reason": "",
-   "calls": 3,
-   "seconds": 13.054,
-   "cost": 0.0014874,
+   "calls": 2,
+   "seconds": 5.521,
+   "cost": 0.00092786,
    "steps": [
     [
      "documents",
-     "restocking guide"
+     "Restocking guide"
     ],
     [
      "api",
@@ -485,20 +475,20 @@
     "euros": 169
    },
    "reason": "",
-   "calls": 3,
-   "seconds": 19.553,
-   "cost": 0.00204561,
+   "calls": 2,
+   "seconds": 8.689,
+   "cost": 0.00159982,
    "steps": [
     [
-     "images",
-     "whiteboard|What is the promo price for PMP-1 shown on the whiteboard?"
+     "documents",
+     "Price match promise"
     ],
     [
-     "documents",
-     "price match promise"
+     "images",
+     "whiteboard | what is the promo price for PMP-1 on the whiteboard"
     ]
    ]
   }
  ],
- "cost_per_request": 0.001311153
+ "cost_per_request": 0.001548591
 }
