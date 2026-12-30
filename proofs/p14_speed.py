@@ -355,8 +355,8 @@ def repeat_saved(run, shared):
         wanted = {(name, who): reference(db, name, who) for name in CASES for who in people}
         db.execute("delete from backbone.saved where name = any(%s)", [[f"speed: {name}" for name in CASES]])
     for name, (question, schema, query) in CASES.items():
-        replies = [{"plan": "", "action": "fetch", "source": "database", "input": query.format(mine="true").replace("%%", "%")},
-                   {"plan": "", "action": "answer", "output": wanted[name, "ana"], "evidence": ["e1"]}]
+        replies = [{"action": "fetch", "source": "database", "input": query.format(mine="true").replace("%%", "%")},
+                   {"action": "answer", "output": wanted[name, "ana"], "evidence": ["e1"]}]
         result = Core(Scripted(replies), shared, permissions(), RULES).handle(Request(PEOPLE["ana"], question, schema, repeatable=True))
         saved.save(f"speed: {name}", result, schema, approved_by="dia")
     have = {key(r) for r in run.results}

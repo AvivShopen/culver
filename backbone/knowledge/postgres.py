@@ -281,7 +281,7 @@ class Postgres:
 
     def describe(self, caller, allow):
         return f"""A PostgreSQL database. Input: one SELECT statement. At most {self.max_rows} rows come back.
-Let the database do all counting, adding and ranking: never add up rows yourself.
+Let the database do all arithmetic, counting and ranking: never calculate from rows yourself. Round only if asked to.
 Join the tables you need, so that one statement brings every column you need.
 You only see rows this caller may see.
 {self.schema_text}

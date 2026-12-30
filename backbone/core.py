@@ -258,7 +258,7 @@ class Run:
         if kind == "fetch":
             return self.fetch_all(act.get("fetches"), act)
         if kind == "refuse":
-            raise Stop("refused", str(act.get("reason") or act.get("plan") or "")[:1000])
+            raise Stop("refused", str(act.get("reason") or "")[:1000])
         status, problem = self.judge(act) if kind == "answer" else ("invalid", "that was not one of the actions fetch, answer or refuse")
         if not problem:
             return self.finish("answered", output=act.get("output"), evidence=[self.known[c] for c in dict.fromkeys(act["evidence"])])
