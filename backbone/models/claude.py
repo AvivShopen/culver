@@ -25,17 +25,21 @@ def _enforceable(form):
 class Claude:
     """price: dollars per million tokens, as (input, output). The cost limit of a request relies on it, so if long requests
     cost more per token, give that higher price.
+    effort: how much the model may think, from "low" to "max". Less is faster and cheaper. None leaves it to the model.
     The access key is read from ANTHROPIC_API_KEY. The model is sent the given text and nothing else."""
 
-    def __init__(self, model, price, client=None, max_tokens=16000, timeout=120):
+    def __init__(self, model, price, client=None, max_tokens=16000, timeout=120, effort=None):
         import anthropic
 
         self.model, self.price, self.max_tokens = model, Price(price, max_tokens), max_tokens
+        self.effort = effort
         # The library would also repeat a call that took too long, and pay for it again. So _send does the repeating.
         self.client = (client or anthropic.Anthropic(timeout=timeout)).with_options(max_retries=0)
         self._strict, self._errors = anthropic.transform_schema, anthropic
 
     def _send(self, content, max_tokens, **options):
+        if self.effort:
+            options["output_config"] = {**options.get("output_config", {}), "effort": self.effort}
         for wait in (1, 3, None):
             try:
                 r = self.client.messages.create(model=self.model, max_tokens=max_tokens,

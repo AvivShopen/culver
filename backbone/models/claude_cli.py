@@ -9,13 +9,15 @@ from ._image import read_image
 class ClaudeCLI:
     """Claude through the `claude` command, with its own tools switched off."""
 
-    def __init__(self, model="claude-haiku-5-5", timeout=120):
-        self.model, self.timeout = model, timeout
+    def __init__(self, model="claude-haiku-5-5", timeout=120, effort=None):
+        self.model, self.timeout, self.effort = model, timeout, effort
         self.cwd = tempfile.mkdtemp(prefix="backbone-")
 
     def _call(self, system, schema, stdin, extra=()):
         cmd = ["claude", "-p", "--model", self.model, "--system-prompt", system, "--tools", "",
                "--json-schema", json.dumps(schema), "--no-session-persistence", "--strict-mcp-config", *extra]
+        if self.effort:
+            cmd += ["--effort", self.effort]
         p = subprocess.run(cmd, input=stdin, capture_output=True, text=True, timeout=self.timeout, cwd=self.cwd)
         lines = [line for line in p.stdout.splitlines() if line.startswith("{")]
         d = json.loads(lines[-1]) if lines else {}

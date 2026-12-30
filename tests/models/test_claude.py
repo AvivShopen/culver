@@ -139,6 +139,14 @@ def test_a_service_that_cannot_be_reached_costs_nothing(monkeypatch):
     assert e.value.cost == 0 and "127.0.0.1" not in str(e.value)
 
 
+def test_the_effort_is_sent_with_and_without_a_form(service):
+    model = Claude("some-model", price=(1.0, 5.0), client=service[1].client, effort="low")
+    model.next("s", "t", action_schema(None))
+    model.next("s", "t", {})  # a form the service cannot hold a reply to
+    configs = [s["output_config"] for s in service[0].seen]
+    assert [c["effort"] for c in configs] == ["low", "low"] and "format" in configs[0]
+
+
 def test_look_sends_the_picture(service, tmp_path):
     (tmp_path / "a.png").write_bytes(b"picture")
     service[0].text = "22 pieces"
