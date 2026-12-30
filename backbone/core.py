@@ -18,6 +18,8 @@ Fetches that run side by side count as one call in this.
 import hashlib
 import json
 import logging
+import queue
+import re
 import threading
 from collections import Counter
 from dataclasses import asdict, dataclass, field
@@ -120,11 +122,21 @@ def _digest(text):
     return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:12]
 
 
+def _tells(value):
+    """Whether a value says something. Nothing, a zero or an empty text can also mean that rows are hidden from this person."""
+    if isinstance(value, dict | list):
+        return bool(value) and all(map(_tells, value.values() if isinstance(value, dict) else value))
+    if isinstance(value, str):  # "0.00 euros" is a zero as well
+        return bool(value.strip()) and not re.fullmatch(r"\W*0[0.,]*\D*", value.strip())
+    return bool(value)
+
+
 class Job:
     """A call in a thread of its own, so nobody has to go on waiting for it if it never returns."""
 
-    def __init__(self, fn, *args):
-        self.value = self.error = None
+    def __init__(self, fn, *args, then=None):
+        """then: called with this job when it has ended."""
+        self.value, self.error, self.then = None, None, then
         self.thread = threading.Thread(target=self._work, args=(fn, args), daemon=True)
         self.thread.start()
 
@@ -133,11 +145,16 @@ class Job:
             self.value = fn(*args)
         except BaseException as e:
             self.error = e
+        if self.then:
+            self.then(self)
 
     def wait(self, seconds=None):
         self.thread.join(seconds)
         if self.thread.is_alive():
             raise OutOfTime()
+        return self.outcome()
+
+    def outcome(self):
         if self.error is not None:
             raise self.error
         return self.value
@@ -176,8 +193,8 @@ class Run:
         self.result, self.ending = None, threading.Lock()
         self.steps, self.items, self.known, self.log = [], 0, {}, []
         self.model_calls, self.bad = 0, 0
-        self.had, self.repeats = {}, False  # what was fetched before, and whether the last turn asked only for that
-        self.failures = Counter()  # in a row, by source
+        self.had, self.repeats = {}, 0  # what was fetched before, and how many turns in a row asked only for that
+        self.failures, self.failed_in = Counter(), {}  # turns in a row that failed, and the last one of them, by source
 
     # --- beginning and end ---
 
@@ -247,6 +264,7 @@ class Run:
         rules = {f"r{i}": rule for i, rule in enumerate(core.rules, 1)}
         self.known = {i: {"id": i, "ref": "rule", "digest": _digest(rule), "text": rule} for i, rule in rules.items()}
         self.system = system_text({n: s.describe(req.caller, self.allow) for n, s in self.usable.items()}, rules)
+        self.about = _digest(self.system)
         self.log = opening(req, today())
         for step in self.attempt.steps if self.attempt else ():
             if not self.still_holds(step):
@@ -259,14 +277,12 @@ class Run:
         stopped = f"stopped after {self.limits.steps} steps"
         if last and not self.steps:  # nothing to make something of
             raise Stop("limit", stopped)
-        act = self.next_action(may_fetch=not last and not self.repeats)
+        act = self.next_action(may_fetch=not last and self.repeats < 2)
         kind = act.get("action") if isinstance(act, dict) else None
         if last and kind not in ("answer", "refuse"):
             raise Stop("limit", stopped)
         if kind == "fetch" and (act.get("fetches") or "source" in act):
             return self.fetch_all(act.get("fetches"), act)
-        if kind == "fetch":  # small models sometimes name nothing to fetch; an answer that came with it is judged like any other
-            kind = "answer" if "output" in act else None
         if kind == "refuse":
             raise Stop("refused", str(act.get("reason") or "")[:1000])
         status, problem = self.judge(act) if kind == "answer" else ("invalid", "that was not a complete fetch, answer or refuse action")
@@ -274,7 +290,8 @@ class Run:
             return self.finish("answered", output=act.get("output"), evidence=[self.known[c] for c in dict.fromkeys(act["evidence"])])
         if last or self.bad >= self.limits.corrections:
             raise Stop(status, problem)
-        self.record({"kind": "problem", "tried": json.dumps(act, default=str)[:1500], "problem": problem[:800], "basis": None})
+        self.record({"kind": "problem", "tried": json.dumps(act, default=str)[:1500], "problem": problem[:800],
+                     "basis": {"system": self.about}})
 
     def next_action(self, may_fetch):
         model = self.core.model
@@ -307,22 +324,29 @@ class Run:
         return "invalid", next((p for check in self.req.checks if (p := check(act.get("output")))), None)
 
     def fetch_all(self, wanted, act):
-        """Everything the model asked for in one turn, side by side. Results keep the order in which they were asked for."""
+        """Everything new that the model asked for in one turn, side by side. Each result is kept as soon as it is there, so
+        neither a crash nor a slower neighbour can lose one that is finished and paid."""
         if not isinstance(wanted, list) or not wanted:  # a model that is not held to the form may name a single one directly
             wanted = [act]
-        wanted = [w if isinstance(w, dict) else {} for w in wanted[:min(AT_ONCE, self.limits.steps - len(self.steps))]]
-        if repeated := self.already_there(wanted):
-            return self.record(repeated)
-        jobs = [Job(self.fetch, str(w.get("source", "")), str(w.get("input", ""))) for w in wanted]
-        stop = None
-        for job in jobs:
+        wanted = [w if isinstance(w, dict) else {} for w in wanted]
+        asked = list(dict.fromkeys((str(w.get("source", "")), str(w.get("input", ""))) for w in wanted))
+        new = [a for a in asked if a not in self.had]
+        if not new:
+            return self.record(self.already_there(asked))
+        turn, stop, done = len(self.steps), None, queue.SimpleQueue()
+        now = new[:min(AT_ONCE, int(self.limits.steps) - turn)]
+        for name, text in now:
+            Job(self.fetch, name, text, then=done.put)
+        for waiting in reversed(range(len(now))):
             try:
-                self.record(job.wait())
-            except Stop as e:  # what the others found is still worth keeping
+                step = done.get().outcome() | {"turn": turn}
+            except Stop as e:  # what the others find is still worth keeping
                 stop = stop or e
+            else:
+                self.record(step if waiting else step | {"left_out": len(new) - len(now)})
         if stop:
             raise stop
-        if act.get("final") is True and len(jobs) == 1:
+        if act.get("final") is True and len(asked) == 1:
             self.hand_out_row(self.steps[-1])
 
     def offered(self):
@@ -330,12 +354,9 @@ class Run:
         small models can send the same faulty query until their steps run out."""
         return [n for n in self.usable if self.failures[n] < PATIENCE] or list(self.usable)
 
-    def already_there(self, wanted):
-        """Small models in particular can ask for the same thing until their steps run out. If a turn brings nothing new,
-        the model is told where it has that already, and the next turn does not offer to fetch."""
-        asked = [(str(w.get("source", "")), str(w.get("input", ""))) for w in wanted]
-        if not all(a in self.had for a in asked):
-            return None
+    def already_there(self, asked):
+        """Small models in particular can ask for the same thing until their steps run out. If a turn brings nothing new, the
+        model is told where it has that already. After the second time in a row, the next turn does not offer to fetch."""
         name, text = asked[0]
         return {"kind": "problem", "tried": f"fetch {name}: {text}"[:1500], "repeats": True,
                 "problem": f"You already have this: {', '.join(self.had[a] for a in asked)}. Answer from what you have, or refuse.",
@@ -345,8 +366,10 @@ class Run:
         """The model said beforehand that this one row will be the answer. That saves a call, and no number can be copied
         wrongly. With any doubt the model looks at the result as usual: nothing found, or a zero, can also mean that a
         name was spelled differently or that rows are hidden from this person."""
-        items = step.get("items", ())
-        if len(items) != 1 or items[0]["cut"] or len(items[0]["rows"] or ()) != 1 or not all(items[0]["rows"][0].values()):
+        items, form = step.get("items", ()), self.req.schema or {}
+        if len(items) != 1 or items[0]["cut"] or len(items[0]["rows"] or ()) != 1:
+            return
+        if set(items[0]["rows"][0]) != set(form.get("properties", ())) or not _tells(items[0]["rows"][0]):
             return
         row, cited = items[0]["rows"][0], f"e{self.items}"
         if not self.judge({"output": row, "evidence": [cited]})[1]:
@@ -390,8 +413,8 @@ class Run:
         lost since. If the source looked at who is asking, only the source can tell, so it is read again: this is how
         databases and web services guard their own data. If not, the permissions it asked about decide."""
         basis = step["basis"]
-        if basis is None:  # a reply of the model that could not be used: it rests on the steps before it
-            return True
+        if "system" in basis:  # a reply that could not be used rests on all the model could read, also on names of documents
+            return basis["system"] == self.about
         if basis["looked"]:
             return self.fetch(basis["source"], basis["input"])["basis"]["outcome"] == basis["outcome"]
         return basis["source"] in self.usable and all(self.allow(*question) for question in basis["asked"])
@@ -399,12 +422,14 @@ class Run:
     def remember(self, step):
         """Add a finished step to the run. Used both live and when resuming."""
         self.steps.append(step)
-        self.bad += step["basis"] is None
-        self.repeats = step.get("repeats", False)
+        self.bad += "system" in step["basis"]
+        self.repeats = self.repeats + 1 if step.get("repeats") else 0
         if step["kind"] == "problem":
             self.log.append(f"YOU tried: {step['tried']}\nPROBLEM: {step['problem']}")
-            if step["basis"] and not self.repeats:
-                self.failures[step["basis"]["source"]] += 1
+            if "turn" in step and self.failed_in.get(name := step["basis"]["source"]) != step["turn"]:
+                self.failures[name] += 1
+                self.failed_in[name] = step["turn"]
+            self.say_what_is_missing(step)
             return
         self.failures.clear()
         results = []
@@ -415,6 +440,12 @@ class Run:
         ids = [f"e{self.items - n}" for n in reversed(range(len(step["items"])))]
         self.had[step["source"], step["input"]] = ", ".join(ids) or f"nothing was found for {step['input'][:200]!r}"
         self.log.append(f"YOU fetched {step['source']}: {step['input']}\nRESULT\n" + ("\n\n".join(results) or "(nothing found)"))
+
+        self.say_what_is_missing(step)
+
+    def say_what_is_missing(self, step):
+        if step.get("left_out"):
+            self.log.append(f"({step['left_out']} more fetches of that turn were not done. Ask again for what you still need.)")
 
     def record(self, step):
         self.remember(step)

@@ -6,9 +6,9 @@ from dataclasses import replace
 import psycopg
 import pytest
 
-from backbone.core import Caller, Core, Item, Limits, Request
+from backbone.core import Caller, Core, Item, Limits, Request, SourceError
 from backbone.permissions import Everyone, RuleFile
-from backbone.runs import Store
+from backbone.runs import Attempt, Store
 
 ANA = Caller("ana", {"region": "north", "groups": ["hr"]})
 ASKED = Request(ANA, "pay overview")
@@ -242,6 +242,54 @@ def test_bad_answers_from_before_count_too(setup):
     first = setup.go(Model(bad, bad))
     r = setup.go(Model(bad, bad, bad, bad), first.run_id)
     assert r.status == "unsupported" and r.model_calls == 1
+
+
+def test_a_bad_reply_is_forgotten_when_the_person_may_see_less_today(setup):
+    """It can name a document that only its description had shown."""
+    setup.papers.describe = lambda caller, allow: "papers: secret plan" if allow("read", {"type": "document", "id": "plan"}) else "papers"
+    bad = {**ANSWER, "output": "They plan the secret plan", "evidence": []}
+    first = setup.go(Model(fetch("papers", "canteen"), bad), permissions=grants("canteen", "plan"))
+    same, less = Model(), Model(REFUSE)
+    setup.go(same, first.run_id, grants("canteen", "plan"))
+    setup.go(less, first.run_id, grants("canteen"))
+    assert "secret plan" in same.read[0] and "secret plan" not in less.read[0] and "content of canteen" in less.read[0]
+
+
+def test_a_resumed_run_still_knows_what_it_had_and_what_failed(setup):
+    offered = []
+
+    class Noting(Model):
+        def next(self, system, transcript, schema):
+            fields = schema["properties"]
+            offered.append((fields["action"]["enum"][0], fields["fetches"]["items"]["properties"]["source"]["enum"]))
+            return super().next(system, transcript, schema)
+
+    def broken(caller, text, allow):
+        raise SourceError("no")
+
+    setup.table.fetch = broken
+    first = setup.go(Model(fetch("papers", "a"), fetch("papers", "a"), fetch("papers", "a")))
+    setup.go(Noting(ANSWER), first.run_id)
+    first = setup.go(Model(*[fetch("table", str(n)) for n in range(3)]))
+    setup.go(Noting(fetch("papers", "a"), ANSWER), first.run_id)
+    assert offered == [("answer", ["papers", "table"]), ("fetch", ["papers"]), ("fetch", ["papers", "table"])]
+    assert setup.papers.reads == 2
+
+
+def test_an_older_total_never_replaces_a_newer_one():
+    written = []
+
+    class Uneven:
+        def execute(self, query, args=None):
+            if query.startswith("insert into backbone.attempts"):
+                time.sleep(.002 * (len(written) % 3))
+                written.append(args[1])
+            return type("Rows", (), {"rowcount": 1, "fetchone": lambda self: (written[-1],)})()
+
+    attempt = Attempt(Uneven(), "r", 1)
+    threads = [threading.Thread(target=attempt.spend, args=(.01 * (n % 2), 1.0)) for n in range(40)]
+    [t.start() for t in threads], [t.join() for t in threads]
+    assert written == sorted(written) and written[-1] == pytest.approx(.2)
 
 
 # --- a store that fails ---

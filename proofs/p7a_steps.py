@@ -17,7 +17,10 @@ from proofs.report import report
 
 MODEL, STEPS, JOBS = "llama", 10, 2  # twenty invoices already take about half an hour on an ordinary processor
 ARTICLES = {"PMP-1": "harbor pumps", "PMP-2": "deep pumps", "VLV-1": "gate valves", "VLV-2": "check valves",
-            "HOS-1": "suction hoses", "HOS-2": "fire hoses", "SEA-1": "seal kits", "CHM-1": "descaler cans"}
+            "HOS-1": "suction hoses", "HOS-2": "fire hoses", "SEA-1": "seal kits", "CHM-1": "descaler cans",
+            "PMP-3": "garden pumps", "VLV-3": "ball valves", "HOS-3": "drain hoses", "SEA-2": "gaskets",
+            "CHM-2": "grease tubes", "FLT-1": "sand filters", "FLT-2": "spare filters", "CLP-1": "hose clamps"}
+LINES = (8, 12)  # with 3 to 5 lines, the model made no mistake that a check could have caught
 WORDS = dict(enumerate("two three four five six seven eight nine ten eleven twelve".split(), 2))
 WHOLE = {"type": "integer"}
 FORM = {"type": "object", "required": ["lines", "total_cents"], "additionalProperties": False, "properties": {
@@ -37,7 +40,7 @@ def spoken(cents):
 
 def invoice(rnd, number):
     """The text of one invoice, and what a careful reader would take from it."""
-    lines = [{"sku": s, "pieces": rnd.randint(2, 40), "cents_each": rnd.randint(150, 9900)} for s in rnd.sample(list(ARTICLES), rnd.randint(3, 5))]
+    lines = [{"sku": s, "pieces": rnd.randint(2, 40), "cents_each": rnd.randint(150, 9900)} for s in rnd.sample(list(ARTICLES), rnd.randint(*LINES))]
     total = sum(x["pieces"] * x["cents_each"] for x in lines)
     said = []
     for x in lines:
@@ -48,6 +51,7 @@ def invoice(rnd, number):
             f"Then {sku} x{n} @ {euros(price)}.",
             f"For {sku} we charge {spoken(price)} a piece, and you took {WORDS.get(n, n)}.",
             f"We packed {n} {name} too, that is {sku}, last year still {euros(price + rnd.randint(20, 300))} but now {euros(price)} each.",
+            f"{sku} at {euros(price)}: you ordered {n + rnd.randint(1, 9)}, we only had {n} of the {name}, so {n} is what you pay.",
         ]))
     text = " ".join([
         f"Invoice {number}, your order {rnd.randint(2000, 9000)} of {rnd.randint(1, 28)} {rnd.choice(['March', 'May', 'October'])}.",

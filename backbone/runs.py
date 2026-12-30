@@ -92,6 +92,7 @@ class Attempt:
     def __init__(self, db, run_id, n):
         self.db, self.run_id, self.n = db, run_id, n
         self.steps, self.spent, self.seconds, self.mine = [], 0.0, 0.0, 0.0
+        self.lock = threading.Lock()
         if n > 1:
             self.steps = [s for s, in db.execute("select step from backbone.steps where run_id = %s order by n", [run_id])]
             self.spent, self.seconds = db.execute("select coalesce(sum(spent), 0), coalesce(sum(seconds), 0) from backbone.attempts "
@@ -104,12 +105,13 @@ class Attempt:
     def spend(self, dollars, seconds, settle=False):
         """Note what this attempt has spent, and how long the run has worked. Returns what all attempts have spent."""
         # "for share" makes a newer attempt wait until this is written, so that it knows about this money
-        self.mine += dollars
-        self._newest(self.db.execute(
-            "insert into backbone.attempts select id, %s, %s, %s from backbone.runs where id = %s and (attempt = %s or %s) for share "
-            "on conflict (run_id, n) do update set spent = excluded.spent, seconds = excluded.seconds",
-            [self.n, self.mine, max(seconds - self.seconds, 0.0), self.run_id, self.n, settle]))
-        return self.db.execute("select sum(spent) from backbone.attempts where run_id = %s", [self.run_id]).fetchone()[0]
+        with self.lock:  # or an older total could be written over a newer one
+            self.mine += dollars
+            self._newest(self.db.execute(
+                "insert into backbone.attempts select id, %s, %s, %s from backbone.runs where id = %s and (attempt = %s or %s) for share "
+                "on conflict (run_id, n) do update set spent = excluded.spent, seconds = excluded.seconds",
+                [self.n, self.mine, max(seconds - self.seconds, 0.0), self.run_id, self.n, settle]))
+            return self.db.execute("select sum(spent) from backbone.attempts where run_id = %s", [self.run_id]).fetchone()[0]
 
     def add(self, n, step, seconds):
         self.spend(0.0, seconds)

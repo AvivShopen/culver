@@ -19,7 +19,8 @@ class Budget:
         self.note = note  # note(dollars, settle) tells the store, which answers with the total if it knows one
         self.start, self.spent = time.monotonic(), 0.0
         self.dearest = {}  # the dearest call so far to each source and to the model
-        self.lock = threading.Lock()  # calls can run side by side
+        self.held = 0.0  # set aside for calls that are under way
+        self.free = threading.Condition()  # calls can run side by side
 
     def go_on_from(self, spent, seconds):
         self.spent, self.start = spent, self.start - seconds
@@ -39,16 +40,22 @@ class Budget:
         return self.dearest.get(name, 0.0)
 
     def pay(self, name, most, call, *args):
-        """Make a call that returns a value and its cost, unless its most does not fit any more."""
-        if self.left() <= 0:
-            raise Stop("limit", f"stopped after {self.limits.seconds} seconds")
-        with self.lock:
-            if self.spent + most > self.limits.cost_usd + ROUNDING:
-                raise Stop("limit", f"stopped at the cost limit of ${self.limits.cost_usd}: ${self.spent:.4f} is spent "
-                                    f"and the next step can cost up to ${most:.4f}")
+        """Make a call that returns a value and its cost, unless its most does not fit any more. Calls that run side by side
+        usually cost less than was set aside for them, so one that does not fit yet waits until the others have settled."""
+        with self.free:
+            while self.spent + most > self.limits.cost_usd + ROUNDING and self.left() > 0:
+                if self.spent - self.held + most > self.limits.cost_usd + ROUNDING:  # not even if the others cost nothing
+                    raise Stop("limit", f"stopped at the cost limit of ${self.limits.cost_usd}: ${self.spent:.4f} is spent "
+                                        f"and the next step can cost up to ${most:.4f}")
+                self.free.wait(self.left())
+            if self.left() <= 0:  # asked last, because waiting for the turn takes time as well
+                raise Stop("limit", f"stopped after {self.limits.seconds} seconds")
             self._count(most, settle=False)
+            self.held += most
         cost = most
         try:
+            if self.left() <= 0:  # a slow store can use up what was left; nothing has started yet, so nothing is spent
+                raise Stop("limit", f"stopped after {self.limits.seconds} seconds")
             value, cost = call(*args)
             return value
         except Exception as e:
@@ -56,9 +63,13 @@ class Budget:
             cost = most if said is None else said  # an error that does not say what it cost counts at its most
             raise
         finally:
-            with self.lock:
+            with self.free:
+                self.held -= most
                 self.dearest[name] = max(self.guess(name), cost)
-                self._count(cost - most, settle=True)
+                try:
+                    self._count(cost - most, settle=True)
+                finally:
+                    self.free.notify_all()
 
     def _count(self, dollars, settle):
         if dollars:

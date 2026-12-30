@@ -1,11 +1,12 @@
 import contextlib
 import logging
 import threading
+import time
 
 import psycopg
 import pytest
 
-from backbone.core import SourceError
+from backbone.core import Caller, SourceError
 from backbone.knowledge import Postgres
 from tests.contracts import contract, source_contract
 
@@ -232,6 +233,32 @@ def test_no_examples_from_a_database_that_became_unsafe_or_is_slow(company, allo
     source = Postgres(company.READER, company.SECRET, open_tables=["products"])
     with change("alter table orders disable row level security", "alter table orders enable row level security"):
         text = source.describe(*allow("ana"))
-        assert "Values that occur" not in text and "orders(" in text
-    source.known.undescribed["pg_catalog", "pg_sleep_in_a_view"] = ["x"]  # a table that cannot be read
-    assert "Values that occur" not in source.describe(*allow("ana"))
+        assert "values that occur" not in text and "orders(" in text
+    assert "values that occur" in source.describe(*allow("ana"))
+    source.known.undescribed["pg_catalog", "not_a_table"] = ["x"]  # a table that cannot be read
+    assert "values that occur" not in source.describe(*allow("ana"))
+
+
+def test_no_one_waits_long_for_examples(company, allow, change):
+    source = Postgres(company.READER, company.SECRET, open_tables=["products", "slow"])
+    slow = "create view slow with (security_invoker = true) as select 'x' as word, sum(sqrt(a * b)) from generate_series(1, 3000) a, generate_series(1, 3000) b group by a % 3"
+    with change(slow, "drop view slow"):
+        with psycopg.connect(company.ADMIN, autocommit=True) as c:
+            c.execute("grant select on slow to public")
+        source.known.undescribed["public", "slow"] = ["word"]
+        start = time.monotonic()
+        text = source.describe(*allow("ana"))
+        assert "values that occur" not in text and time.monotonic() - start < .3
+
+
+def test_a_list_or_a_long_text_does_not_hide_the_other_examples(company, allow, change):
+    make = """create table odd (id int, tags text[], essay text, state text); alter table odd enable row level security;
+              create policy p on odd using (guard.claim('id') is not null);
+              insert into odd select n, array['a'], repeat('long ', 20), 'open' from generate_series(1, 9) n; grant select on odd to public"""
+    with change(make, "drop table odd"):
+        text = Postgres(company.READER, company.SECRET, open_tables=["products"]).describe(*allow("ana"))
+        assert "odd.state: 'open'" in text and "odd.tags:" not in text and "odd.essay:" not in text and "orders.region:" in text
+
+
+def test_groups_given_as_a_set_are_signed_like_a_list(db):
+    assert db.sign(Caller("x", {"groups": {"b", "a"}})).split(".")[0][:40] == db.sign(Caller("x", {"groups": ["a", "b"]})).split(".")[0][:40]

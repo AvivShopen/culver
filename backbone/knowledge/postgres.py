@@ -145,17 +145,26 @@ class _Known:
     undescribed: dict  # (schema, table) -> text columns without a comment
 
 
+def _claim(value):
+    """A claim that JSON has no form for. The groups of a person often come as a set."""
+    return sorted(value) if isinstance(value, set | frozenset) else str(value)
+
+
 def _short(schema, table):
     return table if schema == "public" else f"{schema}.{table}"
 
 
-def _examples_of(schema, table, cols):
-    """The values of each column that takes only a few and repeats them, so names of people or customers do not show up."""
-    few = pgsql.SQL("""case when count(distinct {c}) <= 8 and count({c}) >= 3 * count(distinct {c})
-                       then array_agg(distinct left({c}, 40)) filter (where {c} <> '') end""")
-    cols, comma = [pgsql.Identifier(c) for c in cols], pgsql.SQL(", ")
-    return pgsql.SQL("select {values} from (select {cols} from {table} limit 500) t").format(
-        values=comma.join(few.format(c=c) for c in cols), cols=comma.join(cols), table=pgsql.Identifier(schema, table))
+def _examples_of(tables):
+    """One query for the values of each column that takes only a few and repeats them, so names of people or customers
+    seldom show up. It returns a list for each table, with the values of each column or null."""
+    few = pgsql.SQL("""case when count(distinct {c}) <= 8 and count({c}) >= 3 * count(distinct {c}) and max(length({c})) <= 40
+                       then array_agg(distinct {c}) filter (where {c} <> '') end""")
+    one = pgsql.SQL("(select json_build_array({values}) from (select {cols} from {table} limit 500) t)")
+    comma, parts = pgsql.SQL(", "), []
+    for table, names in tables:
+        cols = [pgsql.Identifier(n) for n in names]
+        parts.append(one.format(values=comma.join(few.format(c=c) for c in cols), cols=comma.join(cols), table=pgsql.Identifier(*table)))
+    return pgsql.SQL("select ") + comma.join(parts)
 
 
 class Postgres:
@@ -271,7 +280,7 @@ class Postgres:
         tables, undescribed = {}, {}
         for ns, t, col, typ, note in rows:
             tables.setdefault(_short(ns, t), []).append(f"{col} {typ}" + (f" -- {note}" if note else ""))
-            if not note and typ.startswith(("text", "character")):
+            if not note and typ.startswith(("text", "character")) and not typ.endswith("[]"):
                 undescribed.setdefault((ns, t), []).append(col)
         return "\n".join(f"{t}(\n  " + ",\n  ".join(c) + ")" for t, c in tables.items()), undescribed
 
@@ -296,8 +305,8 @@ class Postgres:
             return ""
 
         def look(c):
-            self._become(c, caller, .1)
-            return [c.execute(_examples_of(*table, cols)).fetchone() for table, cols in tables]
+            self._become(c, caller, .03)  # it helps, but nobody should have to wait for it
+            return c.execute(_examples_of(tables)).fetchone()
 
         try:
             found = self._read(look)
@@ -305,10 +314,10 @@ class Postgres:
             return ""
         lines = [f"{_short(*table)}.{col}: {', '.join(map(repr, values))}"
                  for (table, cols), row in zip(tables, found, strict=True) for col, values in zip(cols, row, strict=True) if values]
-        return "Values that occur, as they are written:\n" + "\n".join(lines) + "\n" if lines else ""
+        return "Some values that occur, as they are written:\n" + "\n".join(lines) + "\n" if lines else ""
 
     def sign(self, caller):
-        body = base64.b64encode(json.dumps({**caller.claims, "id": caller.id, "exp": time.time() + 60}).encode()).decode()
+        body = base64.b64encode(json.dumps({**caller.claims, "id": caller.id, "exp": time.time() + 60}, default=_claim).encode()).decode()
         return body + "." + hmac.new(self.secret.encode(), body.encode(), hashlib.sha256).hexdigest()
 
     def _refuse_internals(self, query, known):

@@ -5,6 +5,7 @@ import unicodedata
 from collections import Counter
 
 from ..core import Item
+from ..prompt import label
 
 # Thai, Lao, Burmese, Khmer, Japanese and Chinese put no space between words, and Korean glues endings to them.
 UNSPACED = "\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3\uf900-\ufaff\U00020000-\U0003ffff"
@@ -36,8 +37,10 @@ class Documents:
     def describe(self, caller, allow):
         about = "Company documents. Input: search words. The best matching documents come back in full."
         if len(self.docs) <= 50:  # a short list tells a model what it can find here; a long one would only cost time
-            titles = [d["title"] for d in self.docs if allow("read", {"type": "document", "id": d["id"]})]
-            about += "\nTitles: " + ("; ".join(titles) or "(none that this caller may read)")
+            titles = [label(d["title"]) for d in self.docs if allow("read", {"type": "document", "id": d["id"]})]
+            about += ("\nIf a title below fits the subject of the request, read it before you answer, in the same turn as your other "
+                      "fetches: the company's own terms can differ from what is usual.\nTitles: ")
+            about += "; ".join(titles) or "(none that this caller may read)"
         return about
 
     def fetch(self, caller, text, allow):

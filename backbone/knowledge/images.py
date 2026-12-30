@@ -1,5 +1,6 @@
 """Pictures, read by a model that can see."""
 from ..core import Item, SourceError
+from ..prompt import label
 
 
 class Images:
@@ -13,7 +14,7 @@ class Images:
 
     def describe(self, caller, allow):
         return "Pictures. Input: the id, then | and everything you want to know. Available:\n" + "\n".join(
-            f"- {i['id']}: {i['title']}" for i in self._open(allow))
+            f"- {i['id']}: {label(i['title'])}" for i in self._open(allow))
 
     def most(self, caller, text):
         """The most that one look can cost, or None if the model cannot say."""
