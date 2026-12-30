@@ -66,13 +66,13 @@ def shown(item, room):
     return text
 
 
-def action_schema(output_schema):
+def action_schema(output_schema, may_fetch=True):
     form = output_schema or {"type": "string"}
     return {
         **{k: form[k] for k in ("$defs", "definitions") if k in form},  # "#/$defs/..." is read from the top
         "type": "object",
         "properties": {
-            "action": {"type": "string", "enum": ["fetch", "answer", "refuse"]},
+            "action": {"type": "string", "enum": ["fetch", "answer", "refuse"][not may_fetch:]},
             "fetches": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["source", "input"],
                                                    "properties": {"source": {"type": "string"}, "input": {"type": "string"}}}},
             "final": {"type": "boolean"},

@@ -174,6 +174,7 @@ class Run:
         self.result, self.ending = None, threading.Lock()
         self.steps, self.items, self.known, self.log = [], 0, {}, []
         self.model_calls, self.bad = 0, 0
+        self.had, self.repeats = {}, False  # what was fetched before, and whether the last turn asked only for that
 
     # --- beginning and end ---
 
@@ -268,7 +269,7 @@ class Run:
 
     def next_action(self):
         model = self.core.model
-        sent = [self.system, "\n\n".join(self.log) + "\n\nYour next action:", action_schema(self.req.schema)]
+        sent = [self.system, "\n\n".join(self.log) + "\n\nYour next action:", action_schema(self.req.schema, may_fetch=not self.repeats)]
         left = self.budget.money_left()
         if not left:
             raise Stop("limit", f"stopped at the cost limit of ${self.limits.cost_usd}")
@@ -300,6 +301,8 @@ class Run:
         if not isinstance(wanted, list) or not wanted:  # a model that is not held to the form may name a single one directly
             wanted = [act]
         wanted = [w if isinstance(w, dict) else {} for w in wanted[:min(AT_ONCE, self.limits.steps - len(self.steps))]]
+        if repeated := self.already_there(wanted):
+            return self.record(repeated)
         jobs = [Job(self.fetch, str(w.get("source", "")), str(w.get("input", ""))) for w in wanted]
         stop = None
         for job in jobs:
@@ -311,6 +314,17 @@ class Run:
             raise stop
         if act.get("final") is True and len(jobs) == 1:
             self.hand_out_row(self.steps[-1])
+
+    def already_there(self, wanted):
+        """Small models in particular can ask for the same thing until their steps run out. If a turn brings nothing new,
+        the model is told where it has that already, and the next turn does not offer to fetch."""
+        asked = [(str(w.get("source", "")), str(w.get("input", ""))) for w in wanted]
+        if not all(a in self.had for a in asked):
+            return None
+        name, text = asked[0]
+        return {"kind": "problem", "tried": f"fetch {name}: {text}"[:1500], "repeats": True,
+                "problem": f"You already have this: {', '.join(self.had[a] for a in asked)}. Answer from what you have, or refuse.",
+                "basis": {"source": name, "input": text, "asked": [], "looked": False, "outcome": ""}}
 
     def hand_out_row(self, step):
         """The model said beforehand that this one row will be the answer. That saves a call, and no number can be copied
@@ -371,6 +385,7 @@ class Run:
         """Add a finished step to the run. Used both live and when resuming."""
         self.steps.append(step)
         self.bad += step["basis"] is None
+        self.repeats = step.get("repeats", False)
         if step["kind"] == "problem":
             self.log.append(f"YOU tried: {step['tried']}\nPROBLEM: {step['problem']}")
             return
@@ -379,6 +394,8 @@ class Run:
             item, self.items = Item(**fields), self.items + 1
             self.known[f"e{self.items}"] = {"id": f"e{self.items}", "ref": item.ref, "digest": item.digest}
             results.append(f"[e{self.items}] {item.ref}\n{shown(item, self.core.max_chars)}")
+        ids = [f"e{self.items - n}" for n in reversed(range(len(step["items"])))]
+        self.had[step["source"], step["input"]] = ", ".join(ids) or f"nothing was found for {step['input'][:200]!r}"
         self.log.append(f"YOU fetched {step['source']}: {step['input']}\nRESULT\n" + ("\n\n".join(results) or "(nothing found)"))
 
     def record(self, step):

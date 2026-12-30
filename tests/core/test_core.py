@@ -141,7 +141,7 @@ class Broken(Facts):
 
 
 def test_what_a_source_costs_counts_towards_the_limit():
-    r = Core(Scripted([FETCH] * 9), [Paid()], Everyone()).handle(Request(Caller("a"), "q", limits=Limits(cost_usd=0.1)))
+    r = Core(Scripted([FETCH | {"input": str(i)} for i in range(9)]), [Paid()], Everyone()).handle(Request(Caller("a"), "q", limits=Limits(cost_usd=0.1)))
     assert r.status == "limit" and r.cost_usd == pytest.approx(0.08)
 
 
@@ -256,3 +256,24 @@ def test_a_row_that_is_the_answer_is_handed_out_without_another_call():
 def test_with_any_doubt_the_model_looks_at_the_row_first(rows, options):
     r = run_final(rows, **options)
     assert (r.status, r.reason, r.model_calls) == ("refused", "looked", 2)
+
+
+def test_asking_again_for_the_same_thing_leads_to_an_answer():
+    schemas, transcripts, fetched = [], [], []
+
+    class Watched(Facts):
+        def fetch(self, caller, text, allow):
+            fetched.append(text)
+            return super().fetch(caller, text, allow) if text != "none" else []
+
+    class Forgetful:
+        def next(self, system, transcript, schema):
+            schemas.append(schema["properties"]["action"]["enum"])
+            transcripts.append(transcript)
+            script = [several("x", "none"), several("x"), {"action": "nonsense"}, several("none"), several("x", "y")]
+            return script[len(schemas) - 1] if len(schemas) <= 5 else {"action": "answer", "output": "four", "evidence": ["e1"]}, 0
+
+    r = Core(Forgetful(), [Watched()], Everyone()).handle(Request(Caller("ana"), "q"))
+    assert r.status == "answered" and sorted(fetched) == ["none", "x", "x", "y"]  # something new came along the last time
+    assert ["fetch" in s for s in schemas] == [True, True, False, True, False, True]
+    assert "You already have this: e1." in transcripts[2] and "nothing was found for 'none'" in transcripts[4]
