@@ -5,13 +5,17 @@ import decimal
 import hashlib
 import hmac
 import json
+import logging
 import re
 import time
+from dataclasses import dataclass
 
 import psycopg
 from psycopg import sql as pgsql
 
 from ..core import Item, SourceError
+
+logger = logging.getLogger(__name__)
 
 
 def _plain(v):
@@ -39,10 +43,105 @@ begin
 exception when others then return null;
 end $$;
 revoke all on guard.secret from public;
--- callers share one login, so nobody may watch another caller's running queries
+-- Callers share one login, so nobody may watch or stop what runs for someone else. A query that names these
+-- functions is refused anyway; this is a second wall. Monitoring tools keep them through the server's own roles.
 revoke select on pg_catalog.pg_stat_activity from public;
-revoke execute on function pg_catalog.pg_stat_get_activity(int) from public;
+grant select on pg_catalog.pg_stat_activity to pg_monitor;
+do $$ declare f record; begin
+  for f in select oid::regprocedure as name, proname ~ '^pg_stat' as watches from pg_catalog.pg_proc
+           where pronamespace = 'pg_catalog'::regnamespace
+             and proname ~ '^pg_(stat_get_backend_.*|stat_get_activity|stat_get_progress_info|cancel_backend|terminate_backend)$' loop
+    execute format('revoke execute on function %s from public', f.name);
+    execute format('grant execute on function %s to %I', f.name, case when f.watches then 'pg_monitor' else 'pg_signal_backend' end);
+  end loop;
+end $$;
 """
+
+# PostgreSQL shows every login a lot about the server: how big hidden tables are, what other sessions do, how
+# it is set up. It cannot withhold that from one login only, so a query that names such a thing is refused.
+# What counts is looked up in the server's own catalog: its system tables, the hidden columns that show where a
+# row is stored, types that turn a number (oid) into the name of a table or login, and every function that takes
+# such a number or does more than work on the values it is given.
+INTERNALS = """
+with telling as (select oid, typname from pg_type where typnamespace = 'pg_catalog'::regnamespace and typname ~ '^_?(reg|aclitem|oid$)')
+select typname::text from telling
+union select relname::text from pg_class where relnamespace = 'pg_catalog'::regnamespace
+union select attname::text from pg_attribute where attrelid = 'pg_class'::regclass and attnum < 0
+union select proname::text from pg_proc
+where pronamespace = 'pg_catalog'::regnamespace
+  and (provolatile <> 'i'  -- 'i': the result depends on nothing but the input
+       or exists (select from telling t where t.oid = prorettype or t.oid = any (proargtypes)))
+  and 'internal'::regtype <> all (proargtypes::oid[])  -- SQL cannot call these
+"""
+# Names from that list which a question about data does need. They depend on more than their input, such as the
+# clock or the time zone, but tell nothing about the server. The last line holds common names of columns; the
+# functions called so are harmless.
+NEEDED = frozenset("""
+age array_sample array_shuffle array_to_json array_to_string concat concat_ws convert convert_from convert_to date date_add
+date_part date_subtract date_trunc enum_first enum_last enum_range extract format gen_random_uuid generate_series int8 length
+make_timestamptz max min money now numeric overlaps phraseto_tsquery plainto_tsquery quote_literal quote_nullable random
+random_normal regconfig row_to_json time timestamp timestamptz timetz timezone to_char to_date to_json to_jsonb to_number to_timestamp
+to_tsquery to_tsvector transaction_timestamp ts_headline websearch_to_tsquery xml xml_is_well_formed
+cash_in cash_out date_in date_out oid time_in version""".split())
+
+HELPERS = """
+select p.oid::int8, p.proname, n.nspname = 'guard', p.provolatile = 'i',
+       case when l.lanname in ('sql', 'plpgsql') and p.prokind <> 'a' then pg_get_functiondef(p.oid) end
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace join pg_language l on l.oid = p.prolang
+where n.nspname not in ('pg_catalog', 'information_schema')
+"""
+
+# Changes whenever a function, a schema or the login itself is changed.
+FINGERPRINT = """
+select concat_ws(' ', rolsuper, rolbypassrls, (select count(*) from pg_auth_members where member = r.oid),
+  (select md5(string_agg(oid::text || xmin::text, ' ' order by oid)) from pg_namespace),
+  (select md5(string_agg(oid::text || xmin::text, ' ' order by oid)) from pg_proc where oid >= 16384))
+from pg_roles r where rolname = current_user
+"""
+
+TABLES = """
+select n.nspname || '.' || c.relname, c.relkind::text, c.relrowsecurity, pg_get_userbyid(c.relowner) = current_user,
+  coalesce(array_to_string(c.reloptions, ','), ''), case when c.relkind = 'v' then pg_get_viewdef(c.oid) end,
+  (select jsonb_agg(jsonb_build_array(p.polpermissive, coalesce(pg_get_expr(p.polqual, p.polrelid), 'true'), array(
+     select refobjid::int8 from pg_depend where classid = 'pg_policy'::regclass and objid = p.oid and refclassid = 'pg_proc'::regclass)))
+   from pg_policy p where p.polrelid = c.oid and p.polcmd in ('r', '*')
+     and p.polroles && array[0, (select oid from pg_roles where rolname = current_user)]::oid[])
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname not in ('pg_catalog', 'information_schema') and n.nspname not like 'pg_toast%'
+  and c.relkind in ('r','p','v','m','f','S') and has_schema_privilege(n.oid, 'usage') and has_any_column_privilege(c.oid, 'select')
+"""
+TOUCHED = " and c.oid = any (array(select relation from pg_locks where pid = pg_backend_pid() and locktype = 'relation'))"
+
+# Rows arrive until their size adds up to the limit. After that only "fits = false" is sent, so a huge row never leaves the server.
+CAPPED = pgsql.SQL("""select s.fits, r.* from (
+  select whole_row_, sum(octet_length(whole_row_::text)) over (rows unbounded preceding) <= {limit} as fits from (
+{query}
+) whole_row_) s left join lateral (select (s.whole_row_).*) r on s.fits""")
+
+# Kinds of error that are about the query, so the model can act on them. Others may name hosts, files or logins.
+QUERY_ERRORS = ("0A", "21", "22", "25", "34", "42", "54")
+
+
+def _words(text):
+    return " ".join(re.findall(r"[^\W\d]\w*", text.lower()))
+
+
+def _uses(text, names):
+    """Which of these names a text holds. Quotes, strings and comments count too, so nothing can hide there."""
+    words = _words(text)
+    # a name of several words, such as "how big", can only be a function somebody made
+    return names & set(words.split()) | {n for n in names if " " in n and f" {n} " in f" {words} "}
+
+
+@dataclass(frozen=True)
+class _Known:
+    """What the last check found out about the database."""
+    at: float
+    fingerprint: str
+    internals: frozenset  # names a query may not use
+    signed: frozenset  # functions that ask for the signed claim
+    problems: tuple  # reasons to refuse every query
+    schema_text: str
 
 
 class Postgres:
@@ -50,14 +149,28 @@ class Postgres:
 
     The caller's identity is signed. SQL written by the model can overwrite the setting that holds
     it, but cannot sign a different identity, so row policies built on guard.claim() stay correct.
+
+    What a caller can still find out, whatever the row permissions say:
+    - names: of the tables and columns this login may read, of the database and the login, and whether a table
+      of a guessed name exists and with which columns. A name that is itself a secret needs another database.
+    - from how long an answer takes, roughly how much is hidden.
+    A query can also keep the database busy, for at most the given seconds.
+
+    open_tables need no row permissions: everyone may see them. open_functions may be used in a query although
+    they do more than work on their input, such as unaccent from an extension. The whole check of the database is
+    repeated every recheck seconds. What each query touched is checked every time, so a table that was added or
+    opened up a moment ago is refused as well.
     """
 
-    def __init__(self, dsn, secret=None, name="database", notes="", open_tables=(), max_rows=200, seconds=5, guarded=True):
+    def __init__(self, dsn, secret=None, name="database", notes="", open_tables=(), max_rows=200, seconds=5, guarded=True,
+                 open_functions=(), max_bytes=200_000, recheck=60):
         self.dsn, self.secret, self.name, self.notes = dsn, secret, name, notes
-        self.max_rows, self.seconds = max_rows, seconds
-        if guarded and (problems := self.doctor(set(open_tables))):
+        self.max_rows, self.max_bytes, self.seconds, self.recheck = max_rows, max_bytes, seconds, recheck
+        self.guarded, self.open_tables, self.open_functions = guarded, set(open_tables), set(open_functions)
+        if guarded and (problems := self.doctor(self.open_tables)):
             raise RuntimeError("this database login is not safe to use:\n- " + "\n- ".join(problems))
-        self.schema_text = self._schema()
+        with psycopg.connect(dsn) as c:
+            self.known = self._check(c)
 
     @staticmethod
     def install(admin_dsn, secret):
@@ -69,48 +182,86 @@ class Postgres:
     def doctor(self, open_tables=frozenset()):
         """Find the setups in which row permissions would silently not apply."""
         with psycopg.connect(self.dsn) as c:
-            out = []
-            sup, bypass = c.execute("select rolsuper, rolbypassrls from pg_roles where rolname = current_user").fetchone()
-            if sup or bypass:
-                out.append("the login can bypass row permissions")
-            if c.execute("select 1 from pg_auth_members where member = (select oid from pg_roles where rolname = current_user)").fetchone():
-                out.append("the login belongs to other roles and could switch to them")
-            q = """select n.nspname || '.' || c.relname, c.relkind::text, c.relrowsecurity,
-                          pg_get_userbyid(c.relowner) = current_user, coalesce(array_to_string(c.reloptions, ','), '')
-                   from pg_class c join pg_namespace n on n.oid = c.relnamespace
-                   where n.nspname not in ('pg_catalog', 'information_schema') and n.nspname not like 'pg_toast%'
-                     and c.relkind in ('r','p','v','m','f') and has_schema_privilege(n.oid, 'usage')
-                     and has_any_column_privilege(c.oid, 'select')"""
-            for name, kind, rls, owner, opts in c.execute(q).fetchall():
-                if name in open_tables or name.removeprefix("public.") in open_tables:
-                    continue
-                if owner:
-                    out.append(f"the login owns {name}, so its row permissions do not apply")
-                elif kind == "v" and not re.search(r"security_invoker=(true|on|1)", opts):
-                    out.append(f"view {name} runs with its owner's permissions")
-                elif kind in "mf":
-                    out.append(f"{name} cannot have row permissions")
-                elif kind in "rp" and not rls:
-                    out.append(f"table {name} has no row permissions")
-            q = """select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-                   where p.prosecdef and n.nspname not in ('pg_catalog', 'guard') and has_function_privilege(p.oid, 'execute')
-                     and has_schema_privilege(n.oid, 'usage')"""
-            out += [f"function {r[0]} runs with its owner's permissions" for r in c.execute(q).fetchall()]
-            return out
+            internals, signed = self._functions(c)
+            return self._login_problems(c) + self._table_problems(c, internals, signed, open_tables)
 
-    def _schema(self):
-        with psycopg.connect(self.dsn) as c:
-            rows = c.execute("""
-                select n.nspname, c.relname, a.attname, format_type(a.atttypid, a.atttypmod), col_description(c.oid, a.attnum)
-                from pg_class c join pg_namespace n on n.oid = c.relnamespace join pg_attribute a on a.attrelid = c.oid
-                where n.nspname not in ('pg_catalog', 'information_schema', 'guard') and c.relkind in ('r','p','v')
-                  and a.attnum > 0 and not a.attisdropped and has_column_privilege(c.oid, a.attnum, 'select')
-                  and has_schema_privilege(n.oid, 'usage')
-                order by 1, 2, a.attnum""").fetchall()
+    def _check(self, c):
+        """Look at the whole database again. Table problems are only logged here, since every query looks at its own tables."""
+        c.execute("select set_config('statement_timeout', '0', true)")
+        fingerprint = c.execute(FINGERPRINT).fetchone()[0]  # taken first, so a change made during the check is noticed later
+        internals, signed = self._functions(c)
+        problems = self._login_problems(c) if self.guarded else []
+        for p in problems + (self._table_problems(c, internals, signed, self.open_tables) if self.guarded else []):
+            logger.error("source %s is not safe: %s", self.name, p)
+        self.known = _Known(time.monotonic(), fingerprint, internals, signed, tuple(problems), self._schema(c))
+        return self.known
+
+    def _functions(self, c):
+        """The names a query may not use, and the functions that ask for the signed claim."""
+        internals = {_words(n) for (n,) in c.execute(INTERNALS) if n not in NEEDED and not n.startswith("json")}
+        # Which rows a sample picks shows where they are stored; the age of an xid shows how much others write.
+        internals = (internals | {"tablesample", "xid"}) - self.open_functions
+        helpers = c.execute(HELPERS).fetchall()
+        size = 0
+        while size != len(internals):  # a helper that uses a refused name, or runs its input as SQL, is refused as well
+            size = len(internals)
+            internals |= {_words(name) for _, name, guard, pure, text in helpers if not guard and name not in self.open_functions
+                          and (_uses(text, internals | {"execute"}) if text else not pure and name not in NEEDED)}
+        signed = {oid for oid, name, guard, _, text in helpers if (guard and name == "claim") or (text and "guard.claim" in text)}
+        return frozenset(internals), frozenset(signed)
+
+    def _login_problems(self, c):
+        out = []
+        sup, bypass = c.execute("select rolsuper, rolbypassrls from pg_roles where rolname = current_user").fetchone()
+        if sup or bypass:
+            out.append("the login can bypass row permissions")
+        if c.execute("select 1 from pg_auth_members where member = (select oid from pg_roles where rolname = current_user)").fetchone():
+            out.append("the login belongs to other roles and could switch to them")
+        q = """select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+               where p.prosecdef and n.nspname not in ('pg_catalog', 'guard') and has_function_privilege(p.oid, 'execute')
+                 and has_schema_privilege(n.oid, 'usage')"""
+        return out + [f"function {r[0]} runs with its owner's permissions" for r in c.execute(q).fetchall()]
+
+    def _table_problems(self, c, internals, signed, open_tables, touched=False):
+        """Tables whose row permissions would not apply: all this login can read, or only those this transaction has touched."""
+        out = []
+        for name, kind, rls, owner, opts, view, rules in c.execute(TABLES + TOUCHED if touched else TABLES).fetchall():
+            if name in open_tables or name.removeprefix("public.") in open_tables:
+                continue
+            if owner:
+                out.append(f"the login owns {name}, so its row permissions do not apply")
+            elif kind == "v" and not re.search(r"security_invoker=(true|on|1)", opts):
+                out.append(f"view {name} runs with its owner's permissions")
+            elif kind in "mfS":
+                out.append(f"{name} cannot have row permissions")
+            elif kind in "rp" and not rls:
+                out.append(f"table {name} has no row permissions")
+            if view and (used := _uses(view, internals)):
+                out.append(f"view {name} uses {', '.join(sorted(used))}, which a query may not")
+            for permissive, rule, calls in rules or []:
+                if unsigned := _uses(rule, internals):
+                    out.append(f"a row rule of {name} rests on {', '.join(sorted(unsigned))}, not on the signed claim (guard.claim)")
+                elif permissive and not signed & set(calls):
+                    out.append(f"a row rule of {name} does not ask who is calling (guard.claim), so it is the same for everyone; "
+                               "list the table in open_tables if you want that")
+        return out
+
+    def _schema(self, c):
+        rows = c.execute("""
+            select n.nspname, c.relname, a.attname, format_type(a.atttypid, a.atttypmod), col_description(c.oid, a.attnum)
+            from pg_class c join pg_namespace n on n.oid = c.relnamespace join pg_attribute a on a.attrelid = c.oid
+            where n.nspname not in ('pg_catalog', 'information_schema', 'guard') and c.relkind in ('r','p','v')
+              and a.attnum > 0 and not a.attisdropped and has_column_privilege(c.oid, a.attnum, 'select')
+              and has_schema_privilege(n.oid, 'usage')
+            order by 1, 2, a.attnum""").fetchall()
         tables = {}
         for ns, t, col, typ, note in rows:
             tables.setdefault(t if ns == "public" else f"{ns}.{t}", []).append(f"{col} {typ}" + (f" -- {note}" if note else ""))
         return "\n".join(f"{t}(\n  " + ",\n  ".join(c) + ")" for t, c in tables.items())
+
+    @property
+    def schema_text(self):
+        return self.known.schema_text
 
     def describe(self, caller, allow):
         return (f"A PostgreSQL database. Input: one SELECT statement. At most {self.max_rows} rows come back.\n"
@@ -120,24 +271,69 @@ class Postgres:
         body = base64.b64encode(json.dumps({**caller.claims, "id": caller.id, "exp": time.time() + 60}).encode()).decode()
         return body + "." + hmac.new(self.secret.encode(), body.encode(), hashlib.sha256).hexdigest()
 
+    def _refuse_internals(self, query, known):
+        # U&"\0070g_class" spells a name without showing it
+        if (hidden := _uses(query, known.internals)) or 'u&"' in query.lower():
+            raise SourceError(f"not available here: {', '.join(sorted(hidden)) or 'names written as U&'}. "
+                              "A query can only ask about the data in the listed tables, not about the server")
+
+    def _refuse_unsafe(self, problems):
+        if problems:
+            logger.error("source %s refused a query: %s", self.name, "; ".join(problems))
+            raise SourceError("this data is not available until the owner of the database has repaired its row permissions")
+
     def fetch(self, caller, text, allow):
         query = text.strip().rstrip(";").strip()
+        if "\x00" in query:
+            raise SourceError("a query cannot contain a zero character")
         try:
             with psycopg.connect(self.dsn) as c:
                 c.read_only = True
-                c.execute("select set_config('statement_timeout', %s, true)", [f"{int(self.seconds * 1000)}"])
-                if self.secret:
-                    c.execute("select set_config('app.caller', %s, true)", [self.sign(caller)])
-                # A server-side cursor accepts exactly one SELECT: no second statement, no writes.
-                with c.cursor(name="q") as cur:
-                    cur.execute(pgsql.SQL(query.replace("{", "{{").replace("}", "}}")).format())
-                    rows = cur.fetchmany(self.max_rows + 1)
-                    cols = [d.name for d in cur.description]
+                known = self.known
+                if known.problems or time.monotonic() - known.at > self.recheck:
+                    known = self._check(c)
+                self._refuse_unsafe(known.problems)
+                self._refuse_internals(query, known)
+                cols, rows = self._run(c, caller, query)
+                # Looked at after the query, so nothing that changed before or while it ran goes unnoticed.
+                if self.guarded:
+                    if c.execute(FINGERPRINT).fetchone()[0] != known.fingerprint:
+                        known = self._check(c)
+                        self._refuse_unsafe(known.problems)
+                        self._refuse_internals(query, known)
+                    self._refuse_unsafe(self._table_problems(c, known.internals, known.signed, self.open_tables, touched=True))
+                c.rollback()  # so nothing a query did stays behind
         except psycopg.Error as e:
-            raise SourceError(f"the database refused this: {str(e).strip()[:400]}") from None
+            raise self._explain(e) from None
+        short = [r[1:] for r in rows if r[0]]
+        data = [dict(zip(cols, map(_plain, r), strict=True)) for r in short[:self.max_rows]]
+        body = "\n".join(json.dumps(r, default=str) for r in data) or "(no rows)"
+        cut = len(rows) > len(data)
+        if len(short) < len(rows):
+            body += "\n(the result is too long: ask for fewer or shorter columns, such as left(column, 500))"
+        return [Item(f"{self.name}: {query}", body + ("\n(more rows were left out)" if cut else ""), data, cut=cut)]
+
+    def _run(self, c, caller, query):
+        c.execute("select set_config('statement_timeout', %s, true)", [f"{int(self.seconds * 1000)}"])
+        if self.secret:
+            c.execute("select set_config('app.caller', %s, true)", [self.sign(caller)])
+        # A server-side cursor accepts exactly one SELECT: no second statement, no writes. The query must stand
+        # on its own first, so it cannot close the bracket it is put in below.
+        with c.cursor(name="alone") as cur:
+            cur.execute(query)
+            cols = [d.name for d in cur.description or ()]
         if len(set(cols)) < len(cols):
             raise SourceError("give every result column its own name")
-        cut = len(rows) > self.max_rows
-        data = [dict(zip(cols, map(_plain, r), strict=True)) for r in rows[:self.max_rows]]
-        body = "\n".join(json.dumps(r, default=str) for r in data) or "(no rows)"
-        return [Item(f"{self.name}: {query}", body + ("\n(more rows were left out)" if cut else ""), data)]
+        with c.cursor(name="capped") as cur:
+            cur.execute(CAPPED.format(limit=self.max_bytes, query=pgsql.SQL(query)))
+            return cols, cur.fetchmany(self.max_rows + 1)
+
+    def _explain(self, e):
+        """What the model may know about an error. The rest goes to the log."""
+        if e.sqlstate == "57014":
+            return SourceError(f"the database stopped this query: it may take at most {self.seconds} seconds")
+        if (e.sqlstate or "")[:2] in QUERY_ERRORS:
+            hint = f" ({e.diag.message_hint})" if e.diag.message_hint else ""
+            return SourceError(f"the database refused this: {e.diag.message_primary}{hint}")
+        logger.error("source %s failed", self.name, exc_info=e)
+        return SourceError("the database cannot answer right now")
