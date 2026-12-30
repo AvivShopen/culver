@@ -43,3 +43,6 @@ Nothing about a pass mark has changed. The tests themselves changed as follows:
   not to, and an answer tied to the asker is refused when it is saved.
 - **Claim 4, core and channels changed between runs.** The first run found one difference, in the
   command line. It is kept in `results/claim_4_first_run.json`.
+- **Claims 2, 3, 8 and 9, run again on a later core.** The core now tells the model today's date and no
+  longer follows references in a form. Scores did not move by more than one question. For claim 9 the
+  first run stays the headline (`results/claim_9_first_run.json`).
