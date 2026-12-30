@@ -2,7 +2,7 @@ from dataclasses import asdict
 
 import pytest
 
-from backbone.core import Core, Request, Result
+from backbone.core import Core, Request, Result, today
 from backbone.models import Scripted
 from backbone.runs import Saved, Store
 
@@ -110,3 +110,9 @@ def test_an_answer_tied_to_the_asker_cannot_be_saved(company, core, sql):
     res = answered(core, company.PEOPLE["ana"], sql)
     with pytest.raises(ValueError, match="wrong for others"):
         Saved(core, company.ADMIN).save("tied", res, ROWS, "dia")
+
+
+def test_an_answer_tied_to_today_cannot_be_saved(company, core):
+    res = answered(core, company.PEOPLE["ana"], f"select id from orders where placed_on < '{today()}' order by id limit 3")
+    with pytest.raises(ValueError, match="wrong tomorrow"):
+        Saved(core, company.ADMIN).save("dated", res, ROWS, "dia")

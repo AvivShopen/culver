@@ -14,7 +14,7 @@ Otherwise the caller gets a clear refusal.
 
 | Part | Works today | Contract |
 |---|---|---|
-| Models | Claude, any server with the common chat format | `backbone/models` |
+| Models | Claude (official library), any server with the common chat format | `backbone/models` |
 | Knowledge | PostgreSQL, documents, web services, pictures, rules | `backbone/knowledge` |
 | Permissions | settings file, OPA, any AuthZEN server | `backbone/permissions` |
 | Channels | web API, web page, MCP, command line | `backbone/channels` |

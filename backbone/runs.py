@@ -6,7 +6,7 @@ import uuid
 import psycopg
 import referencing
 
-from .core import Result, SourceError, misfit
+from .core import Result, SourceError, misfit, today
 
 TABLES = """
 create schema if not exists backbone;
@@ -84,6 +84,8 @@ class Saved:
         source, text, shape = self._origin(result)
         if shape != "row" and not _ordered(text):
             raise ValueError("the query does not fix the order of its rows (ORDER BY), so it may not repeat the same")
+        if today() in text:
+            raise ValueError("the query has today's date typed into it, so it would be wrong tomorrow")
         if mine := _names_asker(text, result.caller):
             raise ValueError(f"the query is limited to {mine!r}, which describes the person who asked, so it would be wrong for others")
         added = self.db.execute("insert into backbone.saved values (%s, %s, %s, %s, %s, %s) on conflict (name) do nothing",

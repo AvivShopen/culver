@@ -12,6 +12,7 @@ import json
 import threading
 import time
 from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
 from typing import Any
 
 import jsonschema
@@ -79,6 +80,10 @@ class OutOfTime(Exception):
     pass
 
 
+def today():
+    return datetime.now(UTC).date().isoformat()
+
+
 def misfit(output, schema):
     """Why the output does not have this form, or None. The form comes from the caller, so nothing it
     refers to is ever downloaded: that would let a caller reach addresses only the server can see."""
@@ -126,14 +131,16 @@ SOURCES
 
 
 def action_schema(output_schema):
+    form = output_schema or {"type": "string"}
     return {
+        **({"$defs": form["$defs"]} if "$defs" in form else {}),  # "#/$defs/..." is read from the top
         "type": "object",
         "properties": {
             "plan": {"type": "string"},
             "action": {"type": "string", "enum": ["fetch", "answer", "refuse"]},
             "source": {"type": "string"},
             "input": {"type": "string"},
-            "output": output_schema or {"type": "string"},
+            "output": form,
             "evidence": {"type": "array", "items": {"type": "string"}},
             "reason": {"type": "string"},
         },
@@ -162,12 +169,13 @@ class Core:
         known = {f"r{i}": {"id": f"r{i}", "ref": "rule", "digest": ""} for i in range(1, len(self.rules) + 1)}
         items: dict[str, Item] = {}
         about = ", ".join(f"{k}: {v}" for k, v in req.caller.claims.items() if v)
-        log = [f"REQUEST from {req.caller.id}" + (f" ({about})" if about else "") + f":\n{req.question}"]
+        log = [f"REQUEST from {req.caller.id}" + (f" ({about})" if about else "") + f":\n{req.question}", f"TODAY is {today()}."]
         if req.repeatable:
             log.append("This answer will be saved and rerun, also by other people. Make your last fetch return exactly the "
                        "rows of the answer, using the field names of the requested form, then answer with those rows. "
                        "The source already limits rows to whoever runs it, so never write the name, region, role or "
-                       "group of the person asking into the fetch.")
+                       "group of the person asking into the fetch. If the request is relative to today, use the source's "
+                       "own current date in the fetch, never a typed date.")
         bad, dearest = 0, 0.0
         left = lambda: start + req.limits.seconds - time.monotonic()
 

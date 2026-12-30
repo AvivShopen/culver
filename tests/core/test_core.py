@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from backbone.core import Caller, Core, Item, Limits, Request, SourceError
+from backbone.core import Caller, Core, Item, Limits, Request, SourceError, today
 from backbone.models import Scripted
 from backbone.permissions import Everyone, RuleFile
 
@@ -74,7 +74,7 @@ def test_a_source_the_caller_may_not_use_is_hidden_and_refused():
 
 def test_rules_and_caller_reach_the_model():
     def script(calls, system, transcript):
-        ok = "Round up" in system and "region: north" in transcript
+        ok = "Round up" in system and "region: north" in transcript and f"TODAY is {today()}" in transcript
         return {"action": "answer", "output": {"total": 1 if ok else 0}, "evidence": ["r1"]}
 
     assert run(script, rules=["Round up."]).output == {"total": 1}
