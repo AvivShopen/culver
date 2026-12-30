@@ -1,5 +1,5 @@
 [project]
-name = "agent-backbone"  # working title
+name = "simon"  # working name; taken on PyPI and npm, so publish under another one
 version = "0.0.1"
 description = "One core that lets people and software ask any knowledge source, with the asker's own permissions."
 requires-python = ">=3.12"

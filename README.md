@@ -1,4 +1,4 @@
-# Agent backbone (working title)
+# Simon (working name)
 
 One core that lets people and software ask any knowledge source, with the asker's own permissions.
 
