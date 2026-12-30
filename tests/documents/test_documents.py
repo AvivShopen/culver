@@ -34,3 +34,12 @@ def test_other_scripts_are_searched_too(question, found):
 
 def test_other_scripts_do_not_get_around_permissions():
     assert Documents(OTHER_SCRIPTS).fetch(None, "员工有多少天年假", lambda action, resource: resource["id"] == "zh2") == []
+
+
+def test_the_description_lists_only_the_titles_this_person_may_read(company, allow):
+    source = Documents(company.DOCS)
+    ana, eli = (source.describe(*allow(who)) for who in ("ana", "eli"))
+    secret = next(d["title"] for d in company.DOCS if d["id"] == "paybands")
+    assert "Returns policy" in ana and secret not in ana and secret in eli
+    many = Documents([{"id": str(i), "title": f"title {i}", "text": ""} for i in range(51)])
+    assert "title 1" not in many.describe(None, lambda *a: True)  # too long a list would only cost time

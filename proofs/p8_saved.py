@@ -8,8 +8,8 @@ import datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 
 from backbone.core import Request
-from backbone.models import ClaudeCLI
 from backbone.runs import Saved
+from proofs.claude_cli import ClaudeCLI
 from proofs.company import ADMIN, PEOPLE, build_db, build_pictures
 from proofs.live import CHEAP, admin, company_core
 from proofs.questions import INT, STR, form

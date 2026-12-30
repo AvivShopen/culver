@@ -1,8 +1,8 @@
 """Claim 3: rules that are always included, against rules the model has to look up."""
 from backbone.core import Core
 from backbone.knowledge import Documents
-from backbone.models import ClaudeCLI
 from backbone.permissions import RuleFile
+from proofs.claude_cli import ClaudeCLI
 from proofs.company import DOCS, GRANTS, RULES, sources
 from proofs.live import CHEAP, admin, ask_all, company_core
 from proofs.questions import thirty

@@ -30,7 +30,7 @@ import psycopg
 from psycopg.conninfo import conninfo_to_dict
 
 from backbone.core import Core, Limits, Request
-from backbone.models import ClaudeCLI
+from proofs.claude_cli import ClaudeCLI
 from proofs.company import ADMIN, CARRIERS, DB, DOCS, GRANTS, PEOPLE, PICS, RULES, permissions, sources, start_service
 from proofs.live import CHEAP, admin
 from proofs.questions import CODE, INT, STR, cust, form, one, r0, revenue, right, twenty

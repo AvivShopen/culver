@@ -13,8 +13,7 @@ A call that fails raises backbone.core.ModelError(message, cost). The asker sees
 addresses. Any other error is logged and shown as "the model did not reply".
 """
 from .claude import Claude
-from .claude_cli import ClaudeCLI
 from .openai_compatible import OpenAICompatible
 from .scripted import Scripted
 
-__all__ = ["Claude", "ClaudeCLI", "OpenAICompatible", "Scripted"]
+__all__ = ["Claude", "OpenAICompatible", "Scripted"]

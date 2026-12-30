@@ -1,6 +1,5 @@
 import inspect
 import json
-import os
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -9,7 +8,7 @@ import pytest
 
 from backbone.budget import Stop
 from backbone.core import Caller, Core, Limits, ModelError, Request
-from backbone.models import Claude, ClaudeCLI, OpenAICompatible, Scripted
+from backbone.models import Claude, OpenAICompatible, Scripted
 from backbone.models._price import Price
 from backbone.permissions import Everyone
 from tests.contracts import contract, model_contract
@@ -37,17 +36,6 @@ def chat_server():
     s.shutdown()
 
 
-@pytest.fixture
-def fake_claude(tmp_path, monkeypatch):
-    def install(reply):
-        f = tmp_path / "claude"
-        f.write_text(f"#!/bin/sh\ncat > /dev/null\necho '{json.dumps(reply)}'\n")
-        f.chmod(0o755)
-        monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
-
-    return install
-
-
 @contract
 def test_scripted():
     model_contract(Scripted([{"action": "refuse"}]))
@@ -56,12 +44,6 @@ def test_scripted():
 @contract
 def test_openai_compatible(chat_server):
     model_contract(OpenAICompatible(chat_server[1]))
-
-
-@contract
-def test_claude_cli(fake_claude):
-    fake_claude({"structured_output": {"action": "refuse"}, "total_cost_usd": 0.01})
-    model_contract(ClaudeCLI())
 
 
 def test_a_cut_off_reply_is_passed_on_not_guessed(chat_server):
@@ -129,9 +111,3 @@ def test_half_a_description_is_never_passed_on(chat_server, tmp_path):
 @pytest.mark.parametrize("model", [Claude, OpenAICompatible])
 def test_every_adapter_for_a_paid_service_can_say_the_most_a_call_costs(model):
     assert "most" in inspect.signature(model.next).parameters and callable(model.most)
-
-
-def test_a_claude_error_is_raised(fake_claude):
-    fake_claude({"is_error": True, "result": "limit reached"})
-    with pytest.raises(RuntimeError, match="limit reached"):
-        ClaudeCLI().next("s", "t", {})

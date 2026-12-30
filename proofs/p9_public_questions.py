@@ -26,8 +26,8 @@ from pandas.testing import assert_frame_equal, assert_series_equal
 
 from backbone.core import Caller, Core, Request
 from backbone.knowledge import Postgres
-from backbone.models import ClaudeCLI
 from backbone.permissions import Everyone
+from proofs.claude_cli import ClaudeCLI
 from proofs.company import CACHE, DB, HOST
 from proofs.live import CHEAP
 from proofs.report import report

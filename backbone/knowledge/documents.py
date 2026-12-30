@@ -34,7 +34,11 @@ class Documents:
         self.docs, self.name, self.top = docs, name, top
 
     def describe(self, caller, allow):
-        return "Company documents. Input: search words. The best matching documents come back in full."
+        about = "Company documents. Input: search words. The best matching documents come back in full."
+        if len(self.docs) <= 50:  # a short list tells a model what it can find here; a long one would only cost time
+            titles = [d["title"] for d in self.docs if allow("read", {"type": "document", "id": d["id"]})]
+            about += "\nTitles: " + ("; ".join(titles) or "(none that this caller may read)")
+        return about
 
     def fetch(self, caller, text, allow):
         docs = [d for d in self.docs if allow("read", {"type": "document", "id": d["id"]})]

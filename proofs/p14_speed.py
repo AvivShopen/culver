@@ -95,7 +95,7 @@ def connect(through, name, effort=None):
             raise SystemExit(f"add the price of {name} to PRICES first: the cost limit needs it")
         adapter, options["price"] = Claude, PRICES[name]
     else:
-        from backbone.models import claude_cli  # only here: a run straight to the service does not need it
+        from proofs import claude_cli  # only here: a run straight to the service does not need it
 
         adapter, claude_cli.subprocess = claude_cli.ClaudeCLI, Listener()
     if effort and "effort" not in inspect.signature(adapter).parameters:

@@ -1,13 +1,13 @@
-"""Claude, through the `claude` command."""
+"""Claude through the `claude` command, for the proofs only: it needs no key, but it is slower and not made for a product."""
 import json
 import subprocess
 import tempfile
 
-from ._image import read_image
+from backbone.models._image import read_image
 
 
 class ClaudeCLI:
-    """Claude through the `claude` command, with its own tools switched off."""
+    """The command is started for every call, with its own tools switched off."""
 
     def __init__(self, model="claude-haiku-5-5", timeout=120, effort=None):
         self.model, self.timeout, self.effort = model, timeout, effort

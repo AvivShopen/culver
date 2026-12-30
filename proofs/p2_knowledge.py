@@ -1,5 +1,5 @@
 """Claim 2: twenty questions over a database, documents, a web service, pictures and rules."""
-from backbone.models import ClaudeCLI
+from proofs.claude_cli import ClaudeCLI
 from proofs.live import CHEAP, admin, ask_all, company_core
 from proofs.questions import twenty
 from proofs.report import report

@@ -15,7 +15,8 @@ import httpx
 
 from backbone import budget, core, forms, prompt
 from backbone.core import Limits
-from backbone.models import ClaudeCLI, OpenAICompatible
+from backbone.models import OpenAICompatible
+from proofs.claude_cli import ClaudeCLI
 from proofs.live import CHEAP, admin, ask_all, company_core
 from proofs.questions import easy
 from proofs.report import report
