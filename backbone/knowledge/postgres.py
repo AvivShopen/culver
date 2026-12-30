@@ -280,12 +280,12 @@ class Postgres:
         return self.known.schema_text
 
     def describe(self, caller, allow):
-        return f"""A PostgreSQL database. Input: one SELECT statement. At most {self.max_rows} rows come back.
-Let the database do all arithmetic, counting and ranking: never calculate from rows yourself. Round only if asked to.
-Join the tables you need, so that one statement brings every column you need.
-You only see rows this caller may see.
-{self.schema_text}
-{self._examples(caller)}{self.notes}"""
+        return "\n".join([
+            f"A PostgreSQL database. Input: one SELECT statement. At most {self.max_rows} rows come back.",
+            "Let the database do all arithmetic, counting and ranking: never calculate from rows yourself. Round only if asked to.",
+            "Join the tables you need, so that one statement brings every column you need.",
+            "You only see rows this caller may see.",
+            self.schema_text, self._examples(caller) + self.notes])
 
     def _examples(self, caller):
         """How values are written in text columns that nobody has described: without it, a model has to guess whether a
