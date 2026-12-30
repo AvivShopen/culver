@@ -122,6 +122,7 @@ class Attempt:
                         "where r.id = %s and r.attempt = %s and s.run_id = r.id and s.n > %s", [self.run_id, self.n, n])
 
     def close(self, result):
+        self.spend(0.0, result.seconds, settle=True)  # time counts too when the last call failed and cost nothing
         self.db.execute("update backbone.runs set status = %s, result = %s where id = %s and attempt = %s",
                         [result.status, json.dumps(_storable(result.public())), self.run_id, self.n])
 

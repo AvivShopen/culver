@@ -144,3 +144,19 @@ def test_look_sends_the_picture(service, tmp_path):
     service[0].text = "22 pieces"
     assert service[1].look(str(tmp_path / "a.png"), "how many?")[0] == "22 pieces"
     assert service[0].seen[-1]["messages"][0]["content"][0]["source"]["media_type"] == "image/png"
+
+
+def test_half_a_description_is_never_passed_on(service, tmp_path):
+    (tmp_path / "a.png").write_bytes(b"picture")
+    service[0].text, service[0].stop = "22 pie", "max_tokens"
+    with pytest.raises(ModelError) as e:
+        service[1].look(str(tmp_path / "a.png"), "how many?")
+    assert e.value.cost == 1.5  # it was paid for
+
+
+def test_the_most_a_look_can_cost(service, tmp_path):
+    (tmp_path / "a.png").write_bytes(b"picture")
+    service[0].text = "22 pieces"
+    service[1].look(str(tmp_path / "a.png"), "how many?")
+    # the largest picture and the longest reply that the service was allowed to give
+    assert service[1].most_to_look("how many?") > (4784 * 1.0 + service[0].seen[-1]["max_tokens"] * 5.0) / 1e6

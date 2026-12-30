@@ -215,6 +215,19 @@ def test_money_set_aside_when_a_process_died_stays_spent(setup):
     assert r.reason == "0.05" and r.cost_usd == pytest.approx(.2) and r.seconds >= 1
 
 
+def test_time_counts_when_a_model_that_costs_nothing_keeps_failing(setup):
+    class Slow(Model):
+        def next(self, *args):
+            time.sleep(.1)
+            return super().next(*args)
+
+    run_id, statuses = None, []
+    for _ in range(6):
+        r = setup.go(Slow(), run_id, req=replace(ASKED, limits=Limits(seconds=.3)))
+        run_id, statuses = r.run_id, [*statuses, r.status]
+    assert "limit" in statuses[:4] and statuses[0] == "model_error"
+
+
 def test_the_step_and_time_limits_hold_for_all_attempts_together(setup):
     first = setup.go(Model(*[fetch("papers", "a")] * 3))
     r = setup.go(Model(*[fetch("papers", "b")] * 9), first.run_id, req=replace(ASKED, limits=Limits(steps=5)))

@@ -15,6 +15,10 @@ class Images:
         return "Pictures. Input: the id, then | and what you want to know. Available:\n" + "\n".join(
             f"- {i['id']}: {i['title']}" for i in self._open(allow))
 
+    def most(self, caller, text):
+        """The most that one look can cost, or None if the model cannot say."""
+        return self.eyes.most_to_look(text) if hasattr(self.eyes, "most_to_look") else None
+
     def fetch(self, caller, text, allow):
         iid, _, question = (p.strip() for p in text.partition("|"))
         img = next((i for i in self._open(allow) if i["id"] == iid), None)

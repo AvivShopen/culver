@@ -7,6 +7,8 @@ from ..core import ModelError
 from ._image import read_image
 
 HIDDEN = 2000  # tokens the service adds to a request on its own, such as instructions about the form of the reply; a generous guess
+PICTURE = 5000  # tokens; the service shrinks a larger picture until it takes at most 4784
+ABOUT_A_PICTURE = 8000  # tokens for a reply about a picture, thinking included
 SHORTEST = 1000  # tokens; thinking counts too, so a reply that may be no longer than this is most likely cut off
 
 
@@ -86,6 +88,12 @@ class Claude:
 
     def look(self, path, question):
         kind, data = read_image(path)
-        text, cost, _ = self._send([{"type": "image", "source": {"type": "base64", "media_type": kind, "data": data}},
-                                    {"type": "text", "text": question}], self.max_tokens)
+        text, cost, stopped = self._send([{"type": "image", "source": {"type": "base64", "media_type": kind, "data": data}},
+                                          {"type": "text", "text": question}], min(self.max_tokens, ABOUT_A_PICTURE))
+        if stopped != "end_turn":  # half a description would look like a whole one
+            raise ModelError("the description of the picture was cut off", cost)
         return text, cost
+
+    def most_to_look(self, question):
+        reading = len(question.encode("utf-8", "replace")) + PICTURE + HIDDEN
+        return (reading * self.price[0] + min(self.max_tokens, ABOUT_A_PICTURE) * self.price[1]) / 1e6

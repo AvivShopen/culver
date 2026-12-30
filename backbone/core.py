@@ -10,7 +10,7 @@ Everything outside this file plugs in through a small contract:
 
 Whatever costs money can also say beforehand what a call can cost at most:
   model.most(system, transcript, schema) -> dollars     next() then gets a fourth value, the dollars it must stay under
-  source.most(caller, text) -> dollars
+  source.most(caller, text) -> dollars, or None if it cannot say
 A call that might pass the cost limit is not started. For a model or source that cannot say, the dearest call so far is
 the best guess, so its first call, or one that is dearer than all before, can still pass the limit: once, not again.
 """
@@ -302,7 +302,8 @@ class Run:
         try:
             if source is None:
                 raise SourceError(f"no source called {name!r}; use one of {list(self.usable)}")
-            most = source.most(caller, text) if hasattr(source, "most") else self.budget.guess(name)
+            most = source.most(caller, text) if hasattr(source, "most") else None
+            most = self.budget.guess(name) if most is None else most
             items = [asdict(i) for i in self.budget.pay(name, most, read)]
             step, outcome = {"kind": "fetched", "source": name, "input": text, "items": items}, [[i["ref"], i["content"]] for i in items]
         except Stop:
