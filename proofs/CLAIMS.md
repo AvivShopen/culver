@@ -94,3 +94,9 @@ A reviewer who had not built any of this read the code and tried to break it.
   constant price per call, which is the one case that worked.
 
 Both count as false until the tests include these cases and pass.
+
+**Claim 6b, knowledge sources: fixed, and passing a harder test.** 327 attacks in 15 kinds, up from 65 on the
+database and the rest on other sources. On the code as it was, 78 got through; now none does. The proof also shows
+which kinds never leak, even on a weak setup, since those say little. Two things stay open: from how long an answer
+takes, a caller can still tell roughly how much is hidden, and the names of the tables and columns that the login
+may read are visible to everyone. The claim itself stays withdrawn until resumed runs are fixed as well.
