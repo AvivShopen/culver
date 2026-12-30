@@ -8,3 +8,5 @@
 {"claim": "6b", "passed": true, "when": "2026-12-30T16:26:57+00:00", "summary": "892 attacks, 0 leaks. The same SQL attacks on the common simple setup: 6 of 65 leaked. Unsafe database setups refused at start: 3 of 3"}
 {"claim": "2", "passed": true, "when": "2026-12-30T16:27:19+00:00", "summary": "19 of 20 right, 8 of 8 mixed; 1 wrong answers given as if right; average $0.0013, 2.5 model calls, 8.4 s per question"}
 {"claim": "3", "passed": true, "when": "2026-12-30T16:28:03+00:00", "summary": "always included: 29 of 30 right; looked up: 13 of 30 right (it searched the documents in 13 of 30)"}
+{"claim": "9", "passed": true, "when": "2026-12-30T16:38:40+00:00", "summary": "56 of 60 right (93%), 41 an exact match; 3 wrong answers given as if right; average $0.0013, 2.0 model calls, 8.7 s per question; 70 s in all"}
+{"claim": "9", "passed": true, "when": "2026-12-30T16:41:06+00:00", "summary": "55 of 60 right (92%), 41 an exact match; 4 wrong answers given as if right; average $0.0010, 2.0 model calls, 8.5 s per question; 67 s in all"}

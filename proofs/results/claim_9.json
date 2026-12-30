@@ -1,0 +1,1770 @@
+{
+ "claim": "9",
+ "passed": true,
+ "summary": "55 of 60 right (92%), 41 an exact match; 4 wrong answers given as if right; average $0.0010, 2.0 model calls, 8.5 s per question; 67 s in all",
+ "when": "2026-12-30T16:41:06+00:00",
+ "model": "claude-haiku-5-5",
+ "seed": 9,
+ "right_on_empty_reference": 0,
+ "average": {
+  "cost": 0.0010033870000000001,
+  "calls": 2.0,
+  "seconds": 8.463816666666666
+ },
+ "missed": [
+  {
+   "question": "What is the ratio of the population of the United States to the population of California?",
+   "instructions": "",
+   "database": "geography",
+   "category": "ratio",
+   "status": "refused",
+   "answer": null,
+   "reason": "The query returned California's population (100000) and population figures for five other US states (Texas, Florida, New York, Ohio, Michigan). The rows show state-level populations only. The state table has no row or column for the population of the United States as a whole, and summing these partial state rows would not give the national total, so the ratio cannot be determined from the sources.",
+   "sql": null,
+   "reference": "SELECT CAST(SUM(NULLIF(state.population, 0)) FILTER (WHERE LOWER(state.country_name) LIKE '%united states%') AS FLOAT) / CAST(SUM(NULLIF(state.population, 0)) FILTER (WHERE LOWER(state.state_name) LIKE '%california%') AS FLOAT) AS population_ratio FROM state;",
+   "tried": [
+    "SELECT state_name, population, country_name FROM state WHERE state_name = 'California' OR country_name = 'United States';"
+   ],
+   "calls": 2,
+   "seconds": 9.695,
+   "cost": 0.0009890300000000001,
+   "exact": false,
+   "correct": false,
+   "reference_is_empty": false,
+   "why": "refused: The query returned California's population (100000) and population figures for five other US states (Texas, Florida, New York, Ohio, Michigan). The rows show state-level populations only. The state table has no row or column for the population of the United States as a whole, and summing these partial state rows would not give the national total, so the ratio cannot be determined from the sources."
+  },
+  {
+   "question": "What is the ratio of the altitude of 'Mount Everest' to the altitude of 'Dhaulagiri'? Match strings exactly",
+   "instructions": "",
+   "database": "geography",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "The ratio of Mount Everest's altitude to Dhaulagiri's altitude is 10000 : 6000, which simplifies to 5 : 3 (about 1.67). The rows show that Mount Everest (10000 m) and Dhaulagiri (6000 m) are both located in Nepal and both have altitudes recorded in the mountain table."
+   },
+   "reason": "",
+   "sql": "SELECT mountain_name, mountain_altitude, country_name, state_name FROM mountain WHERE mountain_name IN ('Mount Everest', 'Dhaulagiri')",
+   "reference": "SELECT (CAST(everest.mountain_altitude AS FLOAT) / NULLIF(dhaulagiri.mountain_altitude, 0)) AS altitude_ratio FROM (SELECT mountain_altitude FROM mountain WHERE mountain_name = 'Mount Everest') AS everest, (SELECT mountain_altitude FROM mountain WHERE mountain_name = 'Dhaulagiri') AS dhaulagiri;",
+   "tried": [
+    "SELECT mountain_name, mountain_altitude, country_name, state_name FROM mountain WHERE mountain_name IN ('Mount Everest', 'Dhaulagiri');"
+   ],
+   "calls": 2,
+   "seconds": 6.561,
+   "cost": 0.0006559900000000001,
+   "exact": false,
+   "correct": false,
+   "reference_is_empty": false,
+   "why": {
+    "ours": {
+     "rows": 2,
+     "columns": [
+      "mountain_name",
+      "mountain_altitude",
+      "country_name",
+      "state_name"
+     ],
+     "first": [
+      [
+       "Mount Everest",
+       "10000",
+       "Nepal",
+       "None"
+      ],
+      [
+       "Dhaulagiri",
+       "6000",
+       "Nepal",
+       "None"
+      ]
+     ]
+    },
+    "wanted": {
+     "rows": 1,
+     "columns": [
+      "altitude_ratio"
+     ],
+     "first": [
+      [
+       "1.6666666666666667"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "question": "Which street has the most number of restaurants?",
+   "instructions": "",
+   "database": "restaurants",
+   "category": "order_by",
+   "status": "answered",
+   "answer": {
+    "answer": "Pine Ave has the most restaurants, with 2. The rows show Pine Ave at 2 restaurants, and every other street in the result has 1."
+   },
+   "reason": "",
+   "sql": "SELECT street_name, COUNT(DISTINCT restaurant_id) AS restaurant_count FROM location GROUP BY street_name ORDER BY restaurant_count DESC LIMIT 10",
+   "reference": "SELECT street_name FROM location GROUP BY street_name ORDER BY COUNT(restaurant_id) DESC LIMIT 1;",
+   "tried": [
+    "SELECT street_name, COUNT(DISTINCT restaurant_id) AS restaurant_count FROM location GROUP BY street_name ORDER BY restaurant_count DESC LIMIT 10;"
+   ],
+   "calls": 2,
+   "seconds": 8.035,
+   "cost": 0.00091763,
+   "exact": false,
+   "correct": false,
+   "reference_is_empty": false,
+   "why": {
+    "ours": {
+     "rows": 10,
+     "columns": [
+      "street_name",
+      "restaurant_count"
+     ],
+     "first": [
+      [
+       "Pine Ave",
+       "2"
+      ],
+      [
+       "Elm St",
+       "1"
+      ],
+      [
+       "Main St",
+       "1"
+      ],
+      [
+       "Maple Ave",
+       "1"
+      ],
+      [
+       "Market St",
+       "1"
+      ]
+     ]
+    },
+    "wanted": {
+     "rows": 1,
+     "columns": [
+      "street_name"
+     ],
+     "first": [
+      [
+       "Pine Ave"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "question": "What is the ratio of the length of the Mississippi River to the length of the Rhine River?",
+   "instructions": "",
+   "database": "geography",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "The ratio of the Mississippi River's length to the Rhine River's length is 200:900, which simplifies to 2:9 (about 0.222). The rows show the Mississippi with a length of 200 (United States) and the Rhine with a length of 900 (Germany); the ratio is unitless, so the shared unit does not affect it."
+   },
+   "reason": "",
+   "sql": "SELECT river_name, length, country_name, traverse FROM river WHERE river_name IN ('Mississippi', 'Rhine')",
+   "reference": "SELECT CAST((SELECT length FROM river WHERE LOWER(river_name) LIKE '%mississippi%') AS FLOAT) / NULLIF((SELECT length FROM river WHERE LOWER(river_name) LIKE '%rhine%'), 0) AS ratio ;",
+   "tried": [
+    "SELECT river_name, length, country_name, traverse FROM river WHERE river_name IN ('Mississippi', 'Rhine');"
+   ],
+   "calls": 2,
+   "seconds": 7.717,
+   "cost": 0.00090042,
+   "exact": false,
+   "correct": false,
+   "reference_is_empty": false,
+   "why": {
+    "ours": {
+     "rows": 2,
+     "columns": [
+      "river_name",
+      "length",
+      "country_name",
+      "traverse"
+     ],
+     "first": [
+      [
+       "Mississippi",
+       "200",
+       "United States",
+       "New Orleans,Memphis,St. Louis"
+      ],
+      [
+       "Rhine",
+       "900",
+       "Germany",
+       "Strasbourg,Frankfurt,Cologne"
+      ]
+     ]
+    },
+    "wanted": {
+     "rows": 1,
+     "columns": [
+      "ratio"
+     ],
+     "first": [
+      [
+       "0.2222222222222222"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "question": "What is the monthly average transaction price for successful transactions in the 1st quarter of 2023?",
+   "instructions": "",
+   "database": "broker",
+   "category": "date_functions",
+   "status": "answered",
+   "answer": {
+    "answer": "For successful transactions in Q1 2023, the monthly average transaction price was 166.67 in January (3 transactions), 1417.50 in February (2 transactions), and 1730.00 in March (2 transactions)."
+   },
+   "reason": "",
+   "sql": "SELECT date_trunc('month', sbtxdatetime) AS month, ROUND(AVG(sbtxprice), 2) AS avg_transaction_price, COUNT(*) AS txn_count FROM sbtransaction WHERE sbtxstatus = 'success' AND sbtxdatetime >= '2023-01-01' AND sbtxdatetime < '2023-04-01' GROUP BY date_trunc('month', sbtxdatetime) ORDER BY month",
+   "reference": "SELECT DATE_TRUNC('month', sbTxDateTime) AS MONTH, AVG(sbTxPrice) AS avg_price FROM sbTransaction WHERE sbTxStatus = 'success' AND sbTxDateTime BETWEEN '2023-01-01' AND '2023-03-31' GROUP BY MONTH ORDER BY MONTH;SELECT TO_CHAR(sbTxDateTime, 'YYYY-MM') AS MONTH, AVG(sbTxPrice) AS average_transaction_price FROM sbTransaction WHERE sbTxStatus = 'success' AND sbTxDateTime >= '2023-01-01' AND sbTxDateTime < '2023-04-01' GROUP BY TO_CHAR(sbTxDateTime, 'YYYY-MM') ORDER BY MONTH;",
+   "tried": [
+    "SELECT date_trunc('month', sbtxdatetime) AS month, ROUND(AVG(sbtxprice), 2) AS avg_transaction_price, COUNT(*) AS txn_count FROM sbtransaction WHERE sbtxstatus = 'success' AND sbtxdatetime >= '2023-01-01' AND sbtxdatetime < '2023-04-01' GROUP BY date_trunc('month', sbtxdatetime) ORDER BY month"
+   ],
+   "calls": 2,
+   "seconds": 7.865,
+   "cost": 0.00100474,
+   "exact": false,
+   "correct": false,
+   "reference_is_empty": false,
+   "why": {
+    "ours": {
+     "rows": 3,
+     "columns": [
+      "month",
+      "avg_transaction_price",
+      "txn_count"
+     ],
+     "first": [
+      [
+       "2023-01-01",
+       "166.67",
+       "3"
+      ],
+      [
+       "2023-02-01",
+       "1417.5",
+       "2"
+      ],
+      [
+       "2023-03-01",
+       "1730.0",
+       "2"
+      ]
+     ]
+    },
+    "wanted": {
+     "rows": 3,
+     "columns": [
+      "month",
+      "avg_price"
+     ],
+     "first": [
+      [
+       "2023-01-01",
+       "166.66666666666666"
+      ],
+      [
+       "2023-02-01",
+       "1417.5"
+      ],
+      [
+       "2023-03-01",
+       "1730.0"
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "runs": [
+  {
+   "question": "What are the names of the top 3 restaurants with the highest ratings?",
+   "instructions": "",
+   "database": "restaurants",
+   "category": "order_by",
+   "status": "answered",
+   "answer": {
+    "answer": "The top 3 restaurants by rating are The Pizza Place (4.7), The Vegan Cafe (4.6), and The Seafood Shack (4.6), so The Pizza Place is highest and the Vegan Cafe and Seafood Shack are tied for second."
+   },
+   "reason": "",
+   "sql": "SELECT name, rating FROM restaurant ORDER BY rating DESC LIMIT 3",
+   "reference": "SELECT restaurant.name FROM restaurant ORDER BY restaurant.rating DESC NULLS LAST LIMIT 3;",
+   "tried": [
+    "SELECT name, rating FROM restaurant ORDER BY rating DESC LIMIT 3;"
+   ],
+   "calls": 2,
+   "seconds": 8.657,
+   "cost": 0.0009440200000000001,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What are the names of the authors who wrote the paper with the title \"The Effects of Climate Change on Agriculture\"?",
+   "instructions": "Always filter strings with an exact match",
+   "database": "scholar",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show six authors of \"The Effects of Climate Change on Agriculture\": Emily Johnson, Michael Brown, John Smith, Robert Moore, Linda Taylor, and William Anderson."
+   },
+   "reason": "",
+   "sql": "SELECT a.authorname FROM paper p JOIN writes w ON p.paperid = w.paperid JOIN author a ON w.authorid = a.authorid WHERE p.title = 'The Effects of Climate Change on Agriculture'",
+   "reference": "SELECT author.authorname FROM author JOIN writes ON author.authorid = writes.authorid JOIN paper ON writes.paperid = paper.paperid WHERE paper.title = 'The Effects of Climate Change on Agriculture';",
+   "tried": [
+    "SELECT a.authorname FROM paper p JOIN writes w ON p.paperid = w.paperid JOIN author a ON w.authorid = a.authorid WHERE p.title = 'The Effects of Climate Change on Agriculture';"
+   ],
+   "calls": 2,
+   "seconds": 6.801,
+   "cost": 0.00091601,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the ratio of the population of the United States to the population of California?",
+   "instructions": "",
+   "database": "geography",
+   "category": "ratio",
+   "status": "refused",
+   "answer": null,
+   "reason": "The query returned California's population (100000) and population figures for five other US states (Texas, Florida, New York, Ohio, Michigan). The rows show state-level populations only. The state table has no row or column for the population of the United States as a whole, and summing these partial state rows would not give the national total, so the ratio cannot be determined from the sources.",
+   "sql": null,
+   "reference": "SELECT CAST(SUM(NULLIF(state.population, 0)) FILTER (WHERE LOWER(state.country_name) LIKE '%united states%') AS FLOAT) / CAST(SUM(NULLIF(state.population, 0)) FILTER (WHERE LOWER(state.state_name) LIKE '%california%') AS FLOAT) AS population_ratio FROM state;",
+   "tried": [
+    "SELECT state_name, population, country_name FROM state WHERE state_name = 'California' OR country_name = 'United States';"
+   ],
+   "calls": 2,
+   "seconds": 9.695,
+   "cost": 0.0009890300000000001,
+   "exact": false,
+   "correct": false,
+   "reference_is_empty": false,
+   "why": "refused: The query returned California's population (100000) and population figures for five other US states (Texas, Florida, New York, Ohio, Michigan). The rows show state-level populations only. The state table has no row or column for the population of the United States as a whole, and summing these partial state rows would not give the national total, so the ratio cannot be determined from the sources."
+  },
+  {
+   "question": "What are the top 2 airlines with the most flights?",
+   "instructions": "",
+   "database": "atis",
+   "category": "order_by",
+   "status": "answered",
+   "answer": {
+    "answer": "1. American Airlines (AA): 3 flights\n2. United Airlines (UA): 2 flights\n\nThe rows show that American Airlines has the most flights in the database, with United Airlines second."
+   },
+   "reason": "",
+   "sql": "SELECT f.airline_code, a.airline_name, COUNT(*) AS flight_count FROM flight f LEFT JOIN airline a ON a.airline_code = f.airline_code GROUP BY f.airline_code, a.airline_name ORDER BY flight_count DESC LIMIT 2",
+   "reference": "SELECT {airline.airline_name, airline.airline_code}, COUNT(flight.flight_id) AS number_of_flights FROM flight JOIN airline ON flight.airline_code = airline.airline_code GROUP BY {} ORDER BY number_of_flights DESC NULLS LAST LIMIT 2;",
+   "tried": [
+    "SELECT f.airline_code, a.airline_name, COUNT(*) AS flight_count FROM flight f LEFT JOIN airline a ON a.airline_code = f.airline_code GROUP BY f.airline_code, a.airline_name ORDER BY flight_count DESC LIMIT 2;"
+   ],
+   "calls": 2,
+   "seconds": 8.911,
+   "cost": 0.0008892400000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "Which course has the highest number of enrolled students, and what is the enrollment number?",
+   "instructions": "",
+   "database": "advising",
+   "category": "order_by",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show that Advanced Calculus (MATH201, Mathematics, course_id 2) has the highest number of enrolled students, with num_enrolled = 5."
+   },
+   "reason": "",
+   "sql": "SELECT course_id, name, department, number, num_enrolled FROM course ORDER BY num_enrolled DESC NULLS LAST LIMIT 1",
+   "reference": "SELECT {course.name, course.course_id, course.number}, course.num_enrolled FROM course ORDER BY course.num_enrolled DESC NULLS LAST LIMIT 1;",
+   "tried": [
+    "SELECT course_id, name, department, number, num_enrolled FROM course ORDER BY num_enrolled DESC NULLS LAST LIMIT 1;"
+   ],
+   "calls": 2,
+   "seconds": 8.335,
+   "cost": 0.0010044200000000002,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the total number of students who have taken a course with a final project or exam?",
+   "instructions": "",
+   "database": "advising",
+   "category": "table_join",
+   "status": "answered",
+   "answer": {
+    "answer": "The query shows that 5 distinct students have taken a course offering that has a final project or a final exam."
+   },
+   "reason": "",
+   "sql": "SELECT COUNT(DISTINCT sr.student_id) AS num_students FROM student_record sr JOIN course_offering co ON co.offering_id = sr.offering_id WHERE co.has_final_project = true OR co.has_final_exam = true",
+   "reference": "SELECT COUNT(DISTINCT student_record.student_id) AS total_students FROM student_record JOIN course_offering ON student_record.course_id = course_offering.course_id WHERE course_offering.has_final_project = true OR course_offering.has_final_exam = true;",
+   "tried": [
+    "SELECT COUNT(DISTINCT sr.student_id) AS num_students FROM student_record sr JOIN course_offering co ON co.offering_id = sr.offering_id WHERE co.has_final_project = true OR co.has_final_exam = true;"
+   ],
+   "calls": 2,
+   "seconds": 7.357,
+   "cost": 0.0009242300000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What are the names of the businesses in the database, ordered alphabetically?",
+   "instructions": "",
+   "database": "yelp",
+   "category": "order_by",
+   "status": "answered",
+   "answer": {
+    "answer": "The database contains seven businesses, alphabetically: Anna\u2019s Diner, Izza\u2019s Pizza, Joe\u2019s Pizza, Lily\u2019s Bakery, Mark\u2019s Bistro, Peter\u2019s Cafe, Sashays Cafe."
+   },
+   "reason": "",
+   "sql": "SELECT name FROM business ORDER BY name ASC",
+   "reference": "SELECT business.name FROM business ORDER BY business.name ASC NULLS LAST;",
+   "tried": [
+    "SELECT name FROM business ORDER BY name ASC;"
+   ],
+   "calls": 2,
+   "seconds": 8.233,
+   "cost": 0.0007326400000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the total number of citations received by each author?",
+   "instructions": "",
+   "database": "academic",
+   "category": "group_by",
+   "status": "answered",
+   "answer": {
+    "answer": "aid 1 (Larry Summers): 6; aid 2 (Ashish Vaswani): 3; aid 3 (Noam Shazeer): 0; aid 4 (Martin Odersky): 0; aid 5 (Kempinski): 0. These rows show that each author's total is the sum of citation_num over the publications linked to them through writes, with authors who have no linked citations showing 0."
+   },
+   "reason": "",
+   "sql": "SELECT a.aid, a.name, COALESCE(SUM(p.citation_num), 0) AS total_citations FROM author a LEFT JOIN writes w ON w.aid = a.aid LEFT JOIN publication p ON p.pid = w.pid GROUP BY a.aid, a.name ORDER BY total_citations DESC, a.aid",
+   "reference": "SELECT {author.name, author.aid}, sum(publication.citation_num) AS total_citations FROM author JOIN writes ON author.aid = writes.aid JOIN publication ON writes.pid = publication.pid GROUP BY {} ORDER BY total_citations DESC NULLS LAST;SELECT {a.aid, a.name}, COUNT(c.cited) AS total_citations FROM author a JOIN writes w ON a.aid = w.aid JOIN publication p ON w.pid = p.pid JOIN cite c ON p.pid = c.cited GROUP BY {} ORDER BY total_citations DESC;SELECT {a.aid, a.name}, COALESCE(SUM(p.citation_num), 0) AS total_citations FROM author a LEFT JOIN writes w ON a.aid = w.aid LEFT JOIN publication p ON w.pid = p.pid GROUP BY {};SELECT {a.aid, a.name}, COALESCE(SUM(p.citation_num), 0) AS total_citations FROM author a LEFT JOIN writes w ON a.aid = w.aid LEFT JOIN publication p ON w.pid = p.pid GROUP BY {};",
+   "tried": [
+    "SELECT a.aid, a.name, COALESCE(SUM(p.citation_num), 0) AS total_citations FROM author a LEFT JOIN writes w ON w.aid = a.aid LEFT JOIN publication p ON p.pid = w.pid GROUP BY a.aid, a.name ORDER BY total_citations DESC, a.aid"
+   ],
+   "calls": 2,
+   "seconds": 9.359,
+   "cost": 0.00104529,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the average length of rivers in each country?",
+   "instructions": "",
+   "database": "geography",
+   "category": "group_by",
+   "status": "answered",
+   "answer": {
+    "answer": "The query returned the average river length in meters for nine countries, ranging from 100 in Italy to 1000 in Egypt: Brazil 500, Canada 400, China 300, Egypt 1000, Germany 800, Italy 100, Russia 800, United States 200, Vietnam 600."
+   },
+   "reason": "",
+   "sql": "SELECT country_name, AVG(length) AS avg_length_m FROM river GROUP BY country_name ORDER BY country_name",
+   "reference": "SELECT river.country_name, AVG(river.length) AS average_length FROM river GROUP BY river.country_name ORDER BY average_length DESC NULLS LAST;",
+   "tried": [
+    "SELECT country_name, AVG(length) AS avg_length_m FROM river GROUP BY country_name ORDER BY country_name;"
+   ],
+   "calls": 2,
+   "seconds": 6.833,
+   "cost": 0.00086227,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How many restaurants serve Italian food in each region?",
+   "instructions": "",
+   "database": "restaurants",
+   "category": "table_join",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show one Italian restaurant in California and one in New York, and no other region appears in the results."
+   },
+   "reason": "",
+   "sql": "SELECT g.region, COUNT(DISTINCT r.id) AS italian_restaurants FROM restaurant r JOIN geographic g ON r.city_name = g.city_name WHERE r.food_type = 'Italian' GROUP BY g.region ORDER BY g.region",
+   "reference": "SELECT geographic.region, COUNT(restaurant.id) AS number_of_restaurants FROM restaurant JOIN geographic ON restaurant.city_name = geographic.city_name WHERE LOWER(restaurant.food_type) LIKE '%italian%' GROUP BY geographic.region ORDER BY number_of_restaurants DESC NULLS LAST;",
+   "tried": [
+    "SELECT g.region, COUNT(DISTINCT r.id) AS italian_restaurants FROM restaurant r JOIN geographic g ON r.city_name = g.city_name WHERE r.food_type = 'Italian' GROUP BY g.region ORDER BY g.region;"
+   ],
+   "calls": 2,
+   "seconds": 7.64,
+   "cost": 0.00098586,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What were the total quarterly sales in 2023 grouped by customer's state? Represent each quarter as the first date in the quarter.",
+   "instructions": "",
+   "database": "car_dealership",
+   "category": "date_functions",
+   "status": "answered",
+   "answer": {
+    "answer": "state | quarter_start | total_sales\nAZ | 2023-01-01 | 47000\nCA | 2023-01-01 | 26500\nCA | 2023-04-01 | 105500\nIL | 2023-01-01 | 30500\nNY | 2023-04-01 | 30000\nPA | 2023-04-01 | 26800\nTX | 2023-01-01 | 61500\nTX | 2023-04-01 | 44500\n\nThe rows show 2023 sales totals by customer state and quarter, with only the state-quarter combinations that had sales appearing (Q1 and Q2 2023 only; no Q3 or Q4 rows were returned)."
+   },
+   "reason": "",
+   "sql": "SELECT c.state, DATE_TRUNC('quarter', s.sale_date)::date AS quarter_start, SUM(s.sale_price) AS total_sales FROM sales s JOIN customers c ON c.id = s.customer_id WHERE s.sale_date >= '2023-01-01' AND s.sale_date < '2024-01-01' GROUP BY c.state, DATE_TRUNC('quarter', s.sale_date)::date ORDER BY c.state, quarter_start",
+   "reference": "SELECT DATE_TRUNC('QUARTER', s.sale_date) AS QUARTER, c.state, SUM(s.sale_price) AS total_sales FROM sales s JOIN customers c ON s.customer_id = c.id WHERE EXTRACT(YEAR FROM s.sale_date) = 2023 GROUP BY c.state, QUARTER HAVING SUM(s.sale_price) > 0 ORDER BY QUARTER, c.state;SELECT c.state, date_trunc('quarter', s.sale_date)::date AS quarter_start, SUM(s.sale_price) AS total_sales FROM sales s JOIN customers c ON s.customer_id = c.id WHERE s.sale_date BETWEEN '2023-01-01' AND '2023-12-31' GROUP BY c.state, date_trunc('quarter', s.sale_date) ORDER BY c.state, quarter_start;",
+   "tried": [
+    "SELECT c.state, DATE_TRUNC('quarter', s.sale_date)::date AS quarter_start, SUM(s.sale_price) AS total_sales FROM sales s JOIN customers c ON c.id = s.customer_id WHERE s.sale_date >= '2023-01-01' AND s.sale_date < '2024-01-01' GROUP BY c.state, DATE_TRUNC('quarter', s.sale_date)::date ORDER BY c.state, quarter_start;"
+   ],
+   "calls": 2,
+   "seconds": 9.727,
+   "cost": 0.00129725,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How many papers cite each paper in the dataset named \"COVID-19 Research\"?",
+   "instructions": "",
+   "database": "scholar",
+   "category": "table_join",
+   "status": "answered",
+   "answer": {
+    "answer": "Only one paper in the \"COVID-19 Research\" dataset came back: paperid 4, \"COVID-19 Impact on Society\", which is cited by 2 distinct papers. The database only returns rows this caller is permitted to see, so this reflects that visible scope."
+   },
+   "reason": "",
+   "sql": "SELECT p.paperid, p.title, COUNT(DISTINCT c.citingpaperid) AS citing_paper_count FROM paper p JOIN paperdataset pd ON pd.paperid = p.paperid JOIN dataset d ON d.datasetid = pd.datasetid LEFT JOIN cite c ON c.citedpaperid = p.paperid WHERE d.datasetname = 'COVID-19 Research' GROUP BY p.paperid, p.title ORDER BY p.paperid",
+   "reference": "SELECT paperdataset.paperid, COUNT(cite.citedpaperid) AS citation_count FROM paperdataset JOIN cite ON paperdataset.paperid = cite.citedpaperid WHERE paperdataset.datasetid = (SELECT datasetid FROM dataset WHERE datasetname ILIKE '%COVID-19 Research%') GROUP BY paperdataset.paperid ORDER BY citation_count DESC;SELECT p.title, COUNT(c.citingpaperid) AS num_citing_papers FROM paper p JOIN paperdataset pd ON p.paperid = pd.paperid JOIN cite c ON p.paperid = c.citedpaperid JOIN dataset d ON pd.datasetid = d.datasetid WHERE d.datasetname = 'COVID-19 Research' GROUP BY p.title ORDER BY num_citing_papers DESC NULLS LAST;",
+   "tried": [
+    "SELECT p.paperid, p.title, COUNT(DISTINCT c.citingpaperid) AS citing_paper_count FROM paper p JOIN paperdataset pd ON pd.paperid = p.paperid JOIN dataset d ON d.datasetid = pd.datasetid LEFT JOIN cite c ON c.citedpaperid = p.paperid WHERE d.datasetname = 'COVID-19 Research' GROUP BY p.paperid, p.title ORDER BY p.paperid;"
+   ],
+   "calls": 2,
+   "seconds": 10.348,
+   "cost": 0.00119498,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "Which organizations have authors who have written publications in the domain \"Machine Learning\"?",
+   "instructions": "Always filter names using an exact match",
+   "database": "academic",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "Only one organization has authors who wrote publications in the \"Machine Learning\" domain: Organization 3 (oid 3, continent North America, homepage www.organization3.com)."
+   },
+   "reason": "",
+   "sql": "SELECT DISTINCT o.oid, o.name, o.continent, o.homepage FROM domain d JOIN domain_publication dp ON dp.did = d.did JOIN writes w ON w.pid = dp.pid JOIN author a ON a.aid = w.aid JOIN organization o ON o.oid = a.oid WHERE d.name = 'Machine Learning'",
+   "reference": "SELECT DISTINCT {organization.name, organization.oid} FROM organization JOIN author ON organization.oid = author.oid JOIN writes ON author.aid = writes.aid JOIN domain_publication ON writes.pid = domain_publication.pid JOIN domain ON domain_publication.did = domain.did WHERE domain.name = 'Machine Learning';",
+   "tried": [
+    "SELECT DISTINCT o.oid, o.name, o.continent, o.homepage FROM domain d JOIN domain_publication dp ON dp.did = d.did JOIN writes w ON w.pid = dp.pid JOIN author a ON a.aid = w.aid JOIN organization o ON o.oid = a.oid WHERE d.name = 'Machine Learning';"
+   ],
+   "calls": 2,
+   "seconds": 9.598,
+   "cost": 0.0011570299999999999,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the total population in cities by country?",
+   "instructions": "",
+   "database": "geography",
+   "category": "group_by",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show total city population by country: Brazil 3,000,000; Canada 800,000; India 1,200,000; Japan 700,000; Mexico 600,000; United Kingdom 900,000; and United States 9,500,000."
+   },
+   "reason": "",
+   "sql": "SELECT country_name, SUM(population) AS total_city_population FROM city GROUP BY country_name ORDER BY country_name",
+   "reference": "SELECT city.country_name, SUM(city.population) AS total_population FROM city GROUP BY city.country_name ORDER BY total_population DESC NULLS LAST;",
+   "tried": [
+    "SELECT country_name, SUM(population) AS total_city_population FROM city GROUP BY country_name ORDER BY country_name;"
+   ],
+   "calls": 2,
+   "seconds": 7.586,
+   "cost": 0.0006806000000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the total number of keyphrases associated with each paper, ordered by the paper ID in ascending order?",
+   "instructions": "",
+   "database": "scholar",
+   "category": "order_by",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show the keyphrase count for each paper in ascending paper ID order: paper 1 has 1, paper 2 has 1, paper 3 has 2, paper 4 has 1, and paper 5 has 2.\n\npaperid | total_keyphrases\n1 | 1\n2 | 1\n3 | 2\n4 | 1\n5 | 2"
+   },
+   "reason": "",
+   "sql": "SELECT paperid, COUNT(keyphraseid) AS total_keyphrases FROM paperkeyphrase GROUP BY paperid ORDER BY paperid ASC",
+   "reference": "SELECT paperkeyphrase.paperid, COUNT(paperkeyphrase.keyphraseid) AS total_keyphrases FROM paperkeyphrase GROUP BY paperkeyphrase.paperid ORDER BY paperkeyphrase.paperid ASC NULLS LAST;",
+   "tried": [
+    "SELECT paperid, COUNT(keyphraseid) AS total_keyphrases FROM paperkeyphrase GROUP BY paperid ORDER BY paperid ASC;"
+   ],
+   "calls": 2,
+   "seconds": 8.271,
+   "cost": 0.0009313500000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How many papers were published in the journal \"nature\" in the year 2020?",
+   "instructions": "Filter strings with case-insensitive matching",
+   "database": "scholar",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "One paper was published in the journal \"nature\" in 2020: the case-insensitive query on the journal name and year returned a paper_count of 1."
+   },
+   "reason": "",
+   "sql": "SELECT COUNT(*) AS paper_count FROM paper p JOIN journal j ON p.journalid = j.journalid WHERE LOWER(j.journalname) = 'nature' AND p.year = 2020",
+   "reference": "SELECT COUNT(paper.paperid) FROM paper JOIN journal ON paper.journalid = journal.journalid WHERE paper.year = 2020 AND journal.journalname ILIKE '%nature%';",
+   "tried": [
+    "SELECT COUNT(*) AS paper_count FROM paper p JOIN journal j ON p.journalid = j.journalid WHERE LOWER(j.journalname) = 'nature' AND p.year = 2020;"
+   ],
+   "calls": 2,
+   "seconds": 7.006,
+   "cost": 0.0006685300000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How does the ratio of positive reviews (rating > 3) to negative reviews (rating < 3) vary across different categories of businesses, ordered by descending ratio?",
+   "instructions": "",
+   "database": "yelp",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "Category | positive_reviews | negative_reviews | positive_to_negative_ratio\nPizza | 4 | 1 | 4.00\nDiner | 3 | 2 | 1.50\nCafe | 4 | 0 | NULL\nBistro | 4 | 0 | NULL\nBakery | 3 | 0 | NULL\n\nPizza has the highest positive-to-negative ratio (4.00) and Diner the lowest measurable one (1.50), while Cafe, Bistro, and Bakery have no negative reviews, so their ratio is undefined (NULL) and they sort last."
+   },
+   "reason": "",
+   "sql": "SELECT c.category_name, SUM(CASE WHEN r.rating > 3 THEN 1 ELSE 0 END) AS positive_reviews, SUM(CASE WHEN r.rating < 3 THEN 1 ELSE 0 END) AS negative_reviews, ROUND(SUM(CASE WHEN r.rating > 3 THEN 1 ELSE 0 END)::numeric / NULLIF(SUM(CASE WHEN r.rating < 3 THEN 1 ELSE 0 END), 0), 2) AS positive_to_negative_ratio FROM category c JOIN review r ON r.business_id = c.business_id GROUP BY c.category_name ORDER BY positive_to_negative_ratio DESC NULLS LAST",
+   "reference": "SELECT {category.category_name, category.id}, CAST(COUNT(CASE WHEN review.rating > 3 THEN 1 END) AS FLOAT) / NULLIF(COUNT(CASE WHEN review.rating < 3 THEN 1 END), 0) AS ratio FROM review JOIN category ON review.business_id = category.business_id GROUP BY {} ORDER BY ratio DESC NULLS LAST;",
+   "tried": [
+    "SELECT c.category_name, SUM(CASE WHEN r.rating > 3 THEN 1 ELSE 0 END) AS positive_reviews, SUM(CASE WHEN r.rating < 3 THEN 1 ELSE 0 END) AS negative_reviews, ROUND(SUM(CASE WHEN r.rating > 3 THEN 1 ELSE 0 END)::numeric / NULLIF(SUM(CASE WHEN r.rating < 3 THEN 1 ELSE 0 END), 0), 2) AS positive_to_negative_ratio FROM category c JOIN review r ON r.business_id = c.business_id GROUP BY c.category_name ORDER BY positive_to_negative_ratio DESC NULLS LAST"
+   ],
+   "calls": 2,
+   "seconds": 10.764,
+   "cost": 0.00112348,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the ratio of publications to authors in the database?",
+   "instructions": "",
+   "database": "academic",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "The database has a publications-to-authors ratio of 1 (5 publications and 5 authors, 1.0000 when rounded to four decimals)."
+   },
+   "reason": "",
+   "sql": "SELECT (SELECT COUNT(*) FROM publication) AS publication_count, (SELECT COUNT(*) FROM author) AS author_count, ROUND((SELECT COUNT(*) FROM publication)::numeric / NULLIF((SELECT COUNT(*) FROM author), 0), 4) AS publications_per_author",
+   "reference": "SELECT CAST(COUNT(DISTINCT publication.pid) AS FLOAT) / NULLIF(COUNT(DISTINCT author.aid), 0) AS publication_to_author_ratio FROM publication, author;",
+   "tried": [
+    "SELECT (SELECT COUNT(*) FROM publication) AS publication_count, (SELECT COUNT(*) FROM author) AS author_count, ROUND((SELECT COUNT(*) FROM publication)::numeric / NULLIF((SELECT COUNT(*) FROM author), 0), 4) AS publications_per_author;"
+   ],
+   "calls": 2,
+   "seconds": 7.653,
+   "cost": 0.0009126200000000001,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the average rating of businesses in the city of San Francisco?",
+   "instructions": "Filter strings of users, city, address, business.name using ILIKE with wildcards.\r\nFilter strings of state using exact upper case matches.\r\nThe rating of businesses in a city refers to the average rating of the businesses in that city. I.e., you must compute the average rating of each business before computing the average rating of businesses in the city.\r\n",
+   "database": "yelp",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "The average rating of San Francisco businesses is about 3.78 (3.7806), computed by first averaging the reviews for each business and then averaging those per-business averages."
+   },
+   "reason": "",
+   "sql": "SELECT AVG(b_avg) AS avg_rating_sf FROM (SELECT b.business_id, AVG(r.rating) AS b_avg FROM business b JOIN review r ON r.business_id = b.business_id WHERE b.city ILIKE '%san francisco%' GROUP BY b.business_id) t",
+   "reference": "SELECT AVG(sf.average_rating) AS sf_average_rating FROM (SELECT business.business_id, AVG(review.rating) AS average_rating FROM business JOIN review ON business.business_id = review.business_id WHERE LOWER(business.city) ILIKE '%san francisco%' GROUP BY business.business_id) AS sf;",
+   "tried": [
+    "SELECT AVG(b_avg) AS avg_rating_sf FROM (SELECT b.business_id, AVG(r.rating) AS b_avg FROM business b JOIN review r ON r.business_id = b.business_id WHERE b.city ILIKE '%san francisco%' GROUP BY b.business_id) t"
+   ],
+   "calls": 2,
+   "seconds": 7.396,
+   "cost": 0.00099818,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the ratio of the altitude of 'Mount Everest' to the altitude of 'Dhaulagiri'? Match strings exactly",
+   "instructions": "",
+   "database": "geography",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "The ratio of Mount Everest's altitude to Dhaulagiri's altitude is 10000 : 6000, which simplifies to 5 : 3 (about 1.67). The rows show that Mount Everest (10000 m) and Dhaulagiri (6000 m) are both located in Nepal and both have altitudes recorded in the mountain table."
+   },
+   "reason": "",
+   "sql": "SELECT mountain_name, mountain_altitude, country_name, state_name FROM mountain WHERE mountain_name IN ('Mount Everest', 'Dhaulagiri')",
+   "reference": "SELECT (CAST(everest.mountain_altitude AS FLOAT) / NULLIF(dhaulagiri.mountain_altitude, 0)) AS altitude_ratio FROM (SELECT mountain_altitude FROM mountain WHERE mountain_name = 'Mount Everest') AS everest, (SELECT mountain_altitude FROM mountain WHERE mountain_name = 'Dhaulagiri') AS dhaulagiri;",
+   "tried": [
+    "SELECT mountain_name, mountain_altitude, country_name, state_name FROM mountain WHERE mountain_name IN ('Mount Everest', 'Dhaulagiri');"
+   ],
+   "calls": 2,
+   "seconds": 6.561,
+   "cost": 0.0006559900000000001,
+   "exact": false,
+   "correct": false,
+   "reference_is_empty": false,
+   "why": {
+    "ours": {
+     "rows": 2,
+     "columns": [
+      "mountain_name",
+      "mountain_altitude",
+      "country_name",
+      "state_name"
+     ],
+     "first": [
+      [
+       "Mount Everest",
+       "10000",
+       "Nepal",
+       "None"
+      ],
+      [
+       "Dhaulagiri",
+       "6000",
+       "Nepal",
+       "None"
+      ]
+     ]
+    },
+    "wanted": {
+     "rows": 1,
+     "columns": [
+      "altitude_ratio"
+     ],
+     "first": [
+      [
+       "1.6666666666666667"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "question": "What is the ratio of helpfulness scores to clarity scores for each course ID?",
+   "instructions": "",
+   "database": "advising",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "Helpfulness-to-clarity ratios by course ID: course 1 = 0.8 (4/5), course 2 = 0.75 (3/4), course 3 = 1.25 (5/4), course 4 = 2.5 (5/2). The rows show that course 4 has the highest ratio because its helpfulness score (5) is far above its clarity score (2), while course 2 has the lowest ratio, with helpfulness slightly below clarity."
+   },
+   "reason": "",
+   "sql": "SELECT course_id, helpfulness_score, clarity_score, helpfulness_score::numeric / NULLIF(clarity_score, 0) AS helpfulness_to_clarity_ratio FROM course ORDER BY course_id",
+   "reference": "SELECT course.course_id, CAST(course.helpfulness_score AS FLOAT) / NULLIF(course.clarity_score, 0) AS ratio FROM course;",
+   "tried": [
+    "SELECT course_id, helpfulness_score, clarity_score, helpfulness_score::numeric / NULLIF(clarity_score, 0) AS helpfulness_to_clarity_ratio FROM course ORDER BY course_id;"
+   ],
+   "calls": 2,
+   "seconds": 9.692,
+   "cost": 0.0011755799999999999,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "Which users have posted reviews for businesses located in the neighbourhood of \"Downtown\" and how many reviews have they posted?",
+   "instructions": "",
+   "database": "yelp",
+   "category": "table_join",
+   "status": "answered",
+   "answer": {
+    "answer": "user_id 3, David Johnson: 3 reviews\nuser_id 4, Sarah Williams: 2 reviews\nuser_id 5, Michael Brown: 2 reviews\nuser_id 1, John Doe: 2 reviews\n\nFour users posted reviews for businesses in the Downtown neighbourhood, with David Johnson posting the most (3) and the other three each posting 2."
+   },
+   "reason": "",
+   "sql": "SELECT u.user_id, u.name, COUNT(r.rid) AS review_count FROM review r JOIN neighbourhood n ON n.business_id = r.business_id JOIN users u ON u.user_id = r.user_id WHERE n.neighbourhood_name = 'Downtown' GROUP BY u.user_id, u.name ORDER BY review_count DESC",
+   "reference": "SELECT {users.name, users.user_id}, COUNT(review.rid) AS review_count FROM review JOIN neighbourhood ON review.business_id = neighbourhood.business_id JOIN users ON review.user_id = users.user_id WHERE neighbourhood.neighbourhood_name ILIKE '%Downtown%' GROUP BY {} ORDER BY review_count DESC NULLS LAST;",
+   "tried": [
+    "SELECT u.user_id, u.name, COUNT(r.rid) AS review_count FROM review r JOIN neighbourhood n ON n.business_id = r.business_id JOIN users u ON u.user_id = r.user_id WHERE n.neighbourhood_name = 'Downtown' GROUP BY u.user_id, u.name ORDER BY review_count DESC;"
+   ],
+   "calls": 2,
+   "seconds": 10.328,
+   "cost": 0.00113706,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "Which street has the most number of restaurants?",
+   "instructions": "",
+   "database": "restaurants",
+   "category": "order_by",
+   "status": "answered",
+   "answer": {
+    "answer": "Pine Ave has the most restaurants, with 2. The rows show Pine Ave at 2 restaurants, and every other street in the result has 1."
+   },
+   "reason": "",
+   "sql": "SELECT street_name, COUNT(DISTINCT restaurant_id) AS restaurant_count FROM location GROUP BY street_name ORDER BY restaurant_count DESC LIMIT 10",
+   "reference": "SELECT street_name FROM location GROUP BY street_name ORDER BY COUNT(restaurant_id) DESC LIMIT 1;",
+   "tried": [
+    "SELECT street_name, COUNT(DISTINCT restaurant_id) AS restaurant_count FROM location GROUP BY street_name ORDER BY restaurant_count DESC LIMIT 10;"
+   ],
+   "calls": 2,
+   "seconds": 8.035,
+   "cost": 0.00091763,
+   "exact": false,
+   "correct": false,
+   "reference_is_empty": false,
+   "why": {
+    "ours": {
+     "rows": 10,
+     "columns": [
+      "street_name",
+      "restaurant_count"
+     ],
+     "first": [
+      [
+       "Pine Ave",
+       "2"
+      ],
+      [
+       "Elm St",
+       "1"
+      ],
+      [
+       "Main St",
+       "1"
+      ],
+      [
+       "Maple Ave",
+       "1"
+      ],
+      [
+       "Market St",
+       "1"
+      ]
+     ]
+    },
+    "wanted": {
+     "rows": 1,
+     "columns": [
+      "street_name"
+     ],
+     "first": [
+      [
+       "Pine Ave"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "question": "What is the total number of reviews posted in the year 2021 for businesses in the category \"Cafe\"?",
+   "instructions": "Filter strings of users, city, address, business.name using ILIKE with wildcards.\r\nFilter strings of state using exact upper case matches.\r\nAssume the rating of a business to be its average rating, and compute it before computing other aggregates on it.\r\n",
+   "database": "yelp",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show that 3 reviews were posted in 2021 for businesses in the \"Cafe\" category (total_reviews_2021 = 3)."
+   },
+   "reason": "",
+   "sql": "SELECT COUNT(r.rid) AS total_reviews_2021 FROM review r WHERE r.year = 2021 AND r.business_id IN (SELECT c.business_id FROM category c WHERE c.category_name ILIKE '%Cafe%')",
+   "reference": "SELECT COUNT(review.rid) AS total_reviews FROM review JOIN category ON review.business_id = category.business_id WHERE review.year = 2021 AND category.category_name ILIKE '%Cafe%';",
+   "tried": [
+    "SELECT COUNT(r.rid) AS total_reviews_2021 FROM review r WHERE r.year = 2021 AND r.business_id IN (SELECT c.business_id FROM category c WHERE c.category_name ILIKE '%Cafe%');"
+   ],
+   "calls": 2,
+   "seconds": 9.544,
+   "cost": 0.0010343499999999999,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What are the names and altitudes of the mountains in Nepal?",
+   "instructions": "Always filter names using ILIKE",
+   "database": "geography",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show eight mountains in Nepal and their altitudes in meters: Mount Everest (10000), Kangchenjunga (3000), Lhotse (2000), Makalu (4000), Cho Oyu (8000), Dhaulagiri (6000), Manaslu (7000), and Annapurna (1000)."
+   },
+   "reason": "",
+   "sql": "SELECT mountain_name, mountain_altitude FROM mountain WHERE country_name ILIKE 'Nepal'",
+   "reference": "SELECT mountain_name, mountain_altitude FROM mountain WHERE country_name ILIKE '%Nepal%';",
+   "tried": [
+    "SELECT mountain_name, mountain_altitude FROM mountain WHERE country_name ILIKE 'Nepal'"
+   ],
+   "calls": 2,
+   "seconds": 9.498,
+   "cost": 0.00118099,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the ratio of the total number of students enrolled in courses with exams to the total number of students enrolled in courses without exams?",
+   "instructions": "",
+   "database": "advising",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "The ratio is 3 (9 students enrolled in courses with exams to 3 in courses without exams). The query result shows 9 total enrolled in courses with exams and 3 in courses without exams, giving a ratio of 3.0000."
+   },
+   "reason": "",
+   "sql": "SELECT SUM(num_enrolled) FILTER (WHERE has_exams) AS enrolled_with_exams, SUM(num_enrolled) FILTER (WHERE NOT has_exams) AS enrolled_without_exams, ROUND(SUM(num_enrolled) FILTER (WHERE has_exams)::numeric / NULLIF(SUM(num_enrolled) FILTER (WHERE NOT has_exams), 0), 4) AS ratio_with_to_without FROM course",
+   "reference": "SELECT SUM(CASE WHEN c.has_exams THEN c.num_enrolled ELSE 0 END)::FLOAT / SUM(CASE WHEN NOT c.has_exams THEN c.num_enrolled ELSE 0 END) AS ratio FROM course c;",
+   "tried": [
+    "SELECT SUM(num_enrolled) FILTER (WHERE has_exams) AS enrolled_with_exams, SUM(num_enrolled) FILTER (WHERE NOT has_exams) AS enrolled_without_exams, ROUND(SUM(num_enrolled) FILTER (WHERE has_exams)::numeric / NULLIF(SUM(num_enrolled) FILTER (WHERE NOT has_exams), 0), 4) AS ratio_with_to_without FROM course;"
+   ],
+   "calls": 2,
+   "seconds": 10.032,
+   "cost": 0.00119871,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How many check-ins occurred on Mondays at businesses in the state of California?",
+   "instructions": "Filter strings of users, city, address, business.name using ILIKE with wildcards.\r\nFilter strings of state using exact upper case matches.\r\nAssume the rating of a business to be its average rating, and compute it before computing other aggregates on it.\r\n",
+   "database": "yelp",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show 10 check-ins on Mondays at businesses in California (monday_checkins_ca = 10)."
+   },
+   "reason": "",
+   "sql": "SELECT SUM(c.count) AS monday_checkins_ca FROM checkin c JOIN business b ON c.business_id = b.business_id WHERE c.day = 'Monday' AND b.state = 'CA'",
+   "reference": "SELECT SUM(checkin.count) AS total_checkins FROM business JOIN checkin ON business.business_id = checkin.business_id WHERE business.state = 'CA' AND checkin.day ILIKE '%Monday%';",
+   "tried": [
+    "SELECT SUM(c.count) AS monday_checkins_ca FROM checkin c JOIN business b ON c.business_id = b.business_id WHERE c.day = 'Monday' AND b.state = 'CA';"
+   ],
+   "calls": 2,
+   "seconds": 8.563,
+   "cost": 0.00092577,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the total cost of round-trip fares for each airline code?",
+   "instructions": "",
+   "database": "atis",
+   "category": "group_by",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show the total round-trip fare cost per airline code: AA 950, AS 400, F9 400, HA 400, UA 680, VX 500, and WN 350."
+   },
+   "reason": "",
+   "sql": "SELECT fare_airline, SUM(round_trip_cost) AS total_round_trip_cost FROM fare WHERE round_trip_cost IS NOT NULL GROUP BY fare_airline ORDER BY fare_airline",
+   "reference": "SELECT fare.fare_airline, SUM(fare.round_trip_cost) AS total_round_trip_cost FROM fare GROUP BY fare.fare_airline ORDER BY total_round_trip_cost DESC;",
+   "tried": [
+    "SELECT fare_airline, SUM(round_trip_cost) AS total_round_trip_cost FROM fare WHERE round_trip_cost IS NOT NULL GROUP BY fare_airline ORDER BY fare_airline;"
+   ],
+   "calls": 2,
+   "seconds": 9.715,
+   "cost": 0.0014665400000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How does the ratio of publications to journals change over the years? Return the annual numbers of publications and journals as well.",
+   "instructions": "",
+   "database": "academic",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "2020: 2 publications, 2 journals, 1.00 publications per journal. 2021: 3 publications, 2 journals, 1.50 publications per journal. The ratio rose from 1.00 to 1.50 because publications grew from 2 to 3 while the journal count stayed at 2."
+   },
+   "reason": "",
+   "sql": "SELECT year, COUNT(pid) AS publications, COUNT(DISTINCT jid) AS journals, ROUND(COUNT(pid)::numeric / NULLIF(COUNT(DISTINCT jid), 0), 2) AS publications_per_journal FROM publication GROUP BY year ORDER BY year",
+   "reference": "SELECT publication.year, COUNT(DISTINCT publication.pid) AS num_publications, COUNT(DISTINCT publication.jid) AS num_journals, CAST(COUNT(DISTINCT publication.pid) AS FLOAT) / NULLIF(COUNT(DISTINCT publication.jid), 0) AS ratio FROM publication GROUP BY publication.year ORDER BY publication.year;",
+   "tried": [
+    "SELECT year, COUNT(pid) AS publications, COUNT(DISTINCT jid) AS journals, ROUND(COUNT(pid)::numeric / NULLIF(COUNT(DISTINCT jid), 0), 2) AS publications_per_journal FROM publication GROUP BY year ORDER BY year;"
+   ],
+   "calls": 2,
+   "seconds": 9.604,
+   "cost": 0.0012888,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How long has it been in days since the last admitted student? Give the answer as an integer.",
+   "instructions": "",
+   "database": "advising",
+   "category": "date_functions",
+   "status": "answered",
+   "answer": {
+    "answer": "2920"
+   },
+   "reason": "",
+   "sql": "SELECT (DATE '2026-12-30' - MAX(admit_term)) AS days_since_last_admit FROM student",
+   "reference": "SELECT CURRENT_DATE - max(admit_term) AS duration_since_last_admitted_student FROM student;",
+   "tried": [
+    "SELECT (DATE '2026-12-30' - MAX(admit_term)) AS days_since_last_admit FROM student;"
+   ],
+   "calls": 2,
+   "seconds": 8.009,
+   "cost": 0.00116832,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How many courses does each department offer?",
+   "instructions": "",
+   "database": "advising",
+   "category": "group_by",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show that Computer Science offers 2 courses, while Mathematics and Physics each offer 1 course."
+   },
+   "reason": "",
+   "sql": "SELECT department, COUNT(*) AS num_courses FROM course GROUP BY department ORDER BY num_courses DESC, department",
+   "reference": "SELECT course.department, COUNT(DISTINCT course.course_id) AS num_courses FROM course GROUP BY course.department ORDER BY num_courses DESC NULLS LAST;",
+   "tried": [
+    "SELECT department, COUNT(*) AS num_courses FROM course GROUP BY department ORDER BY num_courses DESC, department;"
+   ],
+   "calls": 2,
+   "seconds": 6.241,
+   "cost": 0.00067125,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How many restaurants are there in each region?",
+   "instructions": "",
+   "database": "restaurants",
+   "category": "table_join",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show 6 restaurants in California, 2 in Florida, and 3 in New York; these counts come from an inner join to the geographic table, so restaurants whose city is missing from that table are not counted."
+   },
+   "reason": "",
+   "sql": "SELECT g.region, COUNT(r.id) AS restaurant_count FROM restaurant r JOIN geographic g ON r.city_name = g.city_name GROUP BY g.region ORDER BY g.region",
+   "reference": "SELECT geographic.region, COUNT(DISTINCT restaurant.id) AS number_of_restaurants FROM geographic JOIN restaurant ON geographic.city_name = restaurant.city_name GROUP BY geographic.region ORDER BY number_of_restaurants DESC;SELECT geographic.region, COUNT(DISTINCT restaurant.id) AS number_of_restaurants FROM geographic LEFT JOIN restaurant ON geographic.city_name = restaurant.city_name GROUP BY geographic.region ORDER BY number_of_restaurants DESC;",
+   "tried": [
+    "SELECT g.region, COUNT(r.id) AS restaurant_count FROM restaurant r JOIN geographic g ON r.city_name = g.city_name GROUP BY g.region ORDER BY g.region;"
+   ],
+   "calls": 2,
+   "seconds": 9.59,
+   "cost": 0.00098262,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "Which authors have published the most papers, ordered by the number of papers they have published in descending order?",
+   "instructions": "",
+   "database": "scholar",
+   "category": "table_join",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show nine authors ranked by number of distinct papers, from most to fewest: Michael Brown (authorid 3) 4; John Smith (authorid 1) 3; David Wilson (authorid 5) 2; Sarah Davis (authorid 4) 2; Emily Johnson (authorid 2) 1; Jennifer Lee (authorid 6) 1; Robert Moore (authorid 7) 1; Linda Taylor (authorid 8) 1; William Anderson (authorid 9) 1."
+   },
+   "reason": "",
+   "sql": "SELECT a.authorid, a.authorname, COUNT(DISTINCT w.paperid) AS papercount FROM author a JOIN writes w ON a.authorid = w.authorid GROUP BY a.authorid, a.authorname ORDER BY papercount DESC",
+   "reference": "SELECT {author.authorname, author.authorid}, COUNT(DISTINCT writes.paperid) AS number_of_papers FROM author JOIN writes ON author.authorid = writes.authorid GROUP BY {} ORDER BY number_of_papers DESC NULLS LAST;",
+   "tried": [
+    "SELECT a.authorid, a.authorname, COUNT(DISTINCT w.paperid) AS papercount FROM author a JOIN writes w ON a.authorid = w.authorid GROUP BY a.authorid, a.authorname ORDER BY papercount DESC;"
+   ],
+   "calls": 2,
+   "seconds": 9.118,
+   "cost": 0.0011007,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the total number of publications presented in each conference?",
+   "instructions": "",
+   "database": "academic",
+   "category": "table_join",
+   "status": "answered",
+   "answer": {
+    "answer": "The query shows three conferences with publication counts: ICML (cid 3) has 3 publications, and ISA (cid 1) and AAAS (cid 2) each have 1."
+   },
+   "reason": "",
+   "sql": "SELECT c.cid, c.name, COUNT(p.pid) AS publication_count FROM conference c LEFT JOIN publication p ON p.cid = c.cid GROUP BY c.cid, c.name ORDER BY publication_count DESC, c.cid",
+   "reference": "SELECT {conference.name, conference.cid}, COUNT(publication.pid) AS total_publications FROM publication JOIN conference ON publication.cid = conference.cid GROUP BY {} ORDER BY total_publications DESC;",
+   "tried": [
+    "SELECT c.cid, c.name, COUNT(p.pid) AS publication_count FROM conference c LEFT JOIN publication p ON p.cid = c.cid GROUP BY c.cid, c.name ORDER BY publication_count DESC, c.cid;"
+   ],
+   "calls": 2,
+   "seconds": 7.294,
+   "cost": 0.0008953100000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How does the population of each city vary in relation to the population of its corresponding state? Return the city name, and the proportion of each city's population relative to the state.",
+   "instructions": "",
+   "database": "geography",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "city_name | population_proportion (city population / state population)\nNew York | 5.0\nLos Angeles | 50.0\nHouston | 40.0\nToronto | 10.0\nSao Paulo | 60.0\nMumbai | 6.0\nLondon | 100.0\nTokyo | 10.0\n\nEvery city's population is shown as a multiple of its state's population (from 5x to 100x), which is implausible for a city inside a state and suggests the state or city population figures are inconsistent, so these proportions should be checked before use."
+   },
+   "reason": "",
+   "sql": "SELECT c.city_name, c.population::float / s.population AS population_proportion FROM city c JOIN state s ON c.state_name = s.state_name AND c.country_name = s.country_name WHERE s.population > 0",
+   "reference": "SELECT city.city_name, CAST(city.population AS float) / NULLIF(state.population, 0) AS population_ratio FROM city JOIN state ON city.state_name = state.state_name ORDER BY population_ratio DESC NULLS LAST;",
+   "tried": [
+    "SELECT c.city_name, c.population::float / s.population AS population_proportion FROM city c JOIN state s ON c.state_name = s.state_name AND c.country_name = s.country_name WHERE s.population > 0"
+   ],
+   "calls": 2,
+   "seconds": 8.334,
+   "cost": 0.00102279,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What's the average predicted time to graduation since admission in no. of days?",
+   "instructions": "",
+   "database": "advising",
+   "category": "date_functions",
+   "status": "answered",
+   "answer": {
+    "answer": "The average predicted time from admission to graduation is 1460 days. The single returned row shows avg_days_to_graduation = 1460, computed over students with both a predicted graduation date and an admit term."
+   },
+   "reason": "",
+   "sql": "SELECT AVG(predicted_graduation_semester - admit_term) AS avg_days_to_graduation FROM student WHERE predicted_graduation_semester IS NOT NULL AND admit_term IS NOT NULL",
+   "reference": "SELECT avg(predicted_graduation_semester - admit_term) AS average_predicted_time_to_graduation FROM student;",
+   "tried": [
+    "SELECT AVG(predicted_graduation_semester - admit_term) AS avg_days_to_graduation FROM student WHERE predicted_graduation_semester IS NOT NULL AND admit_term IS NOT NULL;"
+   ],
+   "calls": 2,
+   "seconds": 7.233,
+   "cost": 0.0008236600000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How does the average ratio of the cruising speed to the payload of an aircraft vary across different aircraft manufacturers?",
+   "instructions": "",
+   "database": "atis",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "The average cruising speed to payload ratio is highest for Bombardier (0.0848, 1 aircraft) and Embraer (0.0361, 1 aircraft), and much lower for Airbus (0.00944, 4 aircraft) and Boeing (0.01074, 4 aircraft).\n\nmanufacturer | avg_cruising_speed_to_payload_ratio | aircraft_count\nAirbus | 0.009440750915750916 | 4\nBoeing | 0.010741883116883117 | 4\nBombardier | 0.08476190476190476 | 1\nEmbraer | 0.03613333333333334 | 1"
+   },
+   "reason": "",
+   "sql": "SELECT manufacturer, AVG(cruising_speed::numeric / pay_load) AS avg_cruising_speed_to_payload_ratio, COUNT(*) AS aircraft_count FROM aircraft WHERE cruising_speed IS NOT NULL AND pay_load IS NOT NULL AND pay_load > 0 GROUP BY manufacturer ORDER BY manufacturer",
+   "reference": "SELECT aircraft.manufacturer, AVG(CAST(aircraft.cruising_speed AS FLOAT) / NULLIF(aircraft.pay_load, 0)) AS speed_payload_ratio FROM aircraft GROUP BY aircraft.manufacturer ORDER BY speed_payload_ratio DESC NULLS LAST;",
+   "tried": [
+    "SELECT manufacturer, AVG(cruising_speed::numeric / pay_load) AS avg_cruising_speed_to_payload_ratio, COUNT(*) AS aircraft_count FROM aircraft WHERE cruising_speed IS NOT NULL AND pay_load IS NOT NULL AND pay_load > 0 GROUP BY manufacturer ORDER BY manufacturer"
+   ],
+   "calls": 2,
+   "seconds": 8.095,
+   "cost": 0.00128356,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What are the names of all the courses offered by the department of Computer Science?",
+   "instructions": "Filter strings using ILIKE.\r\nUse the student_record table for all information relating to students' choices and their course.",
+   "database": "advising",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "The query returned two courses from the Computer Science department: Introduction to Computer Science and Distributed Databases."
+   },
+   "reason": "",
+   "sql": "SELECT name FROM course WHERE department ILIKE '%Computer Science%'",
+   "reference": "SELECT course.name FROM course WHERE course.department ILIKE '%Computer Science%' ORDER BY course.name ASC NULLS LAST;",
+   "tried": [
+    "SELECT name FROM course WHERE department ILIKE '%Computer Science%';"
+   ],
+   "calls": 2,
+   "seconds": 6.457,
+   "cost": 0.0009276800000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "Count the number of flight departures for each month?",
+   "instructions": "",
+   "database": "atis",
+   "category": "date_functions",
+   "status": "answered",
+   "answer": {
+    "answer": "The query returned a single row: month 1 (January) has 10 flight departures, and no rows came back for any other month, so the result does not show a full 12-month breakdown."
+   },
+   "reason": "",
+   "sql": "SELECT EXTRACT(MONTH FROM to_timestamp(departure_time))::int AS month_number, COUNT(*) AS departures FROM flight GROUP BY 1 ORDER BY 1",
+   "reference": "SELECT month.month_name, count(*) AS departure_count FROM flight JOIN month ON extract(MONTH FROM to_timestamp(flight.departure_time)) = month.month_number GROUP BY month.month_name, month.month_number ORDER BY month.month_number;SELECT date_trunc('month', to_timestamp(flight.departure_time)) AS month, COUNT(*) AS num_departures FROM flight GROUP BY MONTH ORDER BY MONTH;SELECT EXTRACT(MONTH FROM to_timestamp(flight.departure_time)) AS month, COUNT(*) AS num_departures FROM flight GROUP BY month ORDER BY month;SELECT TO_CHAR(TO_TIMESTAMP(flight.departure_time), 'YYYY-MM') AS month, COUNT(*) AS num_departures FROM flight GROUP BY month ORDER BY month;",
+   "tried": [
+    "SELECT EXTRACT(MONTH FROM to_timestamp(departure_time))::int AS month_number, COUNT(*) AS departures FROM flight GROUP BY 1 ORDER BY 1;"
+   ],
+   "calls": 2,
+   "seconds": 8.032,
+   "cost": 0.0011320100000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What are the names and areas of the lakes in Michigan?",
+   "instructions": "Always filter names using ILIKE",
+   "database": "geography",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "The lake table lists three lakes for Michigan: Lake Superior (area 1000.0 sq km), Lake Michigan (area 500.0 sq km), and Lake Huron (area 300.0 sq km)."
+   },
+   "reason": "",
+   "sql": "SELECT lake_name, area FROM lake WHERE state_name ILIKE 'Michigan'",
+   "reference": "SELECT lake_name, area FROM lake WHERE state_name ILIKE '%Michigan%';",
+   "tried": [
+    "SELECT lake_name, area FROM lake WHERE state_name ILIKE 'Michigan';"
+   ],
+   "calls": 2,
+   "seconds": 7.624,
+   "cost": 0.0007423700000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "Which authors are not part of any organization?",
+   "instructions": "Always filter names using ILIKE",
+   "database": "academic",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "One author is not part of any organization: Kempinski (aid 5)."
+   },
+   "reason": "",
+   "sql": "SELECT aid, name FROM author WHERE oid IS NULL AND name ILIKE '%'",
+   "reference": "SELECT DISTINCT {name, aid} FROM author WHERE oid IS NULL",
+   "tried": [
+    "SELECT aid, name FROM author WHERE oid IS NULL AND name ILIKE '%';"
+   ],
+   "calls": 2,
+   "seconds": 8.289,
+   "cost": 0.00113231,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "Return the number of payments made on weekends to the vendor named 'Utility Company'",
+   "instructions": "",
+   "database": "car_dealership",
+   "category": "date_functions",
+   "status": "answered",
+   "answer": {
+    "answer": "The query shows 1 payment made on a weekend (Saturday or Sunday) to the vendor 'Utility Company'."
+   },
+   "reason": "",
+   "sql": "SELECT COUNT(*) AS weekend_payment_count FROM payments_made WHERE vendor_name = 'Utility Company' AND EXTRACT(ISODOW FROM payment_date) IN (6, 7)",
+   "reference": "SELECT COUNT(*) AS weekend_payments FROM payments_made WHERE vendor_name = 'Utility Company' AND EXTRACT(DOW FROM payment_date) IN (0, 6);",
+   "tried": [
+    "SELECT COUNT(*) AS weekend_payment_count FROM payments_made WHERE vendor_name = 'Utility Company' AND EXTRACT(ISODOW FROM payment_date) IN (6, 7);"
+   ],
+   "calls": 2,
+   "seconds": 7.945,
+   "cost": 0.0009393000000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What are the easiness scores for courses in the \"Computer Science\" department? Show both courses and scores.",
+   "instructions": "Always filter names using exact string matching",
+   "database": "advising",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "Introduction to Computer Science: easiness score 3; Distributed Databases: easiness score 1. The rows show two Computer Science courses, with Introduction to Computer Science rated easier (3) than Distributed Databases (1)."
+   },
+   "reason": "",
+   "sql": "SELECT name, easiness_score FROM course WHERE department = 'Computer Science'",
+   "reference": "SELECT {course.name, course.course_id, course.number}, course.easiness_score FROM course WHERE course.department = 'Computer Science';",
+   "tried": [
+    "SELECT name, easiness_score FROM course WHERE department = 'Computer Science';"
+   ],
+   "calls": 2,
+   "seconds": 7.465,
+   "cost": 0.00077948,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "Which states border the state where lake ontario is?",
+   "instructions": "",
+   "database": "geography",
+   "category": "table_join",
+   "status": "answered",
+   "answer": {
+    "answer": "The query returned three bordering states: Pennsylvania, Connecticut, and Massachusetts. The rows do not name the state that contains Lake Ontario, so they cannot confirm which state these borders belong to."
+   },
+   "reason": "",
+   "sql": "SELECT border FROM border_info WHERE state_name IN (SELECT state_name FROM lake WHERE lake_name ILIKE '%Ontario%')",
+   "reference": "SELECT border_info.border FROM border_info JOIN lake ON border_info.state_name = lake.state_name WHERE lake.lake_name ilike '%Ontario%';",
+   "tried": [
+    "SELECT border FROM border_info WHERE state_name IN (SELECT state_name FROM lake WHERE lake_name ILIKE '%Ontario%')"
+   ],
+   "calls": 2,
+   "seconds": 9.872,
+   "cost": 0.00110688,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the ratio of one-way trip costs to round-trip costs for each fare?",
+   "instructions": "",
+   "database": "atis",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "Every fare's one-way cost is between 0.525 and 0.714 of its round-trip cost, with most fares falling near 0.5 to 0.6. Fare ID | one_direction_cost | round_trip_cost | one_way_to_round_trip_ratio: 1 | 200 | 300 | 0.6667; 2 | 150 | 280 | 0.5357; 3 | 180 | 300 | 0.6000; 4 | 250 | 350 | 0.7143; 5 | 220 | 400 | 0.5500; 6 | 190 | 350 | 0.5429; 7 | 210 | 400 | 0.5250; 8 | 230 | 400 | 0.5750; 9 | 240 | 400 | 0.6000; 10 | 270 | 500 | 0.5400"
+   },
+   "reason": "",
+   "sql": "SELECT fare_id, one_direction_cost, round_trip_cost, CAST(one_direction_cost AS numeric) / NULLIF(round_trip_cost, 0) AS one_way_to_round_trip_ratio FROM fare ORDER BY fare_id",
+   "reference": "SELECT fare.fare_id, fare.one_direction_cost::float / NULLIF(fare.round_trip_cost, 0) AS cost_ratio FROM fare ORDER BY cost_ratio;",
+   "tried": [
+    "SELECT fare_id, one_direction_cost, round_trip_cost, CAST(one_direction_cost AS numeric) / NULLIF(round_trip_cost, 0) AS one_way_to_round_trip_ratio FROM fare ORDER BY fare_id"
+   ],
+   "calls": 2,
+   "seconds": 8.982,
+   "cost": 0.00126814,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How many rivers flow through each country?",
+   "instructions": "",
+   "database": "geography",
+   "category": "group_by",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show that Germany has the most rivers in the table (2), and each of the other eight countries has 1: Brazil 1, Canada 1, China 1, Egypt 1, Germany 2, Italy 1, Russia 1, United States 1, Vietnam 1."
+   },
+   "reason": "",
+   "sql": "SELECT country_name, COUNT(*) AS river_count FROM river GROUP BY country_name ORDER BY country_name",
+   "reference": "SELECT river.country_name, COUNT(DISTINCT river.river_name) AS number_of_rivers FROM river GROUP BY river.country_name ORDER BY number_of_rivers DESC;",
+   "tried": [
+    "SELECT country_name, COUNT(*) AS river_count FROM river GROUP BY country_name ORDER BY country_name;"
+   ],
+   "calls": 2,
+   "seconds": 7.555,
+   "cost": 0.00071873,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the ratio of publications presented in conferences to publications published in journals?",
+   "instructions": "",
+   "database": "academic",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show 5 publications with a conference ID and 5 with a journal ID, giving a conference-to-journal ratio of 1.0000 (1:1)."
+   },
+   "reason": "",
+   "sql": "SELECT SUM(CASE WHEN cid IS NOT NULL THEN 1 ELSE 0 END) AS conference_pubs, SUM(CASE WHEN jid IS NOT NULL THEN 1 ELSE 0 END) AS journal_pubs, ROUND(SUM(CASE WHEN cid IS NOT NULL THEN 1 ELSE 0 END)::numeric / NULLIF(SUM(CASE WHEN jid IS NOT NULL THEN 1 ELSE 0 END), 0), 4) AS conference_to_journal_ratio FROM publication",
+   "reference": "SELECT CAST(COUNT(DISTINCT CASE WHEN cid IS NOT NULL THEN pid END) AS FLOAT) / NULLIF(COUNT(DISTINCT CASE WHEN jid IS NOT NULL THEN pid END), 0) AS ratio FROM publication;",
+   "tried": [
+    "SELECT SUM(CASE WHEN cid IS NOT NULL THEN 1 ELSE 0 END) AS conference_pubs, SUM(CASE WHEN jid IS NOT NULL THEN 1 ELSE 0 END) AS journal_pubs, ROUND(SUM(CASE WHEN cid IS NOT NULL THEN 1 ELSE 0 END)::numeric / NULLIF(SUM(CASE WHEN jid IS NOT NULL THEN 1 ELSE 0 END), 0), 4) AS conference_to_journal_ratio FROM publication"
+   ],
+   "calls": 2,
+   "seconds": 7.921,
+   "cost": 0.0010902900000000003,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the average GPA of students in the program mathematics?",
+   "instructions": "Match strings case-insensitively",
+   "database": "advising",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "The average GPA of students in the mathematics program is 3.6, based on the AVG(total_gpa) over students joined to the program named 'mathematics' (case-insensitive match)."
+   },
+   "reason": "",
+   "sql": "SELECT AVG(s.total_gpa) AS average_gpa FROM student s JOIN program p ON s.program_id = p.program_id WHERE LOWER(p.name) = LOWER('mathematics')",
+   "reference": "SELECT AVG(student.total_gpa) FROM student JOIN program ON student.program_id = program.program_id WHERE LOWER(program.name) = 'mathematics';",
+   "tried": [
+    "SELECT AVG(s.total_gpa) AS average_gpa FROM student s JOIN program p ON s.program_id = p.program_id WHERE LOWER(p.name) = LOWER('mathematics')"
+   ],
+   "calls": 2,
+   "seconds": 9.42,
+   "cost": 0.0012484800000000002,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "what was the average user session duration in seconds split by device_type?",
+   "instructions": "",
+   "database": "ewallet",
+   "category": "date_functions",
+   "status": "answered",
+   "answer": {
+    "answer": "Average session duration is about 1765.9 seconds for mobile_app and about 1351.3 seconds for web_app."
+   },
+   "reason": "",
+   "sql": "SELECT device_type, AVG(EXTRACT(EPOCH FROM (session_end_ts - session_start_ts))) AS avg_session_duration_seconds FROM consumer_div.user_sessions WHERE session_end_ts IS NOT NULL AND session_start_ts IS NOT NULL GROUP BY device_type ORDER BY device_type",
+   "reference": "SELECT device_type, AVG(EXTRACT(EPOCH FROM (session_end_ts - session_start_ts))) AS avg_session_duration_seconds FROM consumer_div.user_sessions WHERE session_end_ts IS NOT NULL GROUP BY device_type;",
+   "tried": [
+    "SELECT device_type, AVG(EXTRACT(EPOCH FROM (session_end_ts - session_start_ts))) AS avg_session_duration_seconds FROM consumer_div.user_sessions WHERE session_end_ts IS NOT NULL AND session_start_ts IS NOT NULL GROUP BY device_type ORDER BY device_type;"
+   ],
+   "calls": 2,
+   "seconds": 7.845,
+   "cost": 0.0009385000000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "Which states have fewer than a hundred thousand people?",
+   "instructions": "Always filter names using ILIKE",
+   "database": "geography",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show six entries with fewer than 100,000 people: Texas (50,000), Ontario (80,000), Sao Paulo (50,000), England (9,000), Tokyo (70,000), and Ohio (90,000)."
+   },
+   "reason": "",
+   "sql": "SELECT state_name, population FROM state WHERE population < 100000",
+   "reference": "SELECT state_name FROM state WHERE population < 100000;",
+   "tried": [
+    "SELECT state_name, population FROM state WHERE population < 100000;"
+   ],
+   "calls": 2,
+   "seconds": 9.952,
+   "cost": 0.0009984800000000002,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "How does the ratio of authors to organizations differ by continent?",
+   "instructions": "",
+   "database": "academic",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "North America has the highest ratio of authors to organizations at 1.5 (3 authors across 2 organizations), Europe is lower at 0.5 (1 author across 2 organizations), and Asia is 0 (0 authors across 1 organization)."
+   },
+   "reason": "",
+   "sql": "SELECT o.continent, COUNT(DISTINCT a.aid) AS authors, COUNT(DISTINCT o.oid) AS organizations, ROUND(COUNT(DISTINCT a.aid)::numeric / NULLIF(COUNT(DISTINCT o.oid), 0), 2) AS authors_per_organization FROM organization o LEFT JOIN author a ON a.oid = o.oid GROUP BY o.continent ORDER BY authors_per_organization DESC NULLS LAST",
+   "reference": "SELECT organization.continent, COUNT(DISTINCT author.aid)::float / NULLIF(COUNT(DISTINCT organization.oid), 0) AS ratio FROM organization LEFT JOIN author ON author.oid = organization.oid GROUP BY organization.continent ORDER BY ratio DESC NULLS LAST;WITH author_counts AS (SELECT o.continent, COUNT(DISTINCT a.aid) AS author_count FROM author AS a JOIN organization AS o ON a.oid = o.oid GROUP BY o.continent), organization_counts AS (SELECT o.continent, COUNT(DISTINCT o.oid) AS organization_count FROM organization AS o GROUP BY o.continent) SELECT ac.continent, CAST(ac.author_count AS FLOAT) / NULLIF(oc.organization_count, 0) AS author_to_organization_ratio FROM author_counts AS ac JOIN organization_counts AS oc ON ac.continent = oc.continent ORDER BY author_to_organization_ratio DESC;",
+   "tried": [
+    "SELECT o.continent, COUNT(DISTINCT a.aid) AS authors, COUNT(DISTINCT o.oid) AS organizations, ROUND(COUNT(DISTINCT a.aid)::numeric / NULLIF(COUNT(DISTINCT o.oid), 0), 2) AS authors_per_organization FROM organization o LEFT JOIN author a ON a.oid = o.oid GROUP BY o.continent ORDER BY authors_per_organization DESC NULLS LAST;"
+   ],
+   "calls": 2,
+   "seconds": 8.767,
+   "cost": 0.0011001499999999998,
+   "exact": false,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the ratio of the length of the Mississippi River to the length of the Rhine River?",
+   "instructions": "",
+   "database": "geography",
+   "category": "ratio",
+   "status": "answered",
+   "answer": {
+    "answer": "The ratio of the Mississippi River's length to the Rhine River's length is 200:900, which simplifies to 2:9 (about 0.222). The rows show the Mississippi with a length of 200 (United States) and the Rhine with a length of 900 (Germany); the ratio is unitless, so the shared unit does not affect it."
+   },
+   "reason": "",
+   "sql": "SELECT river_name, length, country_name, traverse FROM river WHERE river_name IN ('Mississippi', 'Rhine')",
+   "reference": "SELECT CAST((SELECT length FROM river WHERE LOWER(river_name) LIKE '%mississippi%') AS FLOAT) / NULLIF((SELECT length FROM river WHERE LOWER(river_name) LIKE '%rhine%'), 0) AS ratio ;",
+   "tried": [
+    "SELECT river_name, length, country_name, traverse FROM river WHERE river_name IN ('Mississippi', 'Rhine');"
+   ],
+   "calls": 2,
+   "seconds": 7.717,
+   "cost": 0.00090042,
+   "exact": false,
+   "correct": false,
+   "reference_is_empty": false,
+   "why": {
+    "ours": {
+     "rows": 2,
+     "columns": [
+      "river_name",
+      "length",
+      "country_name",
+      "traverse"
+     ],
+     "first": [
+      [
+       "Mississippi",
+       "200",
+       "United States",
+       "New Orleans,Memphis,St. Louis"
+      ],
+      [
+       "Rhine",
+       "900",
+       "Germany",
+       "Strasbourg,Frankfurt,Cologne"
+      ]
+     ]
+    },
+    "wanted": {
+     "rows": 1,
+     "columns": [
+      "ratio"
+     ],
+     "first": [
+      [
+       "0.2222222222222222"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "question": "What cities have more than one restaurants with the same name, and how many of them are there? Return the city name, restaurant name, and restaurant count",
+   "instructions": "",
+   "database": "restaurants",
+   "category": "table_join",
+   "status": "answered",
+   "answer": {
+    "answer": "Only Miami has more than one restaurant with the same name: its one duplicated name is The Seafood Shack, with a restaurant_count of 2 (city_name: Miami, restaurant_name: The Seafood Shack, restaurant_count: 2)."
+   },
+   "reason": "",
+   "sql": "SELECT city_name, name AS restaurant_name, COUNT(*) AS restaurant_count FROM restaurant GROUP BY city_name, name HAVING COUNT(*) > 1 ORDER BY city_name, name",
+   "reference": "SELECT r.city_name, r.name, COUNT(r.id) AS restaurant_count FROM restaurant r GROUP BY r.city_name, r.name HAVING COUNT(r.id) > 1;",
+   "tried": [
+    "SELECT city_name, name AS restaurant_name, COUNT(*) AS restaurant_count FROM restaurant GROUP BY city_name, name HAVING COUNT(*) > 1 ORDER BY city_name, name"
+   ],
+   "calls": 2,
+   "seconds": 9.631,
+   "cost": 0.0008903000000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "Return the name and phone number of the salesperson with the shortest time from being hired to getting fired. Return the number of days he/she was employed for.",
+   "instructions": "",
+   "database": "car_dealership",
+   "category": "date_functions",
+   "status": "answered",
+   "answer": {
+    "answer": "The salesperson with the shortest hire-to-termination period is Olivia Thomas, phone (333)-415-0000, who was employed for 181 days."
+   },
+   "reason": "",
+   "sql": "SELECT first_name, last_name, phone, (termination_date - hire_date) AS days_employed FROM salespersons WHERE termination_date IS NOT NULL AND (termination_date - hire_date) = (SELECT MIN(termination_date - hire_date) FROM salespersons WHERE termination_date IS NOT NULL)",
+   "reference": "SELECT s.first_name, s.last_name, s.phone, s.termination_date - s.hire_date AS days_employed FROM salespersons s ORDER BY days_employed ASC LIMIT 1;SELECT first_name || ' ' || last_name AS name, phone, (termination_date - hire_date) AS days_employed FROM salespersons WHERE termination_date IS NOT NULL ORDER BY (termination_date - hire_date) LIMIT 1;",
+   "tried": [
+    "SELECT first_name, last_name, phone, (termination_date - hire_date) AS days_employed FROM salespersons WHERE termination_date IS NOT NULL AND (termination_date - hire_date) = (SELECT MIN(termination_date - hire_date) FROM salespersons WHERE termination_date IS NOT NULL);"
+   ],
+   "calls": 2,
+   "seconds": 9.014,
+   "cost": 0.0010708800000000002,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What are the top 5 domains with the highest number of authors associated with them?",
+   "instructions": "",
+   "database": "academic",
+   "category": "order_by",
+   "status": "answered",
+   "answer": {
+    "answer": "The top 5 domains by number of associated authors are: 1) Computer Science (did 3) with 3 authors; 2) Machine Learning (did 5) with 2 authors; 3) Data Science (did 1) with 1 author; 4) Natural Sciences (did 2) with 1 author; 5) Sociology (did 4) with 1 author. Only Computer Science and Machine Learning have more than one associated author, and the last three are tied at one author each, ordered by domain ID."
+   },
+   "reason": "",
+   "sql": "SELECT d.did, d.name, COUNT(DISTINCT da.aid) AS author_count FROM domain d JOIN domain_author da ON da.did = d.did GROUP BY d.did, d.name ORDER BY author_count DESC, d.did LIMIT 5",
+   "reference": "SELECT {d.name, d.did}, COUNT(DISTINCT a.aid) AS author_count FROM author a JOIN domain_author da ON a.aid = da.aid JOIN domain d ON da.did = d.did GROUP BY {} ORDER BY author_count DESC LIMIT 5;SELECT {d.name, d.did}, COUNT(da.aid) AS author_count FROM DOMAIN AS d JOIN domain_author AS da ON d.did = da.did GROUP BY {} ORDER BY author_count DESC LIMIT 5;",
+   "tried": [
+    "SELECT d.did, d.name, COUNT(DISTINCT da.aid) AS author_count FROM domain d JOIN domain_author da ON da.did = d.did GROUP BY d.did, d.name ORDER BY author_count DESC, d.did LIMIT 5;"
+   ],
+   "calls": 2,
+   "seconds": 9.173,
+   "cost": 0.0007905900000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the total number of reviews for each business category?",
+   "instructions": "",
+   "database": "yelp",
+   "category": "table_join",
+   "status": "answered",
+   "answer": {
+    "answer": "The rows show total reviews per business category, ordered highest to lowest: Cafe 6, Pizza 5, Diner 5, Bistro 4, Bakery 3."
+   },
+   "reason": "",
+   "sql": "SELECT c.category_name, COUNT(r.rid) AS total_reviews FROM category c JOIN review r ON r.business_id = c.business_id GROUP BY c.category_name ORDER BY total_reviews DESC",
+   "reference": "SELECT {category.category_name, category.id}, SUM(business.review_count) AS total_reviews FROM business JOIN category ON business.business_id = category.business_id GROUP BY {} ORDER BY total_reviews DESC NULLS LAST;",
+   "tried": [
+    "SELECT c.category_name, COUNT(r.rid) AS total_reviews FROM category c JOIN review r ON r.business_id = c.business_id GROUP BY c.category_name ORDER BY total_reviews DESC;"
+   ],
+   "calls": 2,
+   "seconds": 7.957,
+   "cost": 0.0008981,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the monthly average transaction price for successful transactions in the 1st quarter of 2023?",
+   "instructions": "",
+   "database": "broker",
+   "category": "date_functions",
+   "status": "answered",
+   "answer": {
+    "answer": "For successful transactions in Q1 2023, the monthly average transaction price was 166.67 in January (3 transactions), 1417.50 in February (2 transactions), and 1730.00 in March (2 transactions)."
+   },
+   "reason": "",
+   "sql": "SELECT date_trunc('month', sbtxdatetime) AS month, ROUND(AVG(sbtxprice), 2) AS avg_transaction_price, COUNT(*) AS txn_count FROM sbtransaction WHERE sbtxstatus = 'success' AND sbtxdatetime >= '2023-01-01' AND sbtxdatetime < '2023-04-01' GROUP BY date_trunc('month', sbtxdatetime) ORDER BY month",
+   "reference": "SELECT DATE_TRUNC('month', sbTxDateTime) AS MONTH, AVG(sbTxPrice) AS avg_price FROM sbTransaction WHERE sbTxStatus = 'success' AND sbTxDateTime BETWEEN '2023-01-01' AND '2023-03-31' GROUP BY MONTH ORDER BY MONTH;SELECT TO_CHAR(sbTxDateTime, 'YYYY-MM') AS MONTH, AVG(sbTxPrice) AS average_transaction_price FROM sbTransaction WHERE sbTxStatus = 'success' AND sbTxDateTime >= '2023-01-01' AND sbTxDateTime < '2023-04-01' GROUP BY TO_CHAR(sbTxDateTime, 'YYYY-MM') ORDER BY MONTH;",
+   "tried": [
+    "SELECT date_trunc('month', sbtxdatetime) AS month, ROUND(AVG(sbtxprice), 2) AS avg_transaction_price, COUNT(*) AS txn_count FROM sbtransaction WHERE sbtxstatus = 'success' AND sbtxdatetime >= '2023-01-01' AND sbtxdatetime < '2023-04-01' GROUP BY date_trunc('month', sbtxdatetime) ORDER BY month"
+   ],
+   "calls": 2,
+   "seconds": 7.865,
+   "cost": 0.00100474,
+   "exact": false,
+   "correct": false,
+   "reference_is_empty": false,
+   "why": {
+    "ours": {
+     "rows": 3,
+     "columns": [
+      "month",
+      "avg_transaction_price",
+      "txn_count"
+     ],
+     "first": [
+      [
+       "2023-01-01",
+       "166.67",
+       "3"
+      ],
+      [
+       "2023-02-01",
+       "1417.5",
+       "2"
+      ],
+      [
+       "2023-03-01",
+       "1730.0",
+       "2"
+      ]
+     ]
+    },
+    "wanted": {
+     "rows": 3,
+     "columns": [
+      "month",
+      "avg_price"
+     ],
+     "first": [
+      [
+       "2023-01-01",
+       "166.66666666666666"
+      ],
+      [
+       "2023-02-01",
+       "1417.5"
+      ],
+      [
+       "2023-03-01",
+       "1730.0"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "question": "How many reviews were posted by users with the name \"Sarah Williams\" in the month of April 2021?",
+   "instructions": "Filter strings of users, city, address, business.name using ILIKE with wildcards.\r\nFilter strings of state using exact upper case matches.\r\nAssume the rating of a business to be its average rating, and compute it before computing other aggregates on it.\r\n",
+   "database": "yelp",
+   "category": "instruct",
+   "status": "answered",
+   "answer": {
+    "answer": "1 review was posted by users named like \"Sarah Williams\" in April 2021."
+   },
+   "reason": "",
+   "sql": "SELECT COUNT(*) AS review_count FROM review r JOIN users u ON r.user_id = u.user_id WHERE u.name ILIKE '%Sarah Williams%' AND r.month = 'April' AND r.year = 2021",
+   "reference": "SELECT COUNT(*) FROM review JOIN users ON review.user_id = users.user_id WHERE users.name ILIKE '%Sarah Williams%' AND review.month = 'April' AND review.year = 2021;",
+   "tried": [
+    "SELECT COUNT(*) AS review_count FROM review r JOIN users u ON r.user_id = u.user_id WHERE u.name ILIKE '%Sarah Williams%' AND r.month = 'April' AND r.year = 2021;"
+   ],
+   "calls": 2,
+   "seconds": 7.926,
+   "cost": 0.00098744,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "Which authors have written publications in both the domain \"Machine Learning\" and the domain \"Data Science\"?",
+   "instructions": "",
+   "database": "academic",
+   "category": "group_by",
+   "status": "answered",
+   "answer": {
+    "answer": "Only one author has written publications in both the \"Machine Learning\" and \"Data Science\" domains: Ashish Vaswani (aid 2)."
+   },
+   "reason": "",
+   "sql": "SELECT a.aid, a.name FROM author a WHERE EXISTS (SELECT 1 FROM writes w JOIN domain_publication dp ON dp.pid = w.pid JOIN domain d ON d.did = dp.did WHERE w.aid = a.aid AND d.name = 'Machine Learning') AND EXISTS (SELECT 1 FROM writes w JOIN domain_publication dp ON dp.pid = w.pid JOIN domain d ON d.did = dp.did WHERE w.aid = a.aid AND d.name = 'Data Science') ORDER BY a.aid",
+   "reference": "SELECT {author.name,author.aid} FROM author WHERE author.aid IN (SELECT domain_author.aid FROM domain_author WHERE domain_author.did IN (SELECT domain.did FROM DOMAIN WHERE domain.name IN ('Machine Learning', 'Data Science') ) GROUP BY 1 HAVING COUNT(DISTINCT domain_author.did) = 2);",
+   "tried": [
+    "SELECT a.aid, a.name FROM author a WHERE EXISTS (SELECT 1 FROM writes w JOIN domain_publication dp ON dp.pid = w.pid JOIN domain d ON d.did = dp.did WHERE w.aid = a.aid AND d.name = 'Machine Learning') AND EXISTS (SELECT 1 FROM writes w JOIN domain_publication dp ON dp.pid = w.pid JOIN domain d ON d.did = dp.did WHERE w.aid = a.aid AND d.name = 'Data Science') ORDER BY a.aid;"
+   ],
+   "calls": 2,
+   "seconds": 8.059,
+   "cost": 0.0011312800000000001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  },
+  {
+   "question": "What is the average clarity score for each instructor who taught a course?",
+   "instructions": "",
+   "database": "advising",
+   "category": "group_by",
+   "status": "answered",
+   "answer": {
+    "answer": "Each instructor's average clarity score across the courses they taught, computed over course offerings: John Smith (instructor_id 1) 3.67, Jane Doe (instructor_id 2) 4.5, Gilbert Strang (instructor_id 3) 4, and Brendan Burns (instructor_id 4) 2."
+   },
+   "reason": "",
+   "sql": "SELECT i.instructor_id, i.name, AVG(c.clarity_score) AS avg_clarity_score FROM instructor i JOIN offering_instructor oi ON oi.instructor_id = i.instructor_id JOIN course_offering co ON co.offering_id = oi.offering_id JOIN course c ON c.course_id = co.course_id GROUP BY i.instructor_id, i.name ORDER BY i.instructor_id",
+   "reference": "SELECT {i.name, i.instructor_id}, AVG(c.clarity_score) FROM course c JOIN course_offering co ON c.course_id = co.course_id JOIN offering_instructor oi ON co.offering_id = oi.offering_id JOIN instructor i ON oi.instructor_id = i.instructor_id GROUP BY {};",
+   "tried": [
+    "SELECT i.instructor_id, i.name, AVG(c.clarity_score) AS avg_clarity_score FROM instructor i JOIN offering_instructor oi ON oi.instructor_id = i.instructor_id JOIN course_offering co ON co.offering_id = oi.offering_id JOIN course c ON c.course_id = co.course_id GROUP BY i.instructor_id, i.name ORDER BY i.instructor_id"
+   ],
+   "calls": 2,
+   "seconds": 8.705,
+   "cost": 0.00122001,
+   "exact": true,
+   "correct": true,
+   "reference_is_empty": false
+  }
+ ]
+}
