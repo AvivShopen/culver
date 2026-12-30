@@ -5,12 +5,15 @@
     python -m proofs.p15_accuracy --through service --stop-at-usd 2     straight to the AI service, needs ANTHROPIC_API_KEY
 
 The 60 company questions are asked in 5 rounds, then 60 questions from the public set of claim 9 in 3 rounds: drawn
-anew, without any that an earlier draw used, or all that are left if those are fewer. The public set must be in the
-cache folder, see proofs/p9_public_questions.py.
+anew, without any that an earlier draw used. The public set must be in the cache folder, see
+proofs/p9_public_questions.py.
 
-There are two sets of questions, chosen with `--questions`. The first is used up: it was run once and its mistakes
-have been read, so a good result with it proves nothing any more. The second is the default. Each set has company
-questions (proofs/gate_questions.py and proofs/gate_questions_2.py) and a public draw of its own.
+There are three sets of questions, chosen with `--questions`. The first two are used up: each has been run, so a good
+result with them proves nothing any more. The third is the default. Each set has company questions
+(proofs/gate_questions.py, gate_questions_2.py and gate_questions_3.py) and a public draw of its own. For the third
+draw only 30 public questions were left. They are asked in 6 rounds, so the public part is still 180 of the 480
+answers. Two things get harder with that: a question that is wrong in every round counts 6 times instead of 3, and a
+question has 6 chances instead of 3 to change its verdict.
 
 Every request is saved, and the same command goes on where a stopped run was. Claim 14 reads its requests from the
 same file, if they were sent one at a time. To save time, `--at-once 4` sends a few at once and keeps them in a file of
@@ -38,7 +41,8 @@ from proofs.live import admin
 from proofs.p14_speed import QUESTION_SETS, ROUNDS, Ask, arguments, company_asks, company_core, only_one, open_run, prepare, send
 from proofs.report import report
 
-SEEDS, HOW_MANY, PUBLIC_ROUNDS = {1: 15, 2: 16}, 60, 3
+HOW_MANY, SEEDS = 60, {1: 15, 2: 16, 3: 17}
+PUBLIC_ROUNDS = {1: 3, 2: 3, 3: 6}  # the third set gets the last 30 public questions, and asks them twice as often
 
 
 # --- the public set ---------------------------------------------------------------------------------------------
@@ -66,10 +70,10 @@ def public_verdict(case, compare, variants, result):
             "reference_is_empty": run.get("reference_is_empty"), "why": run.get("why")}
 
 
-def public_asks(cases):
+def public_asks(cases, rounds):
     compare, variants = public_set.official_rules()
     asks = []
-    for n in range(1, PUBLIC_ROUNDS + 1):
+    for n in range(1, rounds + 1):
         one_round = [Ask("public", n, f"public {i}", case["db_name"], Request(Caller("analyst"), public_set.ASK.format(**case), public_set.FORM),
                          partial(public_verdict, case, compare, variants)) for i, case in enumerate(cases, 1)]
         random.Random(f"public {n}").shuffle(one_round)
@@ -167,12 +171,13 @@ def marks(company, public):
              "met": value is not None and (value >= limit if word == "at least" else value <= limit)} for text, word, limit, value in measured]
 
 
-def result(run, drawn=HOW_MANY):
+def result(run, drawn):
     """Everything claim 15 reports about a run: (passed, summary, details). drawn: how many public questions it has."""
     company, public = run.part("company"), run.part("public")
+    facts, public_rounds = QUESTION_SETS[run.about["questions"]].FACTS, PUBLIC_ROUNDS[run.about["questions"]]
     judged = marks(company, public)
     details = {"run": {**run.about, "file": run.path.name}, "marks": judged, "cost": run.cost()}
-    for name, requests, rounds in (("company", company, ROUNDS), ("public", public, PUBLIC_ROUNDS)):
+    for name, requests, rounds in (("company", company, ROUNDS), ("public", public, public_rounds)):
         if not requests:
             continue
         silent = wrong_as_right(requests)
@@ -184,12 +189,12 @@ def result(run, drawn=HOW_MANY):
         details["wordings_with_different_answers"] = wordings_differ(company)
     if public:  # any query that finds nothing matches these, so they prove less than the others
         details["public"]["right_on_empty_reference"] = sum(r["right"] and bool(r["reference_is_empty"]) for r in public)
-    wanted = {"company": ROUNDS * sum(len(f.wordings) for f in QUESTION_SETS[run.about["questions"]].FACTS), "public": PUBLIC_ROUNDS * drawn}
+    wanted = {"company": ROUNDS * sum(len(f.wordings) for f in facts), "public": public_rounds * drawn}
     missing = {name: wanted[name] - len(have) for name, have in (("company", company), ("public", public)) if len(have) != wanted[name]}
     text = "; ".join(f"{m['mark']}: {'not measured' if m['measured'] is None else format(m['measured'], '.1%')} ({m['limit']}, {'met' if m['met'] else 'not met'})" for m in judged)
     notes = [f"not finished, missing {missing}"] if missing else []
     if drawn < HOW_MANY:
-        notes.append(f"only {drawn} public questions were left to draw")
+        notes.append(f"only {drawn} public questions were left to draw, asked in {public_rounds} rounds")
     return not missing and all(m["met"] for m in judged), f"{'; '.join([*notes, text])}; run: {run}", details
 
 
@@ -217,7 +222,7 @@ def main():
     with admin() as db:
         check(db, QUESTION_SETS[args.questions])
     run, cases = open_run(args, args.at_once), draw(args.questions)
-    company, public = company_asks("company", QUESTION_SETS[args.questions].FACTS), public_asks(cases)
+    company, public = company_asks("company", QUESTION_SETS[args.questions].FACTS), public_asks(cases, PUBLIC_ROUNDS[args.questions])
     if model := prepare(run, company + public, args):
         shared, databases = sources(None, start_service()), public_sources(cases)
         check_references(cases)

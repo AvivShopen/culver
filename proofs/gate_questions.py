@@ -1,6 +1,7 @@
 """The company's first set of questions for claims 14 and 15: thirty facts, each asked in two wordings.
 
-This set is used up: it was run once and its mistakes have been read. The second set is in proofs/gate_questions_2.py.
+This set is used up: it was run once and its mistakes have been read. Later sets are in proofs/gate_questions_2.py and
+proofs/gate_questions_3.py. What all sets share is here.
 
 They are written the way the company's own staff would ask, some in a hurry and some with care. They were written
 before the system had been asked any of them, and nobody may use them while building: a system tuned to its test
@@ -18,7 +19,8 @@ from types import SimpleNamespace
 from proofs.company import CARRIERS, DOCS, PRODUCTS, STOCK
 from proofs.questions import BOOL, INT, STR, form
 
-NAMES = {"type": "array", "items": STR}
+NAMES, NUMBERS = {"type": "array", "items": STR}, {"type": "array", "items": INT}
+REAL = "from orders o join customers c on c.id = o.customer_id where c.name not like 'TEST%'"
 
 
 @dataclass(frozen=True)
@@ -190,9 +192,8 @@ def is_right(fact, result):
 
 def by_query(db):
     """The first way: SQL for what is in the database. The rest was read in the source and is typed in."""
-    real = "from orders o join customers c on c.id = o.customer_id where c.name not like 'TEST%'"
     ask = lambda sql: db.execute(sql).fetchone()
-    top = ask(f"select upper(left(o.region, 1)), count(*)::int {real} and status = 'cancelled' and extract(year from placed_on) = 2026 group by 1 order by 2 desc limit 1")
+    top = ask(f"select upper(left(o.region, 1)), count(*)::int {REAL} and status = 'cancelled' and extract(year from placed_on) = 2026 group by 1 order by 2 desc limit 1")
     price = {sku: ask(f"select list_price from products where sku = '{sku}'")[0] for sku in ("PMP-1", "PMP-2", "HOS-2")}
     percent = "(select 100 - case segment when 'business' then 7 when 'key' then 12 else 0 end from customers where name = '{}')"
     quiet = """select c.name from customers c join orders o on o.customer_id = c.id where c.region = 'west' and c.name not like 'TEST%'
@@ -200,13 +201,13 @@ def by_query(db):
     ends = ask("select delivered_on + interval '24 months' from orders where id = 1111")[0]  # valves carry 24 months
     note = ask("select left(sku, 3) from orders where id = 1001")[0]  # note 7 names order 1001
     return {
-        "pending orders of one customer": {"pending": ask(f"select count(*) {real} and name = 'Stone Yards' and status = 'pending'")[0]},
+        "pending orders of one customer": {"pending": ask(f"select count(*) {REAL} and name = 'Stone Yards' and status = 'pending'")[0]},
         "customers without orders": {"customers": [n for (n,) in db.execute("""select name from customers c where region = 'south' and name not like 'TEST%'
             and not exists (select from orders where customer_id = c.id and placed_on between '2026-01-01' and '2026-12-31')""")]},
         "quietest customer": {"customer": ask(quiet)[0]},
         "cancelled orders by region": {"region": top[0], "cancelled": top[1]},
-        "best article of a quarter": {"sku": ask(f"select sku {real} and o.region = 'west' and status = 'delivered' and placed_on between '2025-10-01' and '2025-12-31' group by 1 order by sum(total) desc limit 1")[0]},
-        "revenue of one customer": {"revenue": ask(f"select round(sum(total))::int {real} and name = 'North Works' and status = 'delivered' and placed_on between '2026-07-01' and '2026-09-30'")[0]},
+        "best article of a quarter": {"sku": ask(f"select sku {REAL} and o.region = 'west' and status = 'delivered' and placed_on between '2025-10-01' and '2025-12-31' group by 1 order by sum(total) desc limit 1")[0]},
+        "revenue of one customer": {"revenue": ask(f"select round(sum(total))::int {REAL} and name = 'North Works' and status = 'delivered' and placed_on between '2026-07-01' and '2026-09-30'")[0]},
         "days until delivery": {"days": ask("select delivered_on - placed_on from orders where id = 1079")[0]},
         "safety briefing": {"week": 1},
         "shipping to an island": {"euros": 25 + 60},
@@ -230,7 +231,7 @@ def by_query(db):
         "saving on a promotion": {"euros": round(price["HOS-2"] - 99)},
         "warranty of a delivered article": {"months": {"PMP": 36, "VLV": 24, "HOS": 12, "SEA": 12}[note]},
         "customers with a long return period": {"customers": ask("select count(*) from customers where region = 'south' and segment = 'key' and name not like 'TEST%'")[0]},
-        "pending orders with one carrier": {"orders": ask(f"select count(*) {real} and name = 'Lark Harbour' and status = 'pending' and o.id % 3 = 1")[0]},
+        "pending orders with one carrier": {"orders": ask(f"select count(*) {REAL} and name = 'Lark Harbour' and status = 'pending' and o.id % 3 = 1")[0]},
     }
 
 
@@ -242,12 +243,15 @@ def read(db):
     segment = {name: s for name, _, s in customers.values()}
     text = {d["id"]: d["text"] for d in DOCS}
     number = lambda doc, pattern: int(re.search(pattern, text[doc])[1])
+    name = lambda o: customers[o.customer][0]
+    orders = [o for o in everything.values() if not name(o).startswith("TEST")]
     return SimpleNamespace(
-        customers=customers, everything=everything, segment=segment, text=text, number=number,
-        orders=[o for o in everything.values() if not customers[o.customer][0].startswith("TEST")],
-        name=lambda o: customers[o.customer][0],
+        customers=customers, everything=everything, orders=orders, name=name, segment=segment, text=text, number=number,
+        of=lambda customer, status=None: [o for o in orders if name(o) == customer and status in (None, o.status)],
+        fiscal=lambda day: (day.year - (day.month < 4), (day.month - 4) % 12 // 3 + 1),  # the year and quarter it belongs to
         price={sku: euros for sku, _, euros in PRODUCTS},
         title={sku: title for sku, title, _ in PRODUCTS},
+        sku={title: sku for sku, title, _ in PRODUCTS},
         discount=lambda customer: number("discounts", rf"{segment[customer]} (\d+) percent"),
         carrier=lambda order: CARRIERS[order % 3],
         salary=dict(db.execute("select employee, yearly_euros from salaries").fetchall()),
@@ -310,6 +314,11 @@ def by_hand(db):
                                                if c.number("returns", r"Key accounts have (\d+) days") == 60 else 0},
         "pending orders with one carrier": {"orders": sum(c.carrier(o.id) == "Dockline" for o in c.orders if c.name(o) == "Lark Harbour" and o.status == "pending")},
     }
+
+
+def only(found):
+    """The one thing that was found. If there are more or none, the list, which then fits no answer."""
+    return found[0] if len(found) == 1 else found
 
 
 def misfits(facts, first, second):
