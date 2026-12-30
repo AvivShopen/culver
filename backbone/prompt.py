@@ -87,3 +87,17 @@ def action_schema(output_schema, sources=(), may_fetch=True):
         },
         "required": ["action"],
     }
+
+
+def one_form_per_action(schema):
+    """The same replies as action_schema allows, but each action with everything it needs. For servers that write the
+    reply along the form: a small model can then not say "fetch" without saying what. Not every hosted service takes a
+    form with alternatives at the top, so an adapter decides whether to use this."""
+    fields = schema["properties"]
+    filled = {k: {**fields[k], "minItems": 1} for k in ("fetches", "evidence")}
+    needs = {"fetch": {"fetches": filled["fetches"]}, "answer": {"output": fields["output"], "evidence": filled["evidence"]},
+             "refuse": {"reason": fields["reason"]}}
+    return {**{k: schema[k] for k in ("$defs", "definitions") if k in schema}, "anyOf": [
+        {"type": "object", "additionalProperties": False, "required": ["action", *needs[a]],
+         "properties": {"action": {"type": "string", "enum": [a]}, **needs[a], **({"final": fields["final"]} if a == "fetch" else {})}}
+        for a in fields["action"]["enum"]]}

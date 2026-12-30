@@ -81,7 +81,8 @@ def test_rules_and_caller_reach_the_model():
 
 
 def test_limits_hold():
-    assert run([FETCH], steps=3).model_calls == 3
+    r = run([FETCH], steps=3)
+    assert (r.status, len(r.steps), r.model_calls) == ("limit", 3, 4)
 
     class Slow:
         def next(self, *a):
@@ -303,3 +304,9 @@ def test_a_fetch_that_names_nothing_is_read_as_the_answer_it_came_with():
     assert run([FETCH, {"action": "fetch", "output": {"total": 4}, "evidence": ["e9"]}]).status == "unsupported"  # judged like any other
     r = run([{"action": "fetch"}, {"action": "fetch", "fetches": []}, FETCH, {"action": "refuse", "reason": "no"}])
     assert r.status == "refused" and "not a complete" in r.steps[0]["problem"]
+
+
+def test_the_last_turn_can_still_make_an_answer_of_what_was_found():
+    r = run([FETCH, {"action": "answer", "output": {"total": 4}, "evidence": ["e1"]}], steps=1)
+    assert r.output == {"total": 4} and len(r.steps) == 1
+    assert run([FETCH, {"action": "answer", "output": {}, "evidence": ["e1"]}], steps=1).status == "invalid"  # no turn left to correct it

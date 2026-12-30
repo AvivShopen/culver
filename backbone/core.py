@@ -255,10 +255,14 @@ class Run:
             self.remember(step)
 
     def step(self):
-        if len(self.steps) >= self.limits.steps:
-            raise Stop("limit", f"stopped after {self.limits.steps} steps")
-        act = self.next_action()
+        last = len(self.steps) >= self.limits.steps  # one more turn, but only to make something of what was found
+        stopped = f"stopped after {self.limits.steps} steps"
+        if last and not self.steps:  # nothing to make something of
+            raise Stop("limit", stopped)
+        act = self.next_action(may_fetch=not last and not self.repeats)
         kind = act.get("action") if isinstance(act, dict) else None
+        if last and kind not in ("answer", "refuse"):
+            raise Stop("limit", stopped)
         if kind == "fetch" and (act.get("fetches") or "source" in act):
             return self.fetch_all(act.get("fetches"), act)
         if kind == "fetch":  # small models sometimes name nothing to fetch; an answer that came with it is judged like any other
@@ -268,13 +272,13 @@ class Run:
         status, problem = self.judge(act) if kind == "answer" else ("invalid", "that was not a complete fetch, answer or refuse action")
         if not problem:
             return self.finish("answered", output=act.get("output"), evidence=[self.known[c] for c in dict.fromkeys(act["evidence"])])
-        if self.bad >= self.limits.corrections:
+        if last or self.bad >= self.limits.corrections:
             raise Stop(status, problem)
         self.record({"kind": "problem", "tried": json.dumps(act, default=str)[:1500], "problem": problem[:800], "basis": None})
 
-    def next_action(self):
+    def next_action(self, may_fetch):
         model = self.core.model
-        form = action_schema(self.req.schema, self.offered(), may_fetch=not self.repeats)
+        form = action_schema(self.req.schema, self.offered(), may_fetch)
         sent = [self.system, "\n\n".join(self.log) + "\n\nYour next action:", form]
         left = self.budget.money_left()
         if not left:

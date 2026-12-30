@@ -5,12 +5,14 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import httpx
 import pytest
+from jsonschema import Draft202012Validator
 
 from backbone.budget import Stop
 from backbone.core import Caller, Core, Limits, ModelError, Request
 from backbone.models import Claude, OpenAICompatible, Scripted
 from backbone.models._price import Price
 from backbone.permissions import Everyone
+from backbone.prompt import action_schema, one_form_per_action
 from tests.contracts import contract, model_contract
 
 
@@ -111,3 +113,20 @@ def test_half_a_description_is_never_passed_on(chat_server, tmp_path):
 @pytest.mark.parametrize("model", [Claude, OpenAICompatible])
 def test_every_adapter_for_a_paid_service_can_say_the_most_a_call_costs(model):
     assert "most" in inspect.signature(model.next).parameters and callable(model.most)
+
+
+def test_a_server_of_your_own_gets_one_complete_form_for_each_action(chat_server):
+    schema = action_schema({"$defs": {"n": {"type": "integer"}}, "type": "object", "properties": {"total": {"$ref": "#/$defs/n"}}}, ["facts"])
+    OpenAICompatible(chat_server[1]).next("s", "t", schema)
+    OpenAICompatible(chat_server[1], key="k", price=(1, 1)).next("s", "t", schema)
+    own, hosted = (sent["response_format"]["json_schema"]["schema"] for sent in chat_server[0].seen)
+    assert hosted == schema and "$defs" in own
+    reply = Draft202012Validator(own).is_valid
+    fetch = {"action": "fetch", "fetches": [{"source": "facts", "input": "x"}]}
+    assert reply(fetch) and reply({**fetch, "final": True}) and reply({"action": "refuse", "reason": "no"})
+    assert reply({"action": "answer", "output": {"total": 4}, "evidence": ["e1"]})
+    for half in ({"action": "fetch"}, {"action": "fetch", "fetches": []}, {"action": "answer", "output": {"total": 4}}, {"action": "refuse"},
+                 {"action": "answer", "output": {"total": "4"}, "evidence": ["e1"]}):
+        assert not reply(half)
+    schema = action_schema(None, may_fetch=False)
+    assert [f["properties"]["action"]["enum"] for f in one_form_per_action(schema)["anyOf"]] == [["answer"], ["refuse"]]

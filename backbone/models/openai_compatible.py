@@ -4,6 +4,7 @@ import json
 import httpx
 
 from ..core import ModelError
+from ..prompt import one_form_per_action
 from ._image import read_image
 from ._price import Price
 
@@ -12,13 +13,16 @@ class OpenAICompatible:
     """Any server that speaks the common chat format: llama.cpp, vLLM, Ollama and many hosted ones.
 
     price: dollars per million tokens, as (input, output). The cost limit of a request relies on it, so it must be given
-    for a server that needs a key. A server of your own that costs nothing per token needs none."""
+    for a server that needs a key. A server of your own that costs nothing per token needs none.
+    alternatives: give the server one form for each action, which keeps small models from sending half an action. On for
+    a server of your own, off for one with a key, because some hosted services refuse such forms."""
 
-    def __init__(self, url, model="local", key=None, max_tokens=700, timeout=300, price=None):
+    def __init__(self, url, model="local", key=None, max_tokens=700, timeout=300, price=None, alternatives=None):
         if key and price is None:
             raise ValueError("give the price of this model, as dollars per million tokens (input, output), or (0, 0) if it is free; "
                              "without it no cost limit can work")
         self.url, self.model, self.max_tokens = url.rstrip("/"), model, max_tokens
+        self.alternatives = not key if alternatives is None else alternatives
         self.price = Price(price or (0.0, 0.0), max_tokens)
         self.http = httpx.Client(timeout=timeout, headers={"Authorization": f"Bearer {key}"} if key else {},
                                  trust_env=not url.startswith("http://127."))
@@ -47,10 +51,14 @@ class OpenAICompatible:
         return choice["message"]["content"] or "", cost, choice.get("finish_reason") == "length"
 
     def most(self, system, transcript, schema):
-        return self.price.most(system, transcript, schema)
+        return self.price.most(system, transcript, self._form(schema))
+
+    def _form(self, schema):
+        return one_form_per_action(schema) if self.alternatives and "fetches" in schema.get("properties", ()) else schema
 
     def next(self, system, transcript, schema, most=None):
         """most: the dollars this call must stay under. A reply that would cost more is cut off by the server."""
+        schema = self._form(schema)
         max_tokens = self.price.room(most, system, transcript, schema)
         text, cost, _ = self._chat([{"role": "system", "content": system}, {"role": "user", "content": transcript}], max_tokens, schema)
         try:
