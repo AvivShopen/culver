@@ -127,3 +127,29 @@ def test_a_form_may_refer_to_itself():
 
 def test_the_asker_is_not_part_of_the_public_result():
     assert "caller" not in run([{"action": "refuse"}]).public()
+
+
+class Paid(Facts):
+    def fetch(self, caller, text, allow):
+        return [Item("facts: x", "four", cost=0.04)]
+
+
+class Broken(Facts):
+    def fetch(self, caller, text, allow):
+        raise RuntimeError("password=hunter2 rejected by db.internal")
+
+
+def test_what_a_source_costs_counts_towards_the_limit():
+    r = Core(Scripted([FETCH] * 9), [Paid()], Everyone()).handle(Request(Caller("a"), "q", limits=Limits(cost_usd=0.1)))
+    assert r.status == "limit" and r.cost_usd == pytest.approx(0.08)
+
+
+def test_a_source_that_breaks_is_a_problem_not_a_crash():
+    seen = []
+
+    def script(calls, system, transcript):
+        seen.append(transcript)
+        return FETCH if calls == 1 else {"action": "refuse", "reason": "the source failed"}
+
+    r = Core(Scripted(script), [Broken()], Everyone()).handle(Request(Caller("a"), "q"))
+    assert r.status == "refused" and "this source failed" in seen[1] and "hunter2" not in seen[1]

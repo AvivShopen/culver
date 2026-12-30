@@ -20,5 +20,5 @@ class Images:
         img = next((i for i in self._open(allow) if i["id"] == iid), None)
         if not img:
             raise SourceError("no such picture")
-        answer, _ = self.eyes.look(img["path"], question or "What does this show? List all text and numbers.")
-        return [Item(f"{self.name}: {iid}", answer)]
+        answer, cost = self.eyes.look(img["path"], question or "What does this show? List all text and numbers.")
+        return [Item(f"{self.name}: {iid}", answer, cost=cost)]
