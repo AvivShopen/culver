@@ -33,7 +33,7 @@ PRICE = .01  # of every model call in the runs that are killed
 
 
 class Counting:
-    """Looks up every article in turn, then answers. What comes next depends only on what is already done.
+    """Looks up three articles a turn, then answers. What comes next depends only on what is already done.
     Writes down what it costs before it replies, so the meter also knows about a call that was killed."""
 
     def __init__(self, meter): self.meter = meter
@@ -41,11 +41,11 @@ class Counting:
 
     def next(self, system, transcript, schema, most=None):
         with open(self.meter, "a") as f: f.write(f"{transcript.count('YOU fetched')}\n")
-        time.sleep(.03)
-        done = transcript.count("YOU fetched")
-        if done < len(SKUS):
-            return {"action": "fetch", "source": "api", "input": f"/stock/{SKUS[done]}"}, PRICE
-        return {"action": "answer", "output": "done", "evidence": [f"e{i + 1}" for i in range(done)]}, PRICE
+        time.sleep(.08)
+        missing = [s for s in SKUS if f"YOU fetched api: /stock/{s}\n" not in transcript]
+        if missing:
+            return {"action": "fetch", "fetches": [{"source": "api", "input": f"/stock/{s}"} for s in missing[:3]]}, PRICE
+        return {"action": "answer", "output": "done", "evidence": [f"e{i + 1}" for i in range(len(SKUS))]}, PRICE
 
 
 def core(url, meter):
@@ -140,13 +140,13 @@ PAPERS = [f"paper{i}" for i in range(6)]
 
 
 class Meter:
-    def __init__(self): self.spent, self.paid_steps, self.leaks = 0.0, [], []
+    def __init__(self): self.spent, self.leaks, self.lock = 0.0, [], threading.Lock()
 
 
 class Papers:
-    """Costs nothing. The permission system decides who may read what."""
+    """Costs nothing. The permission system decides who may read what, and which titles are listed."""
     name = "papers"
-    def describe(self, caller, allow): return "papers"
+    def describe(self, caller, allow): return "papers: " + ", ".join(f"SECRET-{p}." for p in PAPERS if allow("read", {"type": "document", "id": p}))
     def fetch(self, caller, text, allow):
         return [Item(f"papers: {text}", f"SECRET-{text}")] if allow("read", {"type": "document", "id": text}) else []
 
@@ -157,8 +157,11 @@ class Paid(Papers):
     def __init__(self, rnd, meter, high): self.rnd, self.meter, self.high = rnd, meter, high
     def most(self, caller, text): return self.high
     def fetch(self, caller, text, allow):
-        cost = self.rnd.uniform(0, self.high); self.meter.spent += cost
-        if (luck := self.rnd.random()) < .1: raise SourceError("the picture cannot be read", cost)
+        with self.meter.lock:  # several looks can be under way at once
+            cost, luck, wait = self.rnd.uniform(0, self.high), self.rnd.random(), self.rnd.choice([0, 0, .002])
+            self.meter.spent += cost
+        time.sleep(wait)
+        if luck < .1: raise SourceError("the picture cannot be read", cost)
         if luck < .2: raise RuntimeError("bad reply after paying")
         return [Item(f"pictures: {text}", "a picture", cost=cost)]
 
@@ -170,15 +173,17 @@ class Priced:
         self.rnd, self.meter, self.prices, self.revoked, self.die = rnd, meter, prices, revoked, die
 
     def next(self, system, transcript, schema, most=None):
-        self.meter.leaks += [p for p in self.revoked if f"SECRET-{p}" in transcript]
+        self.meter.leaks += [p for p in self.revoked if f"SECRET-{p}" in system + transcript]
         price = next(self.prices) if most is None else min(self.price, most)  # the service cuts a reply off when the money is used up
         self.meter.spent += price
         self.die -= 1
         if self.die == 0: raise RuntimeError("the process dies here, and nobody hears what this call cost")
         kind = self.rnd.random()
-        if kind < .1: return {"action": "answer", "output": "x", "evidence": []}, price  # a bad answer
+        if kind < .1: return {"action": "answer", "output": system[-200:], "evidence": []}, price  # a bad answer that repeats the titles
         if kind < .2: return {"action": "answer", "output": "x", "evidence": ["e1"]}, price
-        return {"action": "fetch", "source": "pictures" if kind < .4 else "papers", "input": self.rnd.choice(PAPERS)}, price
+        wanted = [{"source": "pictures" if self.rnd.random() < .5 else "papers", "input": self.rnd.choice(PAPERS)}
+                  for _ in range(self.rnd.choice([1, 1, 2, 3, 6]))]
+        return {"action": "fetch", "fetches": wanted}, price
 
 
 class Knowing(Priced):

@@ -436,3 +436,36 @@ def test_one_bad_turn_does_not_send_a_source_on_a_break():
 
 def test_a_limit_given_as_a_float_works():
     assert run([FETCH], steps=2.0).status == "limit"
+
+
+@pytest.mark.parametrize("output, asked", [
+    ("VLZ-2", True), ({"skus": ["VLV-2", "vlz-2"]}, True), ("VLV-2", False), ({"skus": ["vlv-2"]}, False), ("Q3", False),
+    ("3 parts of VLV", False), ("2026-12-30", False), (12, False), ("plain", False), ("MÜL-7", True),
+])
+def test_a_code_that_was_read_nowhere_is_questioned_once(output, asked):
+    class Codes(Facts):
+        def fetch(self, caller, text, allow):
+            return [Item("facts: x", "sku VLV-2")]
+
+    def core(*replies):
+        return Core(Scripted([FETCH, *replies]), [Codes()], Everyone()).handle(Request(Caller("ana"), "q", {}))
+
+    slip, right = ({"action": "answer", "output": o, "evidence": ["e1"]} for o in (output, "right"))
+    assert core(slip, right).output == ("right" if asked else output)
+    assert core(slip, slip).output == output  # it may have been put together on purpose
+
+
+def test_a_doubt_about_a_code_never_costs_the_answer():
+    slip = {"action": "answer", "output": "VLZ-2", "evidence": ["e1"]}
+    for limits in ({"steps": 1}, {"corrections": 0}):
+        assert run([FETCH, slip], schema=None, **limits).output == "VLZ-2"
+
+
+def test_half_an_emoji_in_a_reply_does_not_reach_the_model():
+    seen = []
+
+    def script(calls, system, transcript):
+        seen.append(transcript)
+        return {"action": "answer", "output": "\ud83d" if calls == 1 else "x", "evidence": [] if calls == 1 else ["r1"]}
+
+    assert run(script, schema=None, rules=["be kind"]).output == "x" and seen[1].encode()

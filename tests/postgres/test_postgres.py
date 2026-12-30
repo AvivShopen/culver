@@ -262,3 +262,8 @@ def test_a_list_or_a_long_text_does_not_hide_the_other_examples(company, allow, 
 
 def test_groups_given_as_a_set_are_signed_like_a_list(db):
     assert db.sign(Caller("x", {"groups": {"b", "a"}})).split(".")[0][:40] == db.sign(Caller("x", {"groups": ["a", "b"]})).split(".")[0][:40]
+
+
+def test_letters_beyond_english_reach_the_model_as_they_are(db, allow):
+    item = db.fetch(allow("ana")[0], "select 'Müller, 東京' as name", allow("ana")[1])[0]
+    assert "Müller, 東京" in item.content

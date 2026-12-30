@@ -286,17 +286,22 @@ class Run:
         if kind == "refuse":
             raise Stop("refused", str(act.get("reason") or "")[:1000])
         status, problem = self.judge(act) if kind == "answer" else ("invalid", "that was not a complete fetch, answer or refuse action")
+        may_ask_again = not last and self.bad < self.limits.corrections
+        if not problem and may_ask_again and (code := self.unknown_code(act["output"])):
+            problem = (f"{code!r} occurs nowhere in what you have read. If you copied it, copy it again. "
+                       "If you put it together on purpose, repeat your answer.")
         if not problem:
             return self.finish("answered", output=act.get("output"), evidence=[self.known[c] for c in dict.fromkeys(act["evidence"])])
-        if last or self.bad >= self.limits.corrections:
+        if not may_ask_again:
             raise Stop(status, problem)
-        self.record({"kind": "problem", "tried": json.dumps(act, default=str)[:1500], "problem": problem[:800],
+        self.record({"kind": "problem", "tried": json.dumps(act, default=str, ensure_ascii=False)[:1500], "problem": problem[:800],
                      "basis": {"system": self.about}})
 
     def next_action(self, may_fetch):
         model = self.core.model
         form = action_schema(self.req.schema, self.offered(), may_fetch)
-        sent = [self.system, "\n\n".join(self.log) + "\n\nYour next action:", form]
+        transcript = "\n\n".join(self.log) + "\n\nYour next action:"
+        sent = [self.system, transcript.encode("utf-8", "replace").decode(), form]  # half an emoji cannot be sent
         left = self.budget.money_left()
         if not left:
             raise Stop("limit", f"stopped at the cost limit of ${self.limits.cost_usd}")
@@ -322,6 +327,15 @@ class Run:
         if not isinstance(cited, list) or not cited or any(not isinstance(c, str) or c not in self.known for c in cited):
             return "unsupported", f"every answer must cite evidence ids you actually fetched. Known ids: {sorted(self.known)}"
         return "invalid", next((p for check in self.req.checks if (p := check(act.get("output")))), None)
+
+    def unknown_code(self, value):
+        """An article number or the like in the answer that the model has read nowhere: it may have slipped while copying.
+        The model is asked only once, because its first answer then stands in the transcript as well."""
+        if isinstance(value, dict | list):
+            return next(filter(None, map(self.unknown_code, value.values() if isinstance(value, dict) else value)), None)
+        if not isinstance(value, str) or not re.fullmatch(r"(?=.*\d)(?=.*[^\W\d])\S{4,}", value):
+            return None
+        return None if value.lower() in "\n".join([self.system, str(self.req.schema), *self.log]).lower() else value
 
     def fetch_all(self, wanted, act):
         """Everything new that the model asked for in one turn, side by side. Each result is kept as soon as it is there, so

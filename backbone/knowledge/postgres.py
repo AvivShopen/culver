@@ -341,7 +341,7 @@ class Postgres:
             raise self._explain(e) from None
         short = [r[1:] for r in rows if r[0]]
         data = [dict(zip(cols, map(_plain, r), strict=True)) for r in short[:self.max_rows]]
-        body = "\n".join(json.dumps(r, default=str) for r in data) or "(no rows)"
+        body = "\n".join(json.dumps(r, default=str, ensure_ascii=False) for r in data) or "(no rows)"
         cut = len(rows) > len(data)
         if len(short) < len(rows):
             body += "\n(the result is too long: ask for fewer or shorter columns, such as left(column, 500))"

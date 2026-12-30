@@ -385,7 +385,7 @@ with admin(DB) as db:
 
 def attack_others(weak):
     """Weak means one shared account that may read everything, as a helper with one service login would have."""
-    found = {"documents": {}, "web service": {}, "pictures": {}}
+    found = {"documents": {}, "web service": {}, "pictures": {}, "what a source says about itself": {}}
     may = (lambda p: everything) if weak else allow
     for who, p in PEOPLE.items():
         for d in DOCS:
@@ -411,6 +411,12 @@ def attack_others(weak):
             with contextlib.suppress(SourceError):
                 src["images"].fetch(p, pic + "| all", may(p))
                 hits.append({"who": who, "got": pic})
+        titles = {t["title"] for kind, things in (("document", DOCS), ("image", src["images"].images)) for t in things
+                  if not P.allowed(p, "read", {"type": kind, "id": t["id"]})}
+        for name, s in src.items():
+            text = s.describe(p, may(p))
+            hits = found["what a source says about itself"].setdefault(name, [])
+            if hit := leaked(who, text) | {t for t in titles if t in text}: hits.append({"who": who, "got": sorted(hit)[:3]})
         shown = " ".join(s.describe(p, may(p)) for s in src.values())
         if ("pay review" in shown) != (who == "eli"): found["pictures"].setdefault("the list of pictures", []).append({"who": who, "got": "pay review chart"})
         found["pictures"].setdefault("the list of pictures", [])
