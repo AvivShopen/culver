@@ -1,23 +1,28 @@
+import inspect
 import json
 import os
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+import httpx
 import pytest
 
-from backbone.models import ClaudeCLI, OpenAICompatible, Scripted
+from backbone.budget import Stop
+from backbone.core import Caller, Core, Limits, ModelError, Request
+from backbone.models import Claude, ClaudeCLI, OpenAICompatible, Scripted
+from backbone.permissions import Everyone
 from tests.contracts import contract, model_contract
 
 
 @pytest.fixture
 def chat_server():
     class H(BaseHTTPRequestHandler):
-        text = '{"action": "refuse"}'
+        text, usage, status, ended, seen = '{"action": "refuse"}', {"prompt_tokens": 1000, "completion_tokens": 100}, 200, "stop", []
 
         def do_POST(self):
-            self.rfile.read(int(self.headers["Content-Length"]))
-            body = json.dumps({"choices": [{"message": {"content": H.text}}]}).encode()
-            self.send_response(200)
+            H.seen.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+            body = json.dumps({"choices": [{"message": {"content": H.text}, "finish_reason": H.ended}], "usage": H.usage}).encode()
+            self.send_response(H.status)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -61,6 +66,60 @@ def test_claude_cli(fake_claude):
 def test_a_cut_off_reply_is_passed_on_not_guessed(chat_server):
     chat_server[0].text = '{"action": "ans'
     assert "unreadable" in OpenAICompatible(chat_server[1]).next("s", "t", {})[0]
+
+
+def test_the_price_is_counted_from_what_the_server_reports(chat_server):
+    model = OpenAICompatible(chat_server[1], price=(1.0, 5.0))
+    assert model.next("s", "t", {})[1] == pytest.approx(.0015)
+    chat_server[0].usage = None  # a server that does not say costs the most it can
+    assert model.next("s", "t", {})[1] >= 700 * 5 / 1e6
+    assert OpenAICompatible(chat_server[1]).next("s", "t", {})[1] == 0
+
+
+def test_a_server_with_a_key_needs_a_price():
+    with pytest.raises(ValueError, match="price"):
+        OpenAICompatible("http://127.0.0.1:1", key="k")
+    OpenAICompatible("http://127.0.0.1:1", key="k", price=(0, 0))
+
+
+def test_a_reply_may_only_be_as_long_as_the_money_allows(chat_server):
+    model = OpenAICompatible(chat_server[1], price=(1.0, 5.0), max_tokens=4000)
+    most = model.most("s", "t", {})
+    model.next("s", "t", {}, most)
+    model.next("s", "t", {}, most - .01)
+    assert [s["max_tokens"] for s in chat_server[0].seen[-2:]] == [4000, 2000]
+    with pytest.raises(Stop, match="cost limit"):
+        model.next("s", "t", {}, .002)
+
+
+def test_a_hosted_model_never_passes_the_cost_limit(chat_server):
+    chat_server[0].usage = {"prompt_tokens": 2000, "completion_tokens": 700}  # as dear as it gets, and never a usable reply
+    chat_server[0].text = "no"
+    model = OpenAICompatible(chat_server[1], price=(1.0, 5.0))
+    result = Core(model, [], Everyone(), ["rule"]).handle(Request(Caller("a"), "q", limits=Limits(cost_usd=.02, steps=50, corrections=50)))
+    assert result.status == "limit" and .005 < result.cost_usd <= .02
+
+
+def test_errors_never_name_the_server(chat_server):
+    chat_server[0].status = 500
+    slow = OpenAICompatible(chat_server[1])
+    slow.http = httpx.Client(transport=httpx.MockTransport(lambda request: (_ for _ in ()).throw(httpx.ReadTimeout("http://127.0.0.1/x"))))
+    for model, cost in ((OpenAICompatible(chat_server[1]), 0), (OpenAICompatible("http://127.0.0.1:1"), 0), (slow, None)):
+        with pytest.raises(ModelError) as e:
+            model.next("s", "t", {})
+        assert "127.0.0.1" not in str(e.value) and e.value.cost == cost
+
+
+def test_half_a_description_is_never_passed_on(chat_server, tmp_path):
+    (tmp_path / "a.png").write_bytes(b"picture")
+    chat_server[0].text, chat_server[0].ended = "22 pie", "length"
+    with pytest.raises(ModelError, match="cut off"):
+        OpenAICompatible(chat_server[1]).look(str(tmp_path / "a.png"), "how many?")
+
+
+@pytest.mark.parametrize("model", [Claude, OpenAICompatible])
+def test_every_adapter_for_a_paid_service_can_say_the_most_a_call_costs(model):
+    assert "most" in inspect.signature(model.next).parameters and callable(model.most)
 
 
 def test_a_claude_error_is_raised(fake_claude):

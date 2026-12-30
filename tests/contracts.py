@@ -40,6 +40,10 @@ def model_contract(model):
     reply, cost = model.next("system text", "transcript", FORM)
     jsonschema.validate(reply, FORM)
     assert isinstance(cost, (int, float)) and cost >= 0
+    if hasattr(model, "most"):  # then it must also accept a limit, and what it asked for must be enough
+        most = model.most("system text", "transcript", FORM)
+        assert most >= 0
+        model.next("system text", "transcript", FORM, most)
 
 
 contract = pytest.mark.contract
