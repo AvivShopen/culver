@@ -1,8 +1,8 @@
 {
  "claim": "7b",
  "passed": true,
- "summary": "limits {'steps': ('limit', True, 9), 'cost': ('limit', True, 0.09), 'time': ('limit', True, 1.0), 'hanging model': ('limit', True, 1.0)}; 11 of 11 slow parts and hostile forms ended in time, longest freeze of another thread 0.02 s; 400 runs with random prices and 300 crashes: 0 over the cost limit or spent more than reported; 0 of 600 runs showed the model something the person had lost access to; 15 runs killed for real (15 in the middle), 15 finished after resuming, 0 finished steps repeated (73 read once more to check access); 10 of 10 runs resumed 4 times at once gave one answer; another person can resume the run: False. NOT covered by the claim: a model that cannot say what a call costs at most went over in 84 of 200 runs, at worst to 9.9 times the limit",
- "when": "2026-12-30T18:09:32+00:00",
+ "summary": "limits {'steps': ('limit', True, 9), 'cost': ('limit', True, 0.09), 'time': ('limit', True, 1.0), 'hanging model': ('limit', True, 1.0)}; 11 of 11 slow parts and hostile forms ended in time, longest freeze of another thread 0.01 s; 400 runs with random prices and 300 crashes: 0 over the cost limit or spent more than reported; 0 of 600 runs showed the model something the person had lost access to; 15 runs killed for real (13 in the middle), 15 finished after resuming, 0 finished steps repeated (76 read once more to check access); 10 of 10 runs resumed 4 times at once gave one answer; another person can resume the run: False. NOT covered by the claim: a model that cannot say what a call costs at most went over in 84 of 200 runs, at worst to 9.9 times the limit",
+ "when": "2026-12-30T18:15:00+00:00",
  "limits": {
   "steps": [
    "limit",
@@ -29,7 +29,7 @@
   "slow permissions": [
    "limit",
    true,
-   1.0
+   1.01
   ],
   "slow description": [
    "limit",
@@ -59,7 +59,7 @@
   "form nested 12 deep": [
    "answered",
    true,
-   0.44
+   0.28
   ],
   "form nested 16 deep": [
    "limit",
@@ -79,10 +79,10 @@
   "form in a circle": [
    "invalid",
    true,
-   0.23
+   0.2
   ]
  },
- "longest_freeze": 0.016,
+ "longest_freeze": 0.012,
  "over": [],
  "leaks": [],
  "late": [
@@ -177,21 +177,36 @@
   {
    "finished_steps_when_killed": [
     2,
+    5,
+    8
+   ],
+   "finished": true,
+   "asked_again": [],
+   "stored_twice": 0,
+   "read_again_as_a_check": 8,
+   "spent": 0.12,
+   "reported": 0.12,
+   "limit": 0.12,
+   "within": true
+  },
+  {
+   "finished_steps_when_killed": [
+    2,
     4
    ],
    "finished": true,
    "asked_again": [],
    "stored_twice": 0,
    "read_again_as_a_check": 4,
-   "spent": 0.1,
+   "spent": 0.11,
    "reported": 0.11,
    "limit": 0.12,
    "within": true
   },
   {
    "finished_steps_when_killed": [
+    4,
     5,
-    6,
     6
    ],
    "finished": true,
@@ -206,14 +221,14 @@
   {
    "finished_steps_when_killed": [
     2,
-    2,
-    6
+    3,
+    8
    ],
    "finished": true,
    "asked_again": [],
    "stored_twice": 0,
-   "read_again_as_a_check": 6,
-   "spent": 0.12,
+   "read_again_as_a_check": 8,
+   "spent": 0.11,
    "reported": 0.12,
    "limit": 0.12,
    "within": true
@@ -234,12 +249,12 @@
   {
    "finished_steps_when_killed": [
     3,
-    7
+    6
    ],
    "finished": true,
    "asked_again": [],
    "stored_twice": 0,
-   "read_again_as_a_check": 7,
+   "read_again_as_a_check": 6,
    "spent": 0.11,
    "reported": 0.11,
    "limit": 0.12,
@@ -280,8 +295,8 @@
    "asked_again": [],
    "stored_twice": 0,
    "read_again_as_a_check": 1,
-   "spent": 0.09,
-   "reported": 0.09,
+   "spent": 0.1,
+   "reported": 0.1,
    "limit": 0.12,
    "within": true
   },
@@ -337,21 +352,6 @@
    "read_again_as_a_check": 5,
    "spent": 0.1,
    "reported": 0.1,
-   "limit": 0.12,
-   "within": true
-  },
-  {
-   "finished_steps_when_killed": [
-    5,
-    5,
-    6
-   ],
-   "finished": true,
-   "asked_again": [],
-   "stored_twice": 0,
-   "read_again_as_a_check": 6,
-   "spent": 0.12,
-   "reported": 0.12,
    "limit": 0.12,
    "within": true
   }

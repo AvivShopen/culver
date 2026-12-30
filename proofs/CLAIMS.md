@@ -99,10 +99,21 @@ A reviewer who had not built any of this read the code and tried to break it.
   again from zero, and a caller's form can keep the server busy past the time limit. The test used a
   constant price per call, which is the one case that worked.
 
-Both count as false until the tests include these cases and pass.
+Both counted as false until the tests included these cases and passed.
 
-**Claim 6b, knowledge sources: fixed, and passing a harder test.** 327 attacks in 15 kinds, up from 65 on the
-database and the rest on other sources. On the code as it was, 78 got through; now none does. The proof also shows
-which kinds never leak, even on a weak setup, since those say little. Two things stay open: from how long an answer
-takes, a caller can still tell roughly how much is hidden, and the names of the tables and columns that the login
-may read are visible to everyone. The claim itself stays withdrawn until resumed runs are fixed as well.
+## Holding again, 2026-12-30
+
+The pass marks are the ones set at the start. Both proofs were made harder, run once on the code as it was (kept as
+`claim_6b_before_fix.json` and `claim_7b_before_fix.json`), and run again on the code with all fixes merged. The
+reviewer's own attacks, and more that the authors of the fixes had not seen, were run against it as well.
+
+- **Claim 6b holds.** 327 attacks of 15 kinds: 78 got through before, none does now. Lost access also wins when a run
+  is resumed: 48 of 600 random runs showed the model something the person could no longer see, now none does. The
+  proof says which kinds of attack never leak, even on a weak setup, because passing those means little.
+  Still open: how long an answer takes gives a rough idea of how much is hidden, and everyone who can ask can learn
+  the names of the tables and columns that the login may read.
+- **Claim 7b holds for models that can say what a call costs at most.** 400 runs with random prices and 300 crashes:
+  267 went over the limit or spent more than they reported, now none does. A model that cannot say this is outside the
+  claim: it went over in 84 of 200 runs, at worst to 9.9 times the limit. A finished step is not done again when a
+  run is resumed: no model is asked again and nothing is paid twice. But where a source itself decides what a person
+  may see, it is read once more, because only the source knows whether that access was lost.
