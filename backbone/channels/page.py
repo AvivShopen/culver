@@ -7,4 +7,4 @@ pre{white-space:pre-wrap;background:#8881;padding:1rem;border-radius:.5rem}</sty
 <button id="go">Ask</button><pre id="a" aria-live="polite"></pre>
 <script>go.onclick=async()=>{a.textContent='Working...';try{const r=await fetch('ask',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k.value},
 body:JSON.stringify({question:q.value})});const d=await r.json();a.dataset.raw=JSON.stringify(d);
-a.textContent=d.status==='answered'?(typeof d.output==='string'?d.output:JSON.stringify(d.output,null,2))+'\\n\\nEvidence: '+d.evidence.map(e=>e.ref).join('; '):d.status+': '+(d.reason||d.error||'')}catch(e){a.textContent='error: the server could not be asked'}}</script>"""
+a.textContent=d.status==='answered'?(typeof d.output==='string'?d.output:JSON.stringify(d.output,null,2))+'\\n\\nEvidence: '+d.evidence.map(e=>e.ref+(e.text?': '+e.text:'')).join('; '):d.status+': '+(d.reason||d.error||'')}catch(e){a.textContent='error: the server could not be asked'}}</script>"""

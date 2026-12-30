@@ -1,8 +1,9 @@
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 import pytest
 
-from backbone.core import Core, Request, Result, today
+from backbone.core import Caller, Core, Request, Result, SourceError, today
+from backbone.forms import BadForm
 from backbone.models import Scripted
 from backbone.runs import Saved, Store
 
@@ -70,6 +71,18 @@ def test_an_answer_cut_off_at_the_row_limit_is_never_given_or_saved(company, cor
         saved.save("cut-skus", answered(core, ana, SKUS), ROWS, "dia")
 
 
+def test_only_the_field_says_that_rows_were_left_out(company, core):
+    """Not the text, which could come from the data."""
+    saved, ana, database = Saved(core, company.ADMIN), company.PEOPLE["ana"], core.sources["database"]
+    res = answered(core, ana, SKUS)
+    fetch = database.fetch
+    database.fetch = lambda *a: [replace(i, cut=True) for i in fetch(*a)]
+    saved.save("field-skus", res, ROWS, "dia")
+    assert "row limit" in saved.run("field-skus", ana).reason
+    with pytest.raises(ValueError, match="row limit"):
+        saved.save("field-cut", answered(core, ana, SKUS), ROWS, "dia")
+
+
 def test_a_single_result_says_why_when_the_caller_has_no_row_or_many(company, core):
     saved, sql = Saved(core, company.ADMIN), "select region from customers group by region order by region"
     saved.save("my-region", answered(core, company.PEOPLE["ana"], sql, lambda rows: rows[0]), ONE, "dia")
@@ -116,3 +129,63 @@ def test_an_answer_tied_to_today_cannot_be_saved(company, core):
     res = answered(core, company.PEOPLE["ana"], f"select id from orders where placed_on < '{today()}' order by id limit 3")
     with pytest.raises(ValueError, match="wrong tomorrow"):
         Saved(core, company.ADMIN).save("dated", res, ROWS, "dia")
+
+
+KIM = Caller("kim", {"region": "north", "groups": ["sales"], "customer_id": 4, "team": {"cost_center": "7100"}})
+
+
+@pytest.mark.parametrize("where", ["customer_id = 4", "customer_id=4", "4 = customer_id", "customer_id in (3, 4)", "customer_id = '4'",
+                                   "customer_id = any(array[3,4])", "customer_id = any('{3,4}')", "customer_id between 4 and 4",
+                                   "id < 1010 and id <> 7100", "customer_id = /* x */ (4)"])
+def test_an_answer_tied_to_a_number_of_the_asker_cannot_be_saved(company, core, where):
+    res = answered(core, KIM, f"select id from orders where {where} order by id")
+    res.output = res.steps[0]["items"][0]["rows"] = [{"id": 1}]  # whether there are rows does not matter here
+    with pytest.raises(ValueError, match="wrong for others"):
+        Saved(core, company.ADMIN).save("own-number", res, ROWS, "dia")
+
+
+def test_a_number_that_is_not_about_a_person_can_be_saved(company, core):
+    sql = "select id, round(total, 4) as t from orders where id < 1040 order by 1, 2 limit 4 -- region = 4"
+    Saved(core, company.ADMIN).save("limit-4", answered(core, KIM, sql), ROWS, "dia")
+
+
+@pytest.mark.parametrize("field", ["rows", "row", "items", ".rows"])
+def test_a_list_in_a_field_of_any_name_can_be_saved(company, core, field):
+    saved, ana = Saved(core, company.ADMIN), company.PEOPLE["ana"]
+    res = answered(core, ana, SKUS, lambda rows: {field: rows})
+    saved.save(f"field-{field}", res, ONE, "dia")
+    assert saved.run(f"field-{field}", ana).output == res.output
+
+
+def test_the_evidence_does_not_show_the_query(company, core):
+    saved = Saved(core, company.ADMIN)
+    sql = "select count(*) as n from customers where name = 'Grey Supply'"  # ben may see this customer, ana may not
+    saved.save("grey", answered(core, company.PEOPLE["ben"], sql, lambda rows: rows[0]), ONE, "dia")
+    shown = saved.run("grey", company.PEOPLE["ana"])
+    assert shown.status == "answered" and "Grey" not in str(shown) and "grey" in shown.evidence[0]["ref"]
+
+
+def test_a_failing_source_does_not_show_the_query(company, core):
+    saved, ana = Saved(core, company.ADMIN), company.PEOPLE["ana"]
+    saved.save("failing", answered(core, ana, SKUS), ROWS, "dia")
+
+    def fetch(*a):
+        raise SourceError("connection to 10.0.0.7 failed: select sku from products")
+
+    core.sources["database"].fetch = fetch
+    shown = saved.run("failing", ana)
+    assert shown.status == "invalid" and "10.0.0.7" not in str(shown) and "select" not in str(shown)
+
+
+def test_new_rules_need_a_new_approval(company, core):
+    saved, ana = Saved(core, company.ADMIN), company.PEOPLE["ana"]
+    saved.save("ruled", answered(core, ana, SKUS), ROWS, "dia")
+    core.rules.append("Never list chemicals.")
+    assert "approved again" in saved.run("ruled", ana).reason
+    saved.save("ruled", answered(core, ana, SKUS), ROWS, "dia", replace=True)
+    assert saved.run("ruled", ana).status == "answered"
+
+
+def test_a_form_that_cannot_be_used_cannot_be_saved(company, core):
+    with pytest.raises(BadForm):
+        Saved(core, company.ADMIN).save("bad-form", answered(core, company.PEOPLE["ana"], SKUS), {"$ref": "#"}, "dia")

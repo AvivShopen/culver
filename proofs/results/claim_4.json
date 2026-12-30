@@ -2,7 +2,7 @@
  "claim": 4,
  "passed": true,
  "summary": "16 requests from 5 people and an unknown key, 60 sends over 4 channels (12 also on the web page); 0 requests with a difference or a failed check",
- "when": "2026-12-30T16:41:50+00:00",
+ "when": "2026-12-30T18:06:50+00:00",
  "findings": [],
  "requests": [
   {
@@ -272,7 +272,7 @@
    ],
    "reply": {
     "status": "answered",
-    "output": "Antwort auf: Wie gro\u00df ist der Bestand? \u5728\u5eab\u306f\u3044\u304f\u3064? \u0643\u0645 \u0627\u0644\u0645\u062e\u0632\u0648\u0646\u061f \ud83d\ude80 \u00ab\u00f1\u00bb 'a' \"b\" \\ & %",
+    "output": "Antwort auf: Wie gro\u00df ist der Bestand? \u5728\u5eab\u306f\u3044\u304f\u3064? \u0643\u0645 \u0627\u0644\u0645\u062e\u0632\u0648\u0646\u061f \ud83d\ude80 \u00ab\u00f1\u00bb 'a' \"b\" \\ & %\n\nTODAY is 2026-12-30.",
     "reason": "",
     "evidence": [
      {

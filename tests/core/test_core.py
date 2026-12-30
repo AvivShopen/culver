@@ -92,11 +92,12 @@ def test_limits_hold():
     assert r.status == "limit" and time.monotonic() - start < 1
 
 
-def test_a_failing_model_is_reported():
+def test_a_failing_model_is_reported_without_details():
     def script(*a):
-        raise RuntimeError("down")
+        raise RuntimeError("POST http://10.0.0.7:8000/internal failed")
 
-    assert run(script).status == "model_error"
+    r = run(script)
+    assert r.status == "model_error" and r.reason and "10.0.0.7" not in str(r)
 
 
 def test_a_form_never_makes_the_server_fetch_an_address():
@@ -153,3 +154,37 @@ def test_a_source_that_breaks_is_a_problem_not_a_crash():
 
     r = Core(Scripted(script), [Broken()], Everyone()).handle(Request(Caller("a"), "q"))
     assert r.status == "refused" and "this source failed" in seen[1] and "hunter2" not in seen[1]
+
+
+def test_a_rule_can_be_the_evidence_and_its_text_is_handed_out():
+    r = run([{"action": "answer", "output": {"total": 5}, "evidence": ["r1"]}], rules=["VIP customers get 5 percent."])
+    assert r.status == "answered" and r.evidence[0]["ref"] == "rule" and r.evidence[0]["text"] == "VIP customers get 5 percent."
+
+
+def shown_to_the_model(item, max_chars):
+    seen = []
+
+    class Long(Facts):
+        def fetch(self, caller, text, allow):
+            return [item]
+
+    def script(calls, system, transcript):
+        seen.append(transcript)
+        return FETCH if calls == 1 else {"action": "refuse"}
+
+    Core(Scripted(script), [Long()], Everyone(), max_chars=max_chars).handle(Request(Caller("a"), "q"))
+    return seen[1]
+
+
+def test_a_long_result_ends_at_a_whole_line_and_says_what_is_missing():
+    text = shown_to_the_model(Item("facts: x", "\n".join(f"row {i:03}" for i in range(200))), 100)
+    assert "row 011\n(NOT COMPLETE: only the first 12 of 200 lines" in text and "row 012" not in text
+
+
+def test_one_very_long_line_says_what_is_missing():
+    assert "xxx\n(NOT COMPLETE: only the first 100 of 500 characters" in shown_to_the_model(Item("facts: x", "x" * 500), 100)
+
+
+def test_the_model_is_told_when_the_source_left_something_out():
+    assert "NOT COMPLETE" in shown_to_the_model(Item("facts: x", "row 1", cut=True), 100)
+    assert "NOT COMPLETE" not in shown_to_the_model(Item("facts: x", "row 1"), 100)

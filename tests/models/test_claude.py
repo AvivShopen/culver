@@ -1,23 +1,31 @@
 """The Claude adapter against a stand-in for the service, so no key and no money is needed."""
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import anthropic
 import pytest
 
-from backbone.core import action_schema
-from backbone.models import Claude
+from backbone.budget import Stop
+from backbone.core import Caller, Core, Limits, ModelError, Request, action_schema
+from backbone.models import Claude, claude
+from backbone.permissions import Everyone
 from tests.contracts import contract, model_contract
 
 
 @pytest.fixture
 def service():
     class Service(BaseHTTPRequestHandler):
-        text, stop, seen = '{"action": "refuse"}', "end_turn", []
+        text, stop, seen, errors, wait = '{"action": "refuse"}', "end_turn", [], [], 0
 
         def do_POST(self):
             Service.seen.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+            time.sleep(Service.wait)
+            if Service.errors:
+                self.send_response(Service.errors.pop(0))
+                self.send_header("Content-Length", "0")
+                return self.end_headers()
             body = json.dumps({
                 "id": "msg_1", "type": "message", "role": "assistant", "model": "m", "stop_sequence": None,
                 "content": [{"type": "text", "text": Service.text}], "stop_reason": Service.stop,
@@ -33,7 +41,7 @@ def service():
 
     server = HTTPServer(("127.0.0.1", 0), Service)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    client = anthropic.Anthropic(api_key="test", base_url=f"http://127.0.0.1:{server.server_port}", max_retries=0,
+    client = anthropic.Anthropic(api_key="test", base_url=f"http://127.0.0.1:{server.server_port}",
                                  http_client=anthropic.DefaultHttpxClient(trust_env=False))
     yield Service, Claude("some-model", price=(1.0, 5.0), client=client)
     server.shutdown()
@@ -71,10 +79,64 @@ def test_an_unusable_reply_is_passed_on_not_guessed(service, text, stop):
     assert "unreadable" in service[1].next("s", "t", action_schema(None))[0]
 
 
-def test_a_declined_request_is_an_error(service):
+def test_a_declined_request_is_an_error_that_still_costs(service):
     service[0].stop = "refusal"
-    with pytest.raises(RuntimeError, match="declined"):
+    with pytest.raises(ModelError, match="declined") as e:
         service[1].next("s", "t", action_schema(None))
+    assert e.value.cost == pytest.approx(1.5)
+
+
+def test_it_knows_the_most_a_call_can_cost(service):
+    """Every token has at least one byte, so the bytes of the request are more than its tokens."""
+    model, schema = service[1], action_schema(None)
+    text = "ü" * 5000
+    longest_reply = model.max_tokens * 5 / 1e6
+    assert model.most(text, text, schema) >= (20_000 + len(json.dumps(schema))) / 1e6 + longest_reply
+
+
+def test_a_reply_that_would_cost_too_much_is_cut_off_by_the_service(service):
+    model, schema = service[1], action_schema(None)
+    reading = model.most("s", "t", schema) - model.max_tokens * 5 / 1e6
+    model.next("s", "t", schema, reading + .01)
+    assert 1998 <= service[0].seen[-1]["max_tokens"] <= 2000
+    asked = len(service[0].seen)
+    with pytest.raises(Stop) as e:
+        model.next("s", "t", schema, reading + .001)
+    assert e.value.args[0] == "limit" and len(service[0].seen) == asked
+
+
+def test_too_little_money_ends_the_request_without_a_call(service):
+    r = Core(service[1], [], Everyone()).handle(Request(Caller("a"), "q", limits=Limits(cost_usd=.001)))
+    assert (r.status, r.cost_usd, service[0].seen) == ("limit", 0, [])
+
+
+def test_a_call_that_took_too_long_is_not_paid_for_twice(service):
+    service[0].wait = .3
+    service[1].client = service[1].client.with_options(timeout=.1)
+    with pytest.raises(anthropic.APITimeoutError):
+        service[1].next("s", "t", action_schema(None))
+    time.sleep(.3)
+    assert len(service[0].seen) == 1
+
+
+def test_a_busy_service_is_asked_again_and_an_error_costs_nothing(service, monkeypatch):
+    monkeypatch.setattr(claude.time, "sleep", lambda seconds: None)
+    service[0].errors[:] = [429, 529]
+    assert service[1].next("s", "t", action_schema(None))[0] == {"action": "refuse"}
+    for errors, calls in (([401], 1), ([500, 500, 500], 3)):
+        service[0].seen.clear()
+        service[0].errors[:] = errors
+        with pytest.raises(ModelError) as e:
+            service[1].next("s", "t", action_schema(None))
+        assert e.value.cost == 0 and "127.0.0.1" not in str(e.value) and len(service[0].seen) == calls
+
+
+def test_a_service_that_cannot_be_reached_costs_nothing(monkeypatch):
+    monkeypatch.setattr(claude.time, "sleep", lambda seconds: None)
+    client = anthropic.Anthropic(api_key="test", base_url="http://127.0.0.1:1", http_client=anthropic.DefaultHttpxClient(trust_env=False))
+    with pytest.raises(ModelError) as e:
+        Claude("some-model", price=(1.0, 5.0), client=client).next("s", "t", action_schema(None))
+    assert e.value.cost == 0 and "127.0.0.1" not in str(e.value)
 
 
 def test_look_sends_the_picture(service, tmp_path):
