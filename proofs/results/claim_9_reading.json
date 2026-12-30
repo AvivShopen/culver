@@ -1,0 +1,18 @@
+{
+ "note": "The builder's own reading of every miss. It sits beside the score and is never part of it. By the public set's rules the score is 56 of 60 in the first run and 55 of 60 in the repeat.",
+ "misses": [
+  {"question": "ratio of the altitude of 'Mount Everest' to the altitude of 'Dhaulagiri'", "missed_in": ["first", "repeat"], "whose": "ours",
+   "why": "It fetched the two altitudes and divided them itself. The sentence is right (1.67), but the cited rows hold the inputs, not the answer that was asked for."},
+  {"question": "ratio of the length of the Mississippi River to the length of the Rhine River", "missed_in": ["first", "repeat"], "whose": "ours",
+   "why": "The same: right in the sentence (0.22), not in the rows."},
+  {"question": "monthly average transaction price for successful transactions in the 1st quarter of 2023", "missed_in": ["first", "repeat"], "whose": "ambiguous question",
+   "why": "We rounded to 2 decimals (166.67 against 166.666...). Nobody asked for that, but nothing said not to. Without the rounding the official rules accept the same query."},
+  {"question": "which states border the state where lake ontario is", "missed_in": ["first"], "whose": "ours",
+   "why": "One query found nothing, and it refused instead of looking at how lake names are written. The data has the answer; the repeat found it."},
+  {"question": "ratio of the population of the United States to the population of California", "missed_in": ["repeat"], "whose": "ours",
+   "why": "It refused because the table holds only some states, so their sum is not the real population. A careful point about odd sample data, but the first run gave the expected 7.1."},
+  {"question": "which street has the most number of restaurants", "missed_in": ["repeat"], "whose": "ours",
+   "why": "It returned the top 10 streets instead of the one asked for. The sentence names the right street."}
+ ],
+ "wrong_references_among_the_misses": 0
+}
