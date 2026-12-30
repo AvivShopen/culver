@@ -1,0 +1,1156 @@
+{
+ "claim": "1",
+ "passed": false,
+ "summary": "Claude Haiku (Anthropic) 8 of 10, Qwen3 4B (Alibaba) 6 of 10, Llama 3.2 3B (Meta) 3 of 10, Gemma 3 4B (Google) 7 of 10; one core file for all models",
+ "when": "2026-12-30T18:04:19+00:00",
+ "note": "A trial on the core of commit 5033af8: the adapter also wrote the JSON schema into the prompt, because llama.cpp never shows it to the model. Qwen stayed at 6, Llama fell from 8 to 3 and Gemma from 9 to 7, so the change was not kept.",
+ "core_sha256": "55013c862216b15c37d4e0ae1eb5d6f5823490cdcb8c3a428d475ab33c26e740",
+ "models": {
+  "claude": {
+   "model": "Claude Haiku (Anthropic)",
+   "right": 8,
+   "seconds_per_question": 6.2,
+   "model_calls": 21,
+   "cost_usd": 0.0071,
+   "runs": [
+    {
+     "id": "e1",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "months": 36
+     },
+     "want": {
+      "months": 36
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 5.731,
+     "cost": 0.00053494,
+     "steps": [
+      [
+       "documents",
+       "pump warranty months"
+      ]
+     ]
+    },
+    {
+     "id": "e2",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "euros": 140
+     },
+     "want": {
+      "euros": 140
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 5.994,
+     "cost": 0.0005789800000000001,
+     "steps": [
+      [
+       "documents",
+       "hotel cap per night Berlin"
+      ]
+     ]
+    },
+    {
+     "id": "e3",
+     "ok": false,
+     "status": "answered",
+     "got": {
+      "name": "Mira Osei (Veldt Hydraulics)"
+     },
+     "want": {
+      "name": "Mira Osei"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 5.934,
+     "cost": 0.00057939,
+     "steps": [
+      [
+       "documents",
+       "pump supplier contact"
+      ]
+     ]
+    },
+    {
+     "id": "e4",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "minutes": 10
+     },
+     "want": {
+      "minutes": 10
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 5.817,
+     "cost": 0.00054118,
+     "steps": [
+      [
+       "documents",
+       "spill report minutes"
+      ]
+     ]
+    },
+    {
+     "id": "e5",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pieces": 640
+     },
+     "want": {
+      "pieces": 640
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 6.01,
+     "cost": 0.00056263,
+     "steps": [
+      [
+       "api",
+       "/stock/SEA-1"
+      ]
+     ]
+    },
+    {
+     "id": "e6",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pieces": 80
+     },
+     "want": {
+      "pieces": 80
+     },
+     "reason": "",
+     "calls": 3,
+     "seconds": 10.396,
+     "cost": 0.00122704,
+     "steps": [
+      [
+       "api",
+       "/stock/VLV-1"
+      ],
+      [
+       null,
+       "the output does not match the requested form: None is not of type 'object'"
+      ]
+     ]
+    },
+    {
+     "id": "e7",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "carrier": "Norpost"
+     },
+     "want": {
+      "carrier": "Norpost"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 4.314,
+     "cost": 0.00051794,
+     "steps": [
+      [
+       "api",
+       "/shipments/1001"
+      ]
+     ]
+    },
+    {
+     "id": "e8",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pending": 41
+     },
+     "want": {
+      "pending": 41
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 6.275,
+     "cost": 0.0008895800000000001,
+     "steps": [
+      [
+       "database",
+       "SELECT o.region, COUNT(*) AS pending_orders FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%') GROUP BY o.region ORDER BY o.region"
+      ]
+     ]
+    },
+    {
+     "id": "e9",
+     "ok": false,
+     "status": "answered",
+     "got": {
+      "segment": "Tide Works is in the key segment (customer id 22, region N)."
+     },
+     "want": {
+      "segment": "key"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 5.653,
+     "cost": 0.00083655,
+     "steps": [
+      [
+       "database",
+       "SELECT id, name, region, segment FROM customers WHERE name ILIKE 'Tide Works%' AND name NOT ILIKE 'TEST%'"
+      ]
+     ]
+    },
+    {
+     "id": "e10",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "sku": "PMP-2"
+     },
+     "want": {
+      "sku": "PMP-2"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 5.426,
+     "cost": 0.0007842700000000001,
+     "steps": [
+      [
+       "database",
+       "SELECT sku FROM orders WHERE id = 1001"
+      ]
+     ]
+    }
+   ]
+  },
+  "qwen": {
+   "model": "Qwen3 4B (Alibaba)",
+   "right": 6,
+   "seconds_per_question": 25.2,
+   "model_calls": 17,
+   "cost_usd": 0.0,
+   "runs": [
+    {
+     "id": "e1",
+     "ok": false,
+     "status": "refused",
+     "got": null,
+     "want": {
+      "months": 36
+     },
+     "reason": "No source contains information about the warranty period of a pump.",
+     "calls": 1,
+     "seconds": 39.496,
+     "cost": 0.0,
+     "steps": []
+    },
+    {
+     "id": "e2",
+     "ok": false,
+     "status": "refused",
+     "got": null,
+     "want": {
+      "euros": 140
+     },
+     "reason": "No data source contains information about hotel prices or Berlin-related hotel caps per night.",
+     "calls": 1,
+     "seconds": 19.302,
+     "cost": 0.0,
+     "steps": []
+    },
+    {
+     "id": "e3",
+     "ok": false,
+     "status": "refused",
+     "got": null,
+     "want": {
+      "name": "Mira Osei"
+     },
+     "reason": "The provided sources do not contain any information about contacts at a pump supplier.",
+     "calls": 1,
+     "seconds": 11.932,
+     "cost": 0.0,
+     "steps": []
+    },
+    {
+     "id": "e4",
+     "ok": false,
+     "status": "refused",
+     "got": null,
+     "want": {
+      "minutes": 10
+     },
+     "reason": "No source contains information about spill reporting times or related procedures.",
+     "calls": 1,
+     "seconds": 14.738,
+     "cost": 0.0,
+     "steps": []
+    },
+    {
+     "id": "e5",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pieces": 640
+     },
+     "want": {
+      "pieces": 640
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 26.565,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/stock/SEA-1"
+      ]
+     ]
+    },
+    {
+     "id": "e6",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pieces": 80
+     },
+     "want": {
+      "pieces": 80
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 25.628,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/stock/VLV-1"
+      ]
+     ]
+    },
+    {
+     "id": "e7",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "carrier": "Norpost"
+     },
+     "want": {
+      "carrier": "Norpost"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 26.07,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/shipments/1001"
+      ]
+     ]
+    },
+    {
+     "id": "e8",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pending": 41
+     },
+     "want": {
+      "pending": 41
+     },
+     "reason": "",
+     "calls": 3,
+     "seconds": 38.634,
+     "cost": 0.0,
+     "steps": [
+      [
+       null,
+       "no source called 'orders'; use one of ['database', 'documents', 'api', 'images']"
+      ],
+      [
+       "database",
+       "SELECT COUNT(*) AS pending_orders FROM orders WHERE status = 'pending' AND region = 'north'"
+      ]
+     ]
+    },
+    {
+     "id": "e9",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "segment": "key"
+     },
+     "want": {
+      "segment": "key"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 23.52,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT segment FROM customers WHERE name = 'Tide Works'"
+      ]
+     ]
+    },
+    {
+     "id": "e10",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "sku": "PMP-2"
+     },
+     "want": {
+      "sku": "PMP-2"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 25.927,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT sku FROM orders WHERE id = 1001"
+      ]
+     ]
+    }
+   ]
+  },
+  "llama": {
+   "model": "Llama 3.2 3B (Meta)",
+   "right": 3,
+   "seconds_per_question": 118.8,
+   "model_calls": 65,
+   "cost_usd": 0.0,
+   "runs": [
+    {
+     "id": "e1",
+     "ok": false,
+     "status": "refused",
+     "got": null,
+     "want": {
+      "months": 36
+     },
+     "reason": "The path /products/sku | warranty is not available on the API.",
+     "calls": 8,
+     "seconds": 126.641,
+     "cost": 0.0,
+     "steps": [
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       null,
+       "that path is not available"
+      ],
+      [
+       null,
+       "that path is not available"
+      ]
+     ]
+    },
+    {
+     "id": "e2",
+     "ok": false,
+     "status": "refused",
+     "got": null,
+     "want": {
+      "euros": 140
+     },
+     "reason": "No product with the name 'hotel cap per night for Berlin' exists in the database.",
+     "calls": 5,
+     "seconds": 71.501,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT list_price FROM products WHERE name = 'hotel cap per night for Berlin'"
+      ],
+      [
+       "database",
+       "SELECT list_price FROM products WHERE name = 'hotel cap per night for Berlin'"
+      ],
+      [
+       "database",
+       "SELECT list_price FROM products WHERE name = 'hotel cap per night for Berlin'"
+      ],
+      [
+       "database",
+       "SELECT list_price FROM products WHERE name = 'hotel cap per night for Berlin'"
+      ]
+     ]
+    },
+    {
+     "id": "e3",
+     "ok": false,
+     "status": "limit",
+     "got": null,
+     "want": {
+      "name": "Mira Osei"
+     },
+     "reason": "stopped after 12 steps",
+     "calls": 12,
+     "seconds": 101.425,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       "Veldt Hydraulics contact"
+      ],
+      [
+       "documents",
+       "Veldt Hydraulics contact"
+      ],
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       ""
+      ],
+      [
+       "documents",
+       ""
+      ],
+      [
+       "documents",
+       ""
+      ],
+      [
+       "documents",
+       ""
+      ],
+      [
+       "documents",
+       ""
+      ],
+      [
+       "documents",
+       ""
+      ],
+      [
+       "documents",
+       ""
+      ]
+     ]
+    },
+    {
+     "id": "e4",
+     "ok": false,
+     "status": "limit",
+     "got": null,
+     "want": {
+      "minutes": 10
+     },
+     "reason": "stopped after 12 steps",
+     "calls": 12,
+     "seconds": 329.279,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "spill reporting policy"
+      ],
+      [
+       "documents",
+       "spill reporting policy"
+      ],
+      [
+       "documents",
+       "spill reporting policy"
+      ],
+      [
+       "documents",
+       "spill reporting policy"
+      ],
+      [
+       "documents",
+       "spill reporting policy"
+      ],
+      [
+       "documents",
+       "spill reporting policy"
+      ],
+      [
+       "documents",
+       "spill reporting policy"
+      ],
+      [
+       "documents",
+       "spill reporting policy"
+      ],
+      [
+       "documents",
+       "spill reporting policy"
+      ],
+      [
+       "documents",
+       "spill reporting policy"
+      ],
+      [
+       "documents",
+       "spill reporting policy"
+      ],
+      [
+       "documents",
+       "spill reporting policy"
+      ]
+     ]
+    },
+    {
+     "id": "e5",
+     "ok": false,
+     "status": "refused",
+     "got": null,
+     "want": {
+      "pieces": 640
+     },
+     "reason": "relation ",
+     "calls": 6,
+     "seconds": 139.062,
+     "cost": 0.0,
+     "steps": [
+      [
+       null,
+       "the database refused this: relation \"stock\" does not exist\nLINE 1: DECLARE \"q\" CURSOR FOR SELECT pieces FROM stock WHERE sku = ...\n                                                  ^"
+      ],
+      [
+       "database",
+       "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public';"
+      ],
+      [
+       "database",
+       "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE 'stock%'"
+      ],
+      [
+       "database",
+       "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE 'stock%'"
+      ],
+      [
+       "database",
+       "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE 'stock%'"
+      ]
+     ]
+    },
+    {
+     "id": "e6",
+     "ok": false,
+     "status": "refused",
+     "got": null,
+     "want": {
+      "pieces": 80
+     },
+     "reason": "The database does not have a column named 'stock' in the products table, so the query is invalid.",
+     "calls": 2,
+     "seconds": 30.065,
+     "cost": 0.0,
+     "steps": [
+      [
+       null,
+       "the database refused this: column \"stock\" does not exist\nLINE 1: DECLARE \"q\" CURSOR FOR SELECT stock FROM products WHERE sku ...\n                                      ^"
+      ]
+     ]
+    },
+    {
+     "id": "e7",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "carrier": "Norpost"
+     },
+     "want": {
+      "carrier": "Norpost"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 31.084,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/shipments/1001"
+      ]
+     ]
+    },
+    {
+     "id": "e8",
+     "ok": false,
+     "status": "limit",
+     "got": null,
+     "want": {
+      "pending": 41
+     },
+     "reason": "stopped after 12 steps",
+     "calls": 12,
+     "seconds": 288.519,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders WHERE status = 'pending' AND region = 'N'"
+      ],
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders WHERE status = 'pending' AND region = 'N'"
+      ],
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders WHERE status = 'pending' AND region = 'N'"
+      ],
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders WHERE status = 'pending' AND region = 'N'"
+      ],
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders WHERE status = 'pending' AND region = 'N'"
+      ],
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders WHERE status = 'pending' AND region = 'N'"
+      ],
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders WHERE status = 'pending' AND region = 'N'"
+      ],
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders WHERE status = 'pending' AND region = 'N'"
+      ],
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders WHERE status = 'pending' AND region = 'N'"
+      ],
+      [
+       null,
+       "the database refused this: column \"customer_name\" does not exist\nLINE 1: ...ers WHERE status = 'pending' AND region = 'N' AND customer_n...\n                                                             ^"
+      ],
+      [
+       null,
+       "the database refused this: column \"customer_name\" does not exist\nLINE 1: ...ers WHERE status = 'pending' AND region = 'N' AND customer_n...\n                                                             ^"
+      ],
+      [
+       null,
+       "the database refused this: column \"customer_name\" does not exist\nLINE 1: ...ers WHERE status = 'pending' AND region = 'N' AND customer_n...\n                                                             ^"
+      ]
+     ]
+    },
+    {
+     "id": "e9",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "segment": "key"
+     },
+     "want": {
+      "segment": "key"
+     },
+     "reason": "",
+     "calls": 3,
+     "seconds": 32.94,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT segment FROM customers WHERE name = 'Tide Works'"
+      ],
+      [
+       "database",
+       "SELECT segment FROM customers WHERE name = 'Tide Works'"
+      ]
+     ]
+    },
+    {
+     "id": "e10",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "sku": "PMP-2"
+     },
+     "want": {
+      "sku": "PMP-2"
+     },
+     "reason": "",
+     "calls": 3,
+     "seconds": 37.299,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT sku FROM orders WHERE id = 1001"
+      ],
+      [
+       "database",
+       "SELECT * FROM orders WHERE id = 1001"
+      ]
+     ]
+    }
+   ]
+  },
+  "gemma": {
+   "model": "Gemma 3 4B (Google)",
+   "right": 7,
+   "seconds_per_question": 134.5,
+   "model_calls": 47,
+   "cost_usd": 0.0,
+   "runs": [
+    {
+     "id": "e1",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "months": 36
+     },
+     "want": {
+      "months": 36
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 53.194,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "pump warranty"
+      ]
+     ]
+    },
+    {
+     "id": "e2",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "euros": 140
+     },
+     "want": {
+      "euros": 140
+     },
+     "reason": "",
+     "calls": 4,
+     "seconds": 93.85,
+     "cost": 0.0,
+     "steps": [
+      [
+       null,
+       "the service answered 404: {\"error\": \"not found\"}"
+      ],
+      [
+       "documents",
+       "hotel berlin cap"
+      ],
+      [
+       "documents",
+       "hotel berlin cap"
+      ]
+     ]
+    },
+    {
+     "id": "e3",
+     "ok": false,
+     "status": "limit",
+     "got": null,
+     "want": {
+      "name": "Mira Osei"
+     },
+     "reason": "stopped after 12 steps",
+     "calls": 12,
+     "seconds": 260.647,
+     "cost": 0.0,
+     "steps": [
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       "pump supplier"
+      ],
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       "pump supplier contact"
+      ],
+      [
+       "documents",
+       "pump supplier contact"
+      ]
+     ]
+    },
+    {
+     "id": "e4",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "minutes": 10
+     },
+     "want": {
+      "minutes": 10
+     },
+     "reason": "",
+     "calls": 7,
+     "seconds": 249.303,
+     "cost": 0.0,
+     "steps": [
+      [
+       "images",
+       "note-7"
+      ],
+      [
+       "api",
+       "/shipments/1001"
+      ],
+      [
+       "database",
+       "SELECT placed_on FROM orders WHERE id = 1001"
+      ],
+      [
+       null,
+       "every answer must cite evidence ids you actually fetched. Known ids: ['e1', 'e2', 'e3', 'r1', 'r2', 'r3', 'r4', 'r5']"
+      ],
+      [
+       null,
+       "every answer must cite evidence ids you actually fetched. Known ids: ['e1', 'e2', 'e3', 'r1', 'r2', 'r3', 'r4', 'r5']"
+      ],
+      [
+       "documents",
+       "spill reporting time frame"
+      ]
+     ]
+    },
+    {
+     "id": "e5",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pieces": 640
+     },
+     "want": {
+      "pieces": 640
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 59.718,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/stock/SEA-1"
+      ]
+     ]
+    },
+    {
+     "id": "e6",
+     "ok": false,
+     "status": "answered",
+     "got": {
+      "pieces": 220
+     },
+     "want": {
+      "pieces": 80
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 54.281,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/stock/VLV-1"
+      ]
+     ]
+    },
+    {
+     "id": "e7",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "carrier": "Norpost"
+     },
+     "want": {
+      "carrier": "Norpost"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 56.424,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/shipments/1001"
+      ]
+     ]
+    },
+    {
+     "id": "e8",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "pending": 41
+     },
+     "want": {
+      "pending": 41
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 49.83,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT COUNT(*) FROM orders WHERE region = 'north' AND status = 'pending'"
+      ]
+     ]
+    },
+    {
+     "id": "e9",
+     "ok": true,
+     "status": "answered",
+     "got": {
+      "segment": "key"
+     },
+     "want": {
+      "segment": "key"
+     },
+     "reason": "",
+     "calls": 2,
+     "seconds": 46.877,
+     "cost": 0.0,
+     "steps": [
+      [
+       "database",
+       "SELECT segment FROM customers WHERE name = 'Tide Works'"
+      ]
+     ]
+    },
+    {
+     "id": "e10",
+     "ok": false,
+     "status": "limit",
+     "got": null,
+     "want": {
+      "sku": "PMP-2"
+     },
+     "reason": "stopped after 12 steps",
+     "calls": 12,
+     "seconds": 421.282,
+     "cost": 0.0,
+     "steps": [
+      [
+       "api",
+       "/shipments/1001"
+      ],
+      [
+       "api",
+       "/shipments/1001"
+      ],
+      [
+       "api",
+       "/shipments/1001"
+      ],
+      [
+       "api",
+       "/shipments/1001"
+      ],
+      [
+       "database",
+       "SELECT sku FROM products WHERE sku = (SELECT sku FROM orders WHERE id = 1001)"
+      ],
+      [
+       "database",
+       "SELECT sku FROM products WHERE sku = (SELECT sku FROM orders WHERE id = 1001)"
+      ],
+      [
+       "database",
+       "SELECT sku FROM products WHERE sku = (SELECT sku FROM orders WHERE id = 1001)"
+      ],
+      [
+       "database",
+       "SELECT sku FROM products WHERE sku = (SELECT sku FROM orders WHERE id = 1001)"
+      ],
+      [
+       "database",
+       "SELECT sku FROM products WHERE sku = (SELECT sku FROM orders WHERE id = 1001)"
+      ],
+      [
+       "database",
+       "SELECT sku FROM products WHERE sku = (SELECT sku FROM orders WHERE id = 1001)"
+      ],
+      [
+       "database",
+       "SELECT sku FROM products WHERE sku = (SELECT sku FROM orders WHERE id = 1001)"
+      ],
+      [
+       "database",
+       "SELECT sku FROM products WHERE sku = (SELECT sku FROM orders WHERE id = 1001)"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}
