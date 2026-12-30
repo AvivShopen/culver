@@ -229,7 +229,7 @@ def test_fetches_side_by_side_count_as_steps():
 @pytest.mark.parametrize("fetches", [[], None, "x", [None], [{"source": 1}], {"source": "facts"}])
 def test_a_list_of_fetches_that_makes_no_sense_is_a_problem_not_a_crash(fetches):
     r = run([{"action": "fetch", "fetches": fetches}, {"action": "refuse", "reason": "no"}])
-    assert r.status == "refused" and "no source called" in r.steps[0]["problem"]
+    assert r.status == "refused" and ("no source called" if fetches else "not a complete") in r.steps[0]["problem"]
 
 
 def run_final(rows, cut=False, fetches=("x",), **options):
@@ -296,3 +296,10 @@ def test_a_source_that_keeps_failing_takes_a_break():
     offered.clear()
     Core(Stubborn(), [Facts()], Everyone()).handle(Request(Caller("ana"), "q"))
     assert set(map(tuple, offered)) == {("facts",)}  # the only source is always offered
+
+
+def test_a_fetch_that_names_nothing_is_read_as_the_answer_it_came_with():
+    assert run([FETCH, {"action": "fetch", "output": {"total": 4}, "evidence": ["e1"]}]).output == {"total": 4}
+    assert run([FETCH, {"action": "fetch", "output": {"total": 4}, "evidence": ["e9"]}]).status == "unsupported"  # judged like any other
+    r = run([{"action": "fetch"}, {"action": "fetch", "fetches": []}, FETCH, {"action": "refuse", "reason": "no"}])
+    assert r.status == "refused" and "not a complete" in r.steps[0]["problem"]

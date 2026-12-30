@@ -259,11 +259,13 @@ class Run:
             raise Stop("limit", f"stopped after {self.limits.steps} steps")
         act = self.next_action()
         kind = act.get("action") if isinstance(act, dict) else None
-        if kind == "fetch":
+        if kind == "fetch" and (act.get("fetches") or "source" in act):
             return self.fetch_all(act.get("fetches"), act)
+        if kind == "fetch":  # small models sometimes name nothing to fetch; an answer that came with it is judged like any other
+            kind = "answer" if "output" in act else None
         if kind == "refuse":
             raise Stop("refused", str(act.get("reason") or "")[:1000])
-        status, problem = self.judge(act) if kind == "answer" else ("invalid", "that was not one of the actions fetch, answer or refuse")
+        status, problem = self.judge(act) if kind == "answer" else ("invalid", "that was not a complete fetch, answer or refuse action")
         if not problem:
             return self.finish("answered", output=act.get("output"), evidence=[self.known[c] for c in dict.fromkeys(act["evidence"])])
         if self.bad >= self.limits.corrections:
