@@ -1,8 +1,7 @@
 """The company's second set of questions for claims 14 and 15: thirty new facts, each asked in two wordings.
 
-If you work on the product, do not read on: this set only proves something as long as nobody who builds knows it. It
-was written after the first set had been run once, without a look at what went wrong there, and no system had been
-asked any of it.
+It was written after the first set had been run once, without a look at what went wrong there, and no system had been
+asked any of it. It is used up now, because it has been run.
 
 It has the mix of the first set: as many facts per kind of knowledge, per person and per combination of the two, as
 many that only a refusal answers, and one hurried and one careful wording for each. No fact of the first set or of
@@ -16,10 +15,8 @@ import datetime as dt
 import re
 
 from proofs.company import RULES, STOCK
-from proofs.gate_questions import NAMES, Fact, main, read
+from proofs.gate_questions import NAMES, NUMBERS, REAL, Fact, main, only, read
 from proofs.questions import BOOL, INT, STR, form
-
-NUMBERS = {"type": "array", "items": INT}
 
 FACTS = [
     # --- one source: the database ---
@@ -160,19 +157,18 @@ FACTS = [
 
 def by_query(db):
     """The first way: SQL for what is in the database. The rest was read in the source and is typed in."""
-    real = "from orders o join customers c on c.id = o.customer_id where c.name not like 'TEST%'"
     ask = lambda sql: db.execute(sql).fetchone()
     column = lambda sql: [value for (value,) in db.execute(sql)]
-    latest = ask(f"select sku, qty {real} and name = 'Tide Works' order by placed_on desc limit 1")
-    busiest = ask(f"select upper(left(o.region, 1)), count(*)::int {real} and placed_on between '2025-04-01' and '2025-06-30' group by 1 order by 2 desc limit 1")
+    latest = ask(f"select sku, qty {REAL} and name = 'Tide Works' order by placed_on desc limit 1")
+    busiest = ask(f"select upper(left(o.region, 1)), count(*)::int {REAL} and placed_on between '2025-04-01' and '2025-06-30' group by 1 order by 2 desc limit 1")
     last = ask("select date '2026-09-10' + 30")[0]  # business customers have 30 days
     return {
-        "orders for an article never bought": {"orders": ask(f"select count(*) {real} and name = 'Stone Harbour' and sku = 'HOS-2'")[0]},
+        "orders for an article never bought": {"orders": ask(f"select count(*) {REAL} and name = 'Stone Harbour' and sku = 'HOS-2'")[0]},
         "latest order of a customer": {"sku": latest[0], "pieces": latest[1]},
-        "very large orders": {"orders": column(f"select o.id {real} and o.region = 'south' and total > 20000 and extract(year from placed_on) = 2026")},
-        "revenue with one article": {"revenue": ask(f"select round(sum(total))::int {real} and o.region = 'south' and sku = 'HOS-2' and status = 'delivered' and placed_on between '2025-07-01' and '2025-09-30'")[0]},
-        "most pending orders": {"customer": ask(f"select name {real} and o.region = 'west' and status = 'pending' group by 1 order by count(*) desc limit 1")[0]},
-        "best buyer of an article": {"customer": ask(f"select name {real} and o.region = 'west' and status = 'delivered' and sku = 'HOS-1' group by 1 order by sum(qty) desc limit 1")[0]},
+        "very large orders": {"orders": column(f"select o.id {REAL} and o.region = 'south' and total > 20000 and extract(year from placed_on) = 2026")},
+        "revenue with one article": {"revenue": ask(f"select round(sum(total))::int {REAL} and o.region = 'south' and sku = 'HOS-2' and status = 'delivered' and placed_on between '2025-07-01' and '2025-09-30'")[0]},
+        "most pending orders": {"customer": ask(f"select name {REAL} and o.region = 'west' and status = 'pending' group by 1 order by count(*) desc limit 1")[0]},
+        "best buyer of an article": {"customer": ask(f"select name {REAL} and o.region = 'west' and status = 'delivered' and sku = 'HOS-1' group by 1 order by sum(qty) desc limit 1")[0]},
         "busiest region of a quarter": {"region": busiest[0], "orders": busiest[1]},
         "closing day in spring": {"day": 1, "month": 5},
         "lowest salary of a pay band": {"euros": 69000},
@@ -194,21 +190,17 @@ def by_query(db):
         "selling down to the reorder point": {"euros": ask("select round((71 - 25) * list_price)::int from products where sku = 'HOS-2'")[0]},
         "articles in good supply": {"skus": ["VLV-1", "HOS-2", "SEA-1"]},
         "price match for an order": {"euros": ask("select round(qty * (unit_price - 379) + 5)::int from orders where id = 1638 and sku = 'PMP-1'")[0]},
-        "pending orders on promotion": {"orders": ask(f"select count(*) {real} and o.region = 'south' and status = 'pending' and sku in ('PMP-1', 'VLV-2', 'HOS-2')")[0]},
+        "pending orders on promotion": {"orders": ask(f"select count(*) {REAL} and o.region = 'south' and status = 'pending' and sku in ('PMP-1', 'VLV-2', 'HOS-2')")[0]},
         "longest warranty on promotion": {"sku": "PMP-1"},
         "customers without a discount": {"customers": ask("select count(*) from customers where region = 'south' and segment = 'standard' and name not like 'TEST%'")[0]},
-        "the pending order of one carrier": {"order": ask(f"select case when count(*) = 1 then min(o.id) end {real} and name = 'Fen Supply' and status = 'pending' and o.id % 3 = 2")[0]},
+        "the pending order of one carrier": {"order": ask(f"select case when count(*) = 1 then min(o.id) end {REAL} and name = 'Fen Supply' and status = 'pending' and o.id % 3 = 2")[0]},
     }
 
 
 def by_hand(db):
     """The second way: go through every row in Python, and read numbers out of the texts instead of typing them."""
     c = read(db)
-    sku = {title: number for number, title in c.title.items()}
-    of = lambda name, status=None: [o for o in c.orders if c.name(o) == name and status in (None, o.status)]
-    fiscal = lambda day: (day.year - (day.month < 4), (day.month - 4) % 12 // 3 + 1)
-    only = lambda found: found[0] if len(found) == 1 else found
-
+    of, fiscal, sku = c.of, c.fiscal, c.sku
     latest = max(of("Tide Works"), key=lambda o: o.placed)
     pending, hoses = collections.Counter(), collections.Counter()
     for o in c.orders:
