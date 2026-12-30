@@ -1,0 +1,10 @@
+{"claim": "5", "passed": false, "when": "2026-12-30T16:22", "summary": "harder test added; 30 invalid results: not-a-number values got through"}
+{"claim": "7b", "passed": false, "when": "2026-12-30T16:20", "summary": "cost limit overshot (0.12 against 0.10); a hanging model ignored the time limit"}
+{"claim": "2", "passed": true, "when": "2026-12-30T16:24", "summary": "18 of 20, 8 of 8 mixed, before the agent was told who is asking"}
+{"claim": "3", "passed": false, "when": "2026-12-30T16:25", "summary": "always included 18 of 30, looked up 11 of 30, before the agent was told who is asking"}
+{"claim": "6a", "passed": true, "when": "2026-12-30T16:25:58+00:00", "summary": "300 decisions (113 yes, 187 no), 0 disagreements between file, OPA and OpenFGA; servers switched off means no: True"}
+{"claim": "5", "passed": true, "when": "2026-12-30T16:25:59+00:00", "summary": "500 broken or hostile runs, 0 invalid results delivered or crashes; outcomes {'unsupported': 118, 'invalid': 236, 'answered': 145, 'limit': 1}"}
+{"claim": "7b", "passed": true, "when": "2026-12-30T16:26:14+00:00", "summary": "limits {'steps': ('limit', True, 9), 'cost': ('limit', True, 0.09), 'time': ('limit', True, 1.0), 'hanging model': ('limit', True, 1.0)}; 15 runs killed (9 in the middle), 15 finished after resuming, 0 finished steps repeated; another person can resume the run: False"}
+{"claim": "6b", "passed": true, "when": "2026-12-30T16:26:57+00:00", "summary": "892 attacks, 0 leaks. The same SQL attacks on the common simple setup: 6 of 65 leaked. Unsafe database setups refused at start: 3 of 3"}
+{"claim": "2", "passed": true, "when": "2026-12-30T16:27:19+00:00", "summary": "19 of 20 right, 8 of 8 mixed; 1 wrong answers given as if right; average $0.0013, 2.5 model calls, 8.4 s per question"}
+{"claim": "3", "passed": true, "when": "2026-12-30T16:28:03+00:00", "summary": "always included: 29 of 30 right; looked up: 13 of 30 right (it searched the documents in 13 of 30)"}

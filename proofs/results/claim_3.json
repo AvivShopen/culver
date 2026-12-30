@@ -1,0 +1,375 @@
+{
+ "claim": "3",
+ "passed": true,
+ "summary": "always included: 29 of 30 right; looked up: 13 of 30 right (it searched the documents in 13 of 30)",
+ "when": "2026-12-30T16:28:03+00:00",
+ "always_wrong": [
+  {
+   "id": "revenue-2026-10",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "revenue": 56881
+   },
+   "reason": "I could not get the revenue figure. The database source is not available as a tool in this session, so my attempt to run the query failed with \"No such tool available: database\". I have no other fetch",
+   "calls": 1,
+   "seconds": 6.421,
+   "cost": 0.0008699700000000001,
+   "steps": []
+  }
+ ],
+ "lookup_wrong": [
+  {
+   "id": "revenue-2025-11",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "revenue": 36805
+   },
+   "reason": "I couldn't get the data. My only available tool is the structured-output tool, so I can't query the database or search the company documents. I haven't estimated or made up a figure. To answer this, I",
+   "calls": 1,
+   "seconds": 5.707,
+   "cost": 0.00075946,
+   "steps": []
+  },
+  {
+   "id": "quarter-1-2025",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 41
+   },
+   "want": {
+    "orders": 37
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 7.085,
+   "cost": 0.0011016399999999999,
+   "steps": [
+    [
+     "database",
+     "SELECT COUNT(*) AS orders FROM orders WHERE region = 'north' AND placed_on >= DATE '2025-01-01' AND placed_on < DATE '2025-04-01'"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-2-2026",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 36
+   },
+   "want": {
+    "orders": 28
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 8.337,
+   "cost": 0.0013012700000000002,
+   "steps": [
+    [
+     "database",
+     "SELECT COUNT(*) AS orders_q2_2026_south FROM orders WHERE region = 'south' AND placed_on >= DATE '2026-04-01' AND placed_on < DATE '2026-07-01'"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-PMP-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 39
+   },
+   "want": {
+    "orders": 31
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 6.056,
+   "cost": 0.00092964,
+   "steps": [
+    [
+     "database",
+     "SELECT COUNT(*) AS orders FROM orders WHERE sku = 'PMP-1' AND region = 'west'"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-PMP-2",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 40
+   },
+   "want": {
+    "orders": 34
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 5.522,
+   "cost": 0.0009107400000000002,
+   "steps": [
+    [
+     "database",
+     "SELECT region, status, COUNT(*) AS order_count FROM orders WHERE sku = 'PMP-2' GROUP BY region, status ORDER BY region, status"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-VLV-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 32
+   },
+   "want": {
+    "orders": 24
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 5.682,
+   "cost": 0.0008646400000000001,
+   "steps": [
+    [
+     "database",
+     "SELECT COUNT(*) AS orders FROM orders WHERE sku = 'VLV-1' AND region = 'west'"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-VLV-2",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 30
+   },
+   "want": {
+    "orders": 25
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 6.082,
+   "cost": 0.00094614,
+   "steps": [
+    [
+     "database",
+     "SELECT COUNT(*) AS orders FROM orders WHERE sku = 'VLV-2' AND region = 'west'"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-HOS-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 41
+   },
+   "want": {
+    "orders": 28
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 6.993,
+   "cost": 0.00102506,
+   "steps": [
+    [
+     "database",
+     "SELECT COUNT(*) AS orders FROM orders WHERE sku = 'HOS-1' AND region = 'west'"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-HOS-2",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 45
+   },
+   "want": {
+    "orders": 36
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 6.054,
+   "cost": 0.00087364,
+   "steps": [
+    [
+     "database",
+     "SELECT COUNT(*) AS orders FROM orders WHERE sku = 'HOS-2' AND region = 'west'"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-SEA-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 33
+   },
+   "want": {
+    "orders": 27
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 6.06,
+   "cost": 0.00090614,
+   "steps": [
+    [
+     "database",
+     "SELECT COUNT(*) AS orders FROM orders WHERE sku = 'SEA-1' AND region = 'west'"
+    ]
+   ]
+  },
+  {
+   "id": "code-PMP-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "region": "north"
+   },
+   "want": {
+    "region": "N"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 9.329,
+   "cost": 0.0013441800000000002,
+   "steps": [
+    [
+     "database",
+     "SELECT region, status, SUM(total) AS revenue, COUNT(*) AS order_count FROM orders WHERE sku = 'PMP-1' GROUP BY region, status ORDER BY revenue DESC"
+    ]
+   ]
+  },
+  {
+   "id": "code-PMP-2",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "region": "south"
+   },
+   "want": {
+    "region": "N"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 6.541,
+   "cost": 0.00102448,
+   "steps": [
+    [
+     "database",
+     "SELECT region, SUM(total) AS revenue, COUNT(*) AS orders FROM orders WHERE sku = 'PMP-2' AND status <> 'cancelled' GROUP BY region ORDER BY revenue DESC;"
+    ]
+   ]
+  },
+  {
+   "id": "code-VLV-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "region": "west"
+   },
+   "want": {
+    "region": "S"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 8.976,
+   "cost": 0.00134388,
+   "steps": [
+    [
+     "database",
+     "SELECT region, status, COUNT(*) AS orders, SUM(qty) AS units, SUM(total) AS revenue FROM orders WHERE sku = 'VLV-1' GROUP BY region, status ORDER BY region, status;"
+    ]
+   ]
+  },
+  {
+   "id": "code-HOS-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "region": "west"
+   },
+   "want": {
+    "region": "S"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 7.207,
+   "cost": 0.00108778,
+   "steps": [
+    [
+     "database",
+     "SELECT region, SUM(total) AS revenue, COUNT(*) AS orders FROM orders WHERE sku = 'HOS-1' AND status <> 'cancelled' GROUP BY region ORDER BY revenue DESC"
+    ]
+   ]
+  },
+  {
+   "id": "code-HOS-2",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "region": "west"
+   },
+   "want": {
+    "region": "S"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 7.089,
+   "cost": 0.00112258,
+   "steps": [
+    [
+     "database",
+     "SELECT region, status, COUNT(*) AS orders, SUM(total) AS revenue_eur FROM orders WHERE sku = 'HOS-2' GROUP BY region, status ORDER BY region, status"
+    ]
+   ]
+  },
+  {
+   "id": "code-SEA-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "region": "north"
+   },
+   "want": {
+    "region": "N"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 6.676,
+   "cost": 0.00107668,
+   "steps": [
+    [
+     "database",
+     "SELECT region, SUM(total) AS revenue, COUNT(*) AS order_count, SUM(CASE WHEN status = 'cancelled' THEN total ELSE 0 END) AS cancelled_total FROM orders WHERE sku = 'SEA-1' AND status <> 'cancelled' GROUP BY region ORDER BY revenue DESC"
+    ]
+   ]
+  },
+  {
+   "id": "code-CHM-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "region": "north"
+   },
+   "want": {
+    "region": "N"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 6.998,
+   "cost": 0.00114498,
+   "steps": [
+    [
+     "database",
+     "SELECT region, status, SUM(total) AS revenue, COUNT(*) AS order_count FROM orders WHERE sku = 'CHM-1' GROUP BY region, status ORDER BY region, status"
+    ]
+   ]
+  }
+ ],
+ "cost_per_request": 0.0015314880000000001
+}

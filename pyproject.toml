@@ -1,0 +1,29 @@
+[project]
+name = "agent-backbone"  # working title
+version = "0.0.1"
+description = "One core that lets people and software ask any knowledge source, with the asker's own permissions."
+requires-python = ">=3.12"
+dependencies = ["httpx>=0.28", "jsonschema>=4.23", "mcp>=2.4,<3", "psycopg[binary]>=3.2", "starlette>=1.0", "uvicorn>=0.40"]
+
+[dependency-groups]
+dev = ["fastjsonschema>=2.21", "pillow>=11", "pytest>=9", "pytest-xdist>=3.8", "ruff>=0.17"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["contract: short test that every adapter of this kind must pass"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 140
+extend-exclude = [".cache"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "S", "I", "UP"]
+ignore = ["S101", "S603", "S607", "E701", "E702", "E731", "B023"]
+
+[tool.ruff.lint.per-file-ignores]
+"proofs/*" = ["S", "E501", "B", "E70"]
+"tests/*" = ["S", "B", "E501"]
+"scripts/*" = ["S"]
+"backbone/channels/page.py" = ["E501"]

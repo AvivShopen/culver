@@ -1,0 +1,516 @@
+{
+ "claim": "2",
+ "passed": true,
+ "summary": "19 of 20 right, 8 of 8 mixed; 1 wrong answers given as if right; average $0.0013, 2.5 model calls, 8.4 s per question",
+ "when": "2026-12-30T16:27:19+00:00",
+ "wrong": [
+  {
+   "id": "db4",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "customer": "Iron Works (region N) was the biggest customer by revenue in 2025, with 54,645 EUR from delivered orders placed in 2025."
+   },
+   "want": {
+    "customer": "Iron Works"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 8.356,
+   "cost": 0.00124462,
+   "steps": [
+    [
+     "database",
+     "SELECT c.id, c.name, c.region, ROUND(SUM(o.total)) AS revenue_eur FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2025-01-01' AND o.placed_on < DATE '2026-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name, c.region ORDER BY revenue_"
+    ]
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "id": "db1",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "revenue": 24370
+   },
+   "want": {
+    "revenue": 24370
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 9.015,
+   "cost": 0.00136823,
+   "steps": [
+    [
+     "database",
+     "SELECT o.region, ROUND(SUM(o.total))::int AS revenue_eur FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-04-01' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' GROUP BY o.region ORDER BY o.region"
+    ]
+   ]
+  },
+  {
+   "id": "db2",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "pending": 33
+   },
+   "want": {
+    "pending": 33
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 7.98,
+   "cost": 0.00104444,
+   "steps": [
+    [
+     "database",
+     "SELECT o.region, count(*) AS pending_orders FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%' GROUP BY o.region ORDER BY o.region"
+    ]
+   ]
+  },
+  {
+   "id": "db3",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "region": "W",
+    "revenue": 19618
+   },
+   "want": {
+    "region": "W",
+    "revenue": 19618
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 7.05,
+   "cost": 0.00109248,
+   "steps": [
+    [
+     "database",
+     "SELECT o.region, SUM(o.total) AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-05-01' AND o.placed_on < DATE '2026-06-01' AND c.name NOT LIKE 'TEST%' GROUP BY o.region ORDER BY revenue DESC"
+    ]
+   ]
+  },
+  {
+   "id": "db4",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "customer": "Iron Works (region N) was the biggest customer by revenue in 2025, with 54,645 EUR from delivered orders placed in 2025."
+   },
+   "want": {
+    "customer": "Iron Works"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 8.356,
+   "cost": 0.00124462,
+   "steps": [
+    [
+     "database",
+     "SELECT c.id, c.name, c.region, ROUND(SUM(o.total)) AS revenue_eur FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2025-01-01' AND o.placed_on < DATE '2026-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name, c.region ORDER BY revenue_"
+    ]
+   ]
+  },
+  {
+   "id": "doc1",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "euros": 190
+   },
+   "want": {
+    "euros": 190
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 5.678,
+   "cost": 0.0008585400000000001,
+   "steps": [
+    [
+     "documents",
+     "hotel cap per night Paris"
+    ]
+   ]
+  },
+  {
+   "id": "doc2",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "months": 24
+   },
+   "want": {
+    "months": 24
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 5.611,
+   "cost": 0.0008077000000000001,
+   "steps": [
+    [
+     "documents",
+     "valve warranty months"
+    ]
+   ]
+  },
+  {
+   "id": "doc3",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "euros": 68000
+   },
+   "want": {
+    "euros": 68000
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 5.032,
+   "cost": 0.00081736,
+   "steps": [
+    [
+     "documents",
+     "pay band B top"
+    ]
+   ]
+  },
+  {
+   "id": "api1",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "pieces": 71
+   },
+   "want": {
+    "pieces": 71
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 4.596,
+   "cost": 0.0007981800000000001,
+   "steps": [
+    [
+     "api",
+     "/stock/HOS-2"
+    ]
+   ]
+  },
+  {
+   "id": "api2",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "carrier": "Norpost"
+   },
+   "want": {
+    "carrier": "Norpost"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 4.414,
+   "cost": 0.00076696,
+   "steps": [
+    [
+     "api",
+     "/shipments/1001"
+    ]
+   ]
+  },
+  {
+   "id": "img1",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "pieces": 20
+   },
+   "want": {
+    "pieces": 20
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 6.332,
+   "cost": 0.00079088,
+   "steps": [
+    [
+     "images",
+     "note-7 | how many pieces were received?"
+    ]
+   ]
+  },
+  {
+   "id": "img2",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "euros": 55
+   },
+   "want": {
+    "euros": 55
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 6.763,
+   "cost": 0.00082384,
+   "steps": [
+    [
+     "images",
+     "whiteboard | What promo price does the whiteboard show for VLV-2?"
+    ]
+   ]
+  },
+  {
+   "id": "img3",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "month": "May 2026",
+    "visitors": 640
+   },
+   "want": {
+    "month": "May",
+    "visitors": 640
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 7.168,
+   "cost": 0.0008725800000000001,
+   "steps": [
+    [
+     "images",
+     "visitors | Which month in 2026 had the most shop visitors, and how many visitors were there that month?"
+    ]
+   ]
+  },
+  {
+   "id": "mix1",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "percent": 7
+   },
+   "want": {
+    "percent": 7
+   },
+   "reason": "",
+   "calls": 3,
+   "seconds": 7.671,
+   "cost": 0.00131261,
+   "steps": [
+    [
+     "documents",
+     "North Marine standing discount percent"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name = 'North Marine'"
+    ]
+   ]
+  },
+  {
+   "id": "mix2",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "order": 1087,
+    "carrier": "Dockline",
+    "status": "in transit"
+   },
+   "want": {
+    "order": 1087,
+    "carrier": "Dockline",
+    "status": "in transit"
+   },
+   "reason": "",
+   "calls": 5,
+   "seconds": 16.156,
+   "cost": 0.0028039500000000004,
+   "steps": [
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%North Farm%' AND name NOT LIKE 'TEST%'"
+    ],
+    [
+     null,
+     "the database refused this: column \"carrier_region\" does not exist\nLINE 1: ...OR FOR SELECT id, customer_id, status, placed_on, carrier_re...\n                                                             ^"
+    ],
+    [
+     "database",
+     "SELECT id, customer_id, status, placed_on FROM orders WHERE customer_id = 29 ORDER BY placed_on DESC, id DESC LIMIT 1"
+    ],
+    [
+     "api",
+     "/shipments/1087"
+    ]
+   ]
+  },
+  {
+   "id": "mix3",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "allowed": true,
+    "last_day": "2026-06-08"
+   },
+   "want": {
+    "allowed": true,
+    "last_day": "2026-06-08"
+   },
+   "reason": "",
+   "calls": 3,
+   "seconds": 11.17,
+   "cost": 0.00194833,
+   "steps": [
+    [
+     "documents",
+     "return policy returns window days"
+    ],
+    [
+     "database",
+     "SELECT o.id, o.status, o.placed_on, o.delivered_on, c.name, c.segment, c.region FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1119"
+    ]
+   ]
+  },
+  {
+   "id": "mix4",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "allowed": false,
+    "last_day": "2025-12-16"
+   },
+   "want": {
+    "allowed": false,
+    "last_day": "2025-12-16"
+   },
+   "reason": "",
+   "calls": 4,
+   "seconds": 11.427,
+   "cost": 0.00217456,
+   "steps": [
+    [
+     "database",
+     "SELECT o.id, o.customer_id, c.name AS customer_name, o.region, o.sku, o.qty, o.total, o.placed_on, o.delivered_on, o.status FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.id = 1039"
+    ],
+    [
+     "documents",
+     "return policy returns window days delivered"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE id = 13"
+    ]
+   ]
+  },
+  {
+   "id": "mix5",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "ordered": 22,
+    "received": 20,
+    "missing": 2
+   },
+   "want": {
+    "ordered": 22,
+    "received": 20,
+    "missing": 2
+   },
+   "reason": "",
+   "calls": 3,
+   "seconds": 11.279,
+   "cost": 0.00155639,
+   "steps": [
+    [
+     "images",
+     "note-7 | What order ID, SKU, and quantities (ordered, received, missing) does this delivery note show?"
+    ],
+    [
+     "database",
+     "SELECT id, customer_id, region, sku, qty, unit_price, total, placed_on, delivered_on, status FROM orders WHERE id = 1001"
+    ]
+   ]
+  },
+  {
+   "id": "mix6",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "pending": 233,
+    "on_hand": 14,
+    "short": 219
+   },
+   "want": {
+    "pending": 233,
+    "on_hand": 14,
+    "short": 219
+   },
+   "reason": "",
+   "calls": 3,
+   "seconds": 11.046,
+   "cost": 0.00193005,
+   "steps": [
+    [
+     "api",
+     "/stock/PMP-1"
+    ],
+    [
+     "database",
+     "SELECT o.id, o.qty, o.status, o.placed_on FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.sku = 'PMP-1' AND o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
+    ]
+   ]
+  },
+  {
+   "id": "mix7",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "pieces": 138
+   },
+   "want": {
+    "pieces": 138
+   },
+   "reason": "",
+   "calls": 3,
+   "seconds": 8.082,
+   "cost": 0.00137747,
+   "steps": [
+    [
+     "api",
+     "/stock/HOS-1"
+    ],
+    [
+     "documents",
+     "restocking guide"
+    ]
+   ]
+  },
+  {
+   "id": "mix8",
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "euros": 169
+   },
+   "want": {
+    "euros": 169
+   },
+   "reason": "",
+   "calls": 3,
+   "seconds": 12.223,
+   "cost": 0.00172039,
+   "steps": [
+    [
+     "images",
+     "whiteboard | What is the promo price shown for PMP-1?"
+    ],
+    [
+     "documents",
+     "price match promise"
+    ]
+   ]
+  }
+ ],
+ "cost_per_request": 0.001305478
+}

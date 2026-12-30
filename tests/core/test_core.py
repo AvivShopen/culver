@@ -1,0 +1,88 @@
+import time
+
+import pytest
+
+from backbone.core import Caller, Core, Item, Limits, Request, SourceError
+from backbone.models import Scripted
+from backbone.permissions import Everyone, RuleFile
+
+TOTAL = {"type": "object", "properties": {"total": {"type": "number"}}, "required": ["total"]}
+FETCH = {"action": "fetch", "source": "facts", "input": "x"}
+
+
+class Facts:
+    name = "facts"
+
+    def describe(self, caller, allow):
+        return "facts"
+
+    def fetch(self, caller, text, allow):
+        if text == "bad":
+            raise SourceError("no")
+        return [Item("facts: x", "four")]
+
+
+def run(script, schema=TOTAL, permissions=None, rules=(), **limits):
+    core = Core(Scripted(script), [Facts()], permissions or Everyone(), rules)
+    return core.handle(Request(Caller("ana", {"region": "north"}), "q", schema, Limits(**limits)))
+
+
+def test_answer_carries_its_evidence():
+    r = run([FETCH, {"action": "answer", "output": {"total": 4}, "evidence": ["e1"]}])
+    assert (r.status, r.output) == ("answered", {"total": 4})
+    assert r.evidence[0]["ref"] == "facts: x" and r.evidence[0]["digest"]
+
+
+@pytest.mark.parametrize("cited", [[], None, ["e9"], "e1", [1]])
+def test_no_evidence_means_no_answer(cited):
+    r = run([FETCH, {"action": "answer", "output": {"total": 4}, "evidence": cited}])
+    assert r.status == "unsupported" and r.output is None
+
+
+@pytest.mark.parametrize("output", ["four", {"total": "4"}, {}, None, {"total": float("nan")}])
+def test_wrong_form_is_never_delivered(output):
+    r = run([FETCH, {"action": "answer", "output": output, "evidence": ["e1"]}])
+    assert r.status == "invalid" and r.output is None
+
+
+def test_a_bad_answer_can_be_corrected():
+    bad = {"action": "answer", "output": {}, "evidence": ["e1"]}
+    assert run([FETCH, bad, {**bad, "output": {"total": 4}}]).status == "answered"
+
+
+def test_a_source_the_caller_may_not_use_is_hidden_and_refused():
+    seen = []
+
+    def script(calls, system, transcript):
+        seen.append(system + transcript)
+        return FETCH if calls == 1 else {"action": "refuse", "reason": "no access"}
+
+    r = run(script, permissions=RuleFile([]))
+    assert r.status == "refused" and "## facts" not in seen[0] and "four" not in seen[1]
+
+
+def test_rules_and_caller_reach_the_model():
+    def script(calls, system, transcript):
+        ok = "Round up" in system and "region: north" in transcript
+        return {"action": "answer", "output": {"total": 1 if ok else 0}, "evidence": ["r1"]}
+
+    assert run(script, rules=["Round up."]).output == {"total": 1}
+
+
+def test_limits_hold():
+    assert run([FETCH], steps=3).model_calls == 3
+
+    class Slow:
+        def next(self, *a):
+            time.sleep(5)
+
+    start = time.monotonic()
+    r = Core(Slow(), [Facts()], Everyone()).handle(Request(Caller("a"), "q", limits=Limits(seconds=0.2)))
+    assert r.status == "limit" and time.monotonic() - start < 1
+
+
+def test_a_failing_model_is_reported():
+    def script(*a):
+        raise RuntimeError("down")
+
+    assert run(script).status == "model_error"

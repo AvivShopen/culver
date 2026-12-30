@@ -1,0 +1,13 @@
+{
+ "claim": "5",
+ "passed": true,
+ "summary": "500 broken or hostile runs, 0 invalid results delivered or crashes; outcomes {'unsupported': 118, 'invalid': 236, 'answered': 145, 'limit': 1}",
+ "when": "2026-12-30T16:25:59+00:00",
+ "problems": [],
+ "outcomes": {
+  "unsupported": 118,
+  "invalid": 236,
+  "answered": 145,
+  "limit": 1
+ }
+}

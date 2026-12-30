@@ -1,0 +1,35 @@
+# Every feature owns its files and its tests, so many people can build at once.
+# scripts/check.py uses this list to run only the tests that a change can affect.
+
+[limits]            # a run that takes longer fails
+feature_seconds = 60
+everything_seconds = 300
+
+[features.core]
+files = ["backbone/core.py", "backbone/__init__.py", "tests/contracts.py", "tests/conftest.py"]
+# The core is what every adapter relies on, so a change here also runs the short contract tests of all features.
+contracts = true
+
+[features.models]
+files = ["backbone/models/"]
+
+[features.postgres]
+files = ["backbone/knowledge/postgres.py", "backbone/knowledge/__init__.py"]
+
+[features.documents]
+files = ["backbone/knowledge/documents.py"]
+
+[features.web_api]
+files = ["backbone/knowledge/web_api.py"]
+
+[features.images]
+files = ["backbone/knowledge/images.py"]
+
+[features.permissions]
+files = ["backbone/permissions/"]
+
+[features.runs]
+files = ["backbone/runs.py"]
+
+[features.channels]
+files = ["backbone/channels/"]
