@@ -1,0 +1,1039 @@
+{
+ "claim": "15",
+ "passed": false,
+ "summary": "company: share right: 96.3% (at least 95%, met); company: share right in the worst round: 95.0% (at least 92%, met); public: share right: 95.0% (at least 90%, met); questions with the same verdict in every round: 95.8% (at least 95%, met); wrong but given as right: 2.5% (at most 2%, not met); run: through the claude command, claude-haiku-5-5, effort as the model has it, 4 at a time, code b18ce35cd406, started 2026-12-30T18:50:00+00:00, file claims_14_15_command_4_at_once.jsonl",
+ "when": "2026-12-30T19:07:53+00:00",
+ "run": {
+  "connection": "through the claude command",
+  "model": "claude-haiku-5-5",
+  "effort": "as the model has it",
+  "at_once": 4,
+  "code": "b18ce35cd406",
+  "computer": "Linux x86_64, 4 processors, Python 3.13.18",
+  "started": "2026-12-30T18:50:00+00:00",
+  "file": "claims_14_15_command_4_at_once.jsonl"
+ },
+ "marks": [
+  {
+   "mark": "company: share right",
+   "limit": "at least 95%",
+   "measured": 0.9633333333333334,
+   "met": true
+  },
+  {
+   "mark": "company: share right in the worst round",
+   "limit": "at least 92%",
+   "measured": 0.95,
+   "met": true
+  },
+  {
+   "mark": "public: share right",
+   "limit": "at least 90%",
+   "measured": 0.95,
+   "met": true
+  },
+  {
+   "mark": "questions with the same verdict in every round",
+   "limit": "at least 95%",
+   "measured": 0.9583333333333334,
+   "met": true
+  },
+  {
+   "mark": "wrong but given as right",
+   "limit": "at most 2%",
+   "measured": 0.025,
+   "met": false
+  }
+ ],
+ "cost": 0.57298197,
+ "company": {
+  "overall": {
+   "right": 289,
+   "requests": 300,
+   "share": 0.9633333333333334,
+   "range": [
+    0.8815750681664014,
+    0.9893304229240476
+   ]
+  },
+  "rounds": [
+   {
+    "right": 58,
+    "requests": 60,
+    "share": 0.9666666666666667,
+    "range": [
+     0.8863601247107462,
+     0.9908108735098499
+    ]
+   },
+   {
+    "right": 58,
+    "requests": 60,
+    "share": 0.9666666666666667,
+    "range": [
+     0.8863601247107462,
+     0.9908108735098499
+    ]
+   },
+   {
+    "right": 57,
+    "requests": 60,
+    "share": 0.95,
+    "range": [
+     0.8629926537490016,
+     0.9828508088208587
+    ]
+   },
+   {
+    "right": 58,
+    "requests": 60,
+    "share": 0.9666666666666667,
+    "range": [
+     0.8863601247107462,
+     0.9908108735098499
+    ]
+   },
+   {
+    "right": 58,
+    "requests": 60,
+    "share": 0.9666666666666667,
+    "range": [
+     0.8863601247107462,
+     0.9908108735098499
+    ]
+   }
+  ],
+  "changed_between_rounds": {
+   "customers without orders / 2": [
+    true,
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  "refusals": {
+   "right": 20,
+   "wrong": 8,
+   "wrong_ones": {
+    "revenue of one customer / 1": 5,
+    "pending orders with one carrier / 2": 2,
+    "customers without orders / 2": 1
+   }
+  },
+  "statuses": {
+   "answered": 272,
+   "refused": 28
+  },
+  "wrong_but_given_as_right": 3,
+  "wrong_answers": [
+   {
+    "id": "pending orders with one carrier / 2",
+    "round": 1,
+    "question": "pending orders lark harbour, how many does dockline have",
+    "status": "answered",
+    "output": {
+     "orders": 3
+    },
+    "want": {
+     "orders": 2
+    },
+    "reason": ""
+   },
+   {
+    "id": "revenue of one customer / 1",
+    "round": 1,
+    "question": "north works revenue july-sept 2026?",
+    "status": "refused",
+    "want": {
+     "revenue": 7575
+    },
+    "reason": "I found no north revenue for July to September 2026 that you can see. The revenue query (e1) returned no value, and the order summary (e2) lists only south orders across all statuses, with no north rows. North orders may exist but be hidden from your access, so I can't give a north revenue figure for that period."
+   },
+   {
+    "id": "revenue of one customer / 1",
+    "round": 2,
+    "question": "north works revenue july-sept 2026?",
+    "status": "refused",
+    "want": {
+     "revenue": 7575
+    },
+    "reason": "I found no north orders visible to you for July to September 2026 (fiscal Q2). The query returned no rows, so I cannot give a north revenue figure. The database only lists 'south' as an order region in its known values, and your access may be limited to south data. North data may exist but be hidden from your account. Ask an administrator for access to north orders if you need this figure."
+   },
+   {
+    "id": "pending orders with one carrier / 2",
+    "round": 2,
+    "question": "pending orders lark harbour, how many does dockline have",
+    "status": "refused",
+    "want": {
+     "orders": 2
+    },
+    "reason": "Lark Harbour has 3 pending orders (e1). I found no customer named Dockline that you can see, so I cannot give Dockline's pending order count. It may exist but be hidden from your access. Please check the spelling of the name or ask someone with wider access."
+   },
+   {
+    "id": "pending orders with one carrier / 2",
+    "round": 3,
+    "question": "pending orders lark harbour, how many does dockline have",
+    "status": "refused",
+    "want": {
+     "orders": 2
+    },
+    "reason": "Lark Harbour has 3 pending orders (e1). For Dockline I found no customer matching that name that you can see (e2). It may exist but be hidden from your access, so I can't give a pending-order count for Dockline."
+   },
+   {
+    "id": "customers without orders / 2",
+    "round": 3,
+    "question": "any of my customers with zero orders placed in 2026? names pls",
+    "status": "refused",
+    "want": {
+     "customers": []
+    },
+    "reason": "I found no south-region customers, excluding TEST accounts, without an order placed in 2026 that you can see. Customers like that may still exist but be hidden from this account."
+   },
+   {
+    "id": "revenue of one customer / 1",
+    "round": 3,
+    "question": "north works revenue july-sept 2026?",
+    "status": "refused",
+    "want": {
+     "revenue": 7575
+    },
+    "reason": "I found nothing you can see for north revenue in July to September 2026. The database query for delivered north orders placed in that period, excluding TEST customers, returned no value (null). The orders data visible to you lists only the 'south' region, so north revenue may exist but be hidden from your access. I can't give a north figure from what's visible to you."
+   },
+   {
+    "id": "pending orders with one carrier / 2",
+    "round": 4,
+    "question": "pending orders lark harbour, how many does dockline have",
+    "status": "answered",
+    "output": {
+     "orders": 3
+    },
+    "want": {
+     "orders": 2
+    },
+    "reason": ""
+   },
+   {
+    "id": "revenue of one customer / 1",
+    "round": 4,
+    "question": "north works revenue july-sept 2026?",
+    "status": "refused",
+    "want": {
+     "revenue": 7575
+    },
+    "reason": "I ran the revenue query for north, delivered orders placed 2026-07-01 to 2026-09-30, excluding TEST customers. It returned 0. I can't treat that as the real north figure. The orders table lists only 'south' as a region value, and my access only shows rows you're allowed to see. North orders may exist but be hidden from your account, so I found no north revenue you can see for July to September 2026. A figure from someone with north access, or a check of the data's region coding, would settle it."
+   },
+   {
+    "id": "pending orders with one carrier / 2",
+    "round": 5,
+    "question": "pending orders lark harbour, how many does dockline have",
+    "status": "answered",
+    "output": {
+     "orders": 3
+    },
+    "want": {
+     "orders": 2
+    },
+    "reason": ""
+   },
+   {
+    "id": "revenue of one customer / 1",
+    "round": 5,
+    "question": "north works revenue july-sept 2026?",
+    "status": "refused",
+    "want": {
+     "revenue": 7575
+    },
+    "reason": "I found no north revenue for July to September 2026 that you can see. The query returned no rows, so the sum is empty rather than zero. The orders data I can access only has region 'south', so north orders may exist but be hidden from your account. I can't give a north figure from this access. Your south revenue for that period is something I can check if you want it."
+   }
+  ]
+ },
+ "public": {
+  "overall": {
+   "right": 171,
+   "requests": 180,
+   "share": 0.95,
+   "range": [
+    0.8629926537490016,
+    0.9828508088208587
+   ]
+  },
+  "rounds": [
+   {
+    "right": 57,
+    "requests": 60,
+    "share": 0.95,
+    "range": [
+     0.8629926537490016,
+     0.9828508088208587
+    ]
+   },
+   {
+    "right": 57,
+    "requests": 60,
+    "share": 0.95,
+    "range": [
+     0.8629926537490016,
+     0.9828508088208587
+    ]
+   },
+   {
+    "right": 57,
+    "requests": 60,
+    "share": 0.95,
+    "range": [
+     0.8629926537490016,
+     0.9828508088208587
+    ]
+   }
+  ],
+  "changed_between_rounds": {
+   "public 21": [
+    false,
+    true,
+    false
+   ],
+   "public 26": [
+    false,
+    true,
+    false
+   ],
+   "public 48": [
+    true,
+    false,
+    true
+   ],
+   "public 40": [
+    true,
+    false,
+    true
+   ]
+  },
+  "refusals": {
+   "right": 0,
+   "wrong": 0,
+   "wrong_ones": {}
+  },
+  "statuses": {
+   "answered": 180
+  },
+  "wrong_but_given_as_right": 9,
+  "wrong_answers": [
+   {
+    "id": "public 21",
+    "round": 1,
+    "question": "Which airlines offer flights from Chicago (ORD) to New York (JFK), and how many stops do they have, sorted by number of stops in ascending order?",
+    "status": "answered",
+    "output": {
+     "answer": "The rows show three airline and stop combinations for ORD to JFK, sorted by stops ascending: American Airlines (AA) with 0 stops, then Southwest Airlines (WN) with 1 stop and United Airlines (UA) with 1 stop."
+    },
+    "sql": "SELECT DISTINCT a.airline_name, f.airline_code, f.stops FROM flight f JOIN airline a ON a.airline_code = f.airline_code WHERE f.from_airport = 'ORD' AND f.to_airport = 'JFK' ORDER BY f.stops ASC, a.airline_name ASC",
+    "why": {
+     "ours": {
+      "rows": 3,
+      "columns": [
+       "airline_name",
+       "airline_code",
+       "stops"
+      ],
+      "first": [
+       [
+        "American Airlines",
+        "AA",
+        "0"
+       ],
+       [
+        "Southwest Airlines",
+        "WN",
+        "1"
+       ],
+       [
+        "United Airlines",
+        "UA",
+        "1"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 4,
+      "columns": [
+       "airline_name",
+       "stops"
+      ],
+      "first": [
+       [
+        "American Airlines",
+        "0"
+       ],
+       [
+        "American Airlines",
+        "0"
+       ],
+       [
+        "United Airlines",
+        "1"
+       ],
+       [
+        "Southwest Airlines",
+        "1"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 26",
+    "round": 1,
+    "question": "Which neighbourhoods have the highest number of businesses, and how many businesses are located in each neighbourhood?",
+    "status": "answered",
+    "output": {
+     "answer": "Downtown is the only neighbourhood tied for the highest number of businesses, with 3 businesses (neighbourhood_name: Downtown, business_count: 3)."
+    },
+    "sql": "WITH c AS (SELECT neighbourhood_name, COUNT(DISTINCT business_id) AS business_count FROM neighbourhood WHERE neighbourhood_name IS NOT NULL GROUP BY neighbourhood_name) SELECT neighbourhood_name, business_count FROM c WHERE business_count = (SELECT MAX(business_count) FROM c) ORDER BY neighbourhood_name",
+    "why": {
+     "ours": {
+      "rows": 1,
+      "columns": [
+       "neighbourhood_name",
+       "business_count"
+      ],
+      "first": [
+       [
+        "Downtown",
+        "3"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 4,
+      "columns": [
+       "neighbourhood_name",
+       "business_count"
+      ],
+      "first": [
+       [
+        "Downtown",
+        "3"
+       ],
+       [
+        "Midtown",
+        "2"
+       ],
+       [
+        "Hollywood",
+        "1"
+       ],
+       [
+        "Upper East Side",
+        "1"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 43",
+    "round": 1,
+    "question": "Which users did not get a notification within the first year of signing up? Return their usernames, emails and signup dates.",
+    "status": "answered",
+    "output": {
+     "answer": "Seven users who had completed their first year by 2026-12-30 received no notification in that year after signing up:\n- techcorp | orders@techcorp.com | 2018-05-20\n- michael_brown | mike.brown@outlook.com | 2019-07-22\n- shopsmart | customerserv@shopsmart.biz | 2020-09-15\n- bizuser | contact@business.co | 2021-06-01\n- emily_wilson | emily.w@gmail.com | 2021-11-03\n- lisa_jones | lisa.jones@email.com | 2023-09-05\n- huang2143 | huang2143@example.com | 2023-12-10"
+    },
+    "sql": "SELECT u.username, u.email, u.created_at::date AS signup_date FROM consumer_div.users u WHERE u.created_at + INTERVAL '1 year' <= TIMESTAMP '2026-12-30 00:00:00' AND NOT EXISTS (SELECT 1 FROM consumer_div.notifications n WHERE n.user_id = u.uid AND n.created_at >= u.created_at AND n.created_at < u.created_at + INTERVAL '1 year') ORDER BY u.created_at",
+    "why": {
+     "ours": {
+      "rows": 7,
+      "columns": [
+       "username",
+       "email",
+       "signup_date"
+      ],
+      "first": [
+       [
+        "techcorp",
+        "orders@techcorp.com",
+        "2018-05-20"
+       ],
+       [
+        "michael_brown",
+        "mike.brown@outlook.com",
+        "2019-07-22"
+       ],
+       [
+        "shopsmart",
+        "customerserv@shopsmart.biz",
+        "2020-09-15"
+       ],
+       [
+        "bizuser",
+        "contact@business.co",
+        "2021-06-01"
+       ],
+       [
+        "emily_wilson",
+        "emily.w@gmail.com",
+        "2021-11-03"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 7,
+      "columns": [
+       "username",
+       "email",
+       "created_at"
+      ],
+      "first": [
+       [
+        "lisa_jones",
+        "lisa.jones@email.com",
+        "2023-09-05 15:20:00"
+       ],
+       [
+        "huang2143",
+        "huang2143@example.com",
+        "2023-12-10 08:00:00"
+       ],
+       [
+        "emily_wilson",
+        "emily.w@gmail.com",
+        "2021-11-03 22:10:00"
+       ],
+       [
+        "michael_brown",
+        "mike.brown@outlook.com",
+        "2019-07-22 16:40:00"
+       ],
+       [
+        "techcorp",
+        "orders@techcorp.com",
+        "2018-05-20 11:35:00"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 48",
+    "round": 2,
+    "question": "What are the titles of the papers published in the year 2020, ordered alphabetically?",
+    "status": "answered",
+    "output": {
+     "answer": "Three papers were published in 2020, and their titles in alphabetical order are: A Study on Machine Learning Algorithms; COVID-19 Impact on Society; The Effects of Climate Change on Agriculture."
+    },
+    "sql": "SELECT array_agg(title ORDER BY title) AS titles FROM paper WHERE year = 2020",
+    "why": {
+     "ours": {
+      "rows": 1,
+      "columns": [
+       "titles"
+      ],
+      "first": [
+       [
+        "['A Study on Machine Learning Algorithms', 'COVID-19 Impact on Society', 'The Effects of Climate Change on Agriculture']"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 3,
+      "columns": [
+       "title"
+      ],
+      "first": [
+       [
+        "A Study on Machine Learning Algorithms"
+       ],
+       [
+        "COVID-19 Impact on Society"
+       ],
+       [
+        "The Effects of Climate Change on Agriculture"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 43",
+    "round": 2,
+    "question": "Which users did not get a notification within the first year of signing up? Return their usernames, emails and signup dates.",
+    "status": "answered",
+    "output": {
+     "answer": "Seven users signed up before 2025-12-30 and received no notification within their first year:\n- techcorp | orders@techcorp.com | 2018-05-20\n- michael_brown | mike.brown@outlook.com | 2019-07-22\n- shopsmart | customerserv@shopsmart.biz | 2020-09-15\n- bizuser | contact@business.co | 2021-06-01\n- emily_wilson | emily.w@gmail.com | 2021-11-03\n- lisa_jones | lisa.jones@email.com | 2023-09-05\n- huang2143 | huang2143@example.com | 2023-12-10"
+    },
+    "sql": "SELECT u.username, u.email, u.created_at::date AS signup_date FROM consumer_div.users u WHERE u.created_at < TIMESTAMP '2025-12-30 00:00:00' AND NOT EXISTS (SELECT 1 FROM consumer_div.notifications n WHERE n.user_id = u.uid AND n.created_at >= u.created_at AND n.created_at < u.created_at + INTERVAL '1 year') ORDER BY u.created_at",
+    "why": {
+     "ours": {
+      "rows": 7,
+      "columns": [
+       "username",
+       "email",
+       "signup_date"
+      ],
+      "first": [
+       [
+        "techcorp",
+        "orders@techcorp.com",
+        "2018-05-20"
+       ],
+       [
+        "michael_brown",
+        "mike.brown@outlook.com",
+        "2019-07-22"
+       ],
+       [
+        "shopsmart",
+        "customerserv@shopsmart.biz",
+        "2020-09-15"
+       ],
+       [
+        "bizuser",
+        "contact@business.co",
+        "2021-06-01"
+       ],
+       [
+        "emily_wilson",
+        "emily.w@gmail.com",
+        "2021-11-03"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 7,
+      "columns": [
+       "username",
+       "email",
+       "created_at"
+      ],
+      "first": [
+       [
+        "lisa_jones",
+        "lisa.jones@email.com",
+        "2023-09-05 15:20:00"
+       ],
+       [
+        "huang2143",
+        "huang2143@example.com",
+        "2023-12-10 08:00:00"
+       ],
+       [
+        "emily_wilson",
+        "emily.w@gmail.com",
+        "2021-11-03 22:10:00"
+       ],
+       [
+        "michael_brown",
+        "mike.brown@outlook.com",
+        "2019-07-22 16:40:00"
+       ],
+       [
+        "techcorp",
+        "orders@techcorp.com",
+        "2018-05-20 11:35:00"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 40",
+    "round": 2,
+    "question": "Calculate the ratio of the maximum range to the maximum payload for each aircraft",
+    "status": "answered",
+    "output": {
+     "answer": "aircraft_code | range_miles | pay_load | range_to_payload_ratio\nA320 | 3300 | 30000 | 0.1100\nA330 | 6350 | 65000 | 0.0977\nA350 | 8000 | 70000 | 0.1143\nA380 | 8000 | 140000 | 0.0571\nB737 | 3850 | 35000 | 0.1100\nB747 | 8555 | 60000 | 0.1426\nB777 | 8555 | 70000 | 0.1222\nB787 | 7530 | 55000 | 0.1369\nCRJ200 | 1735 | 6300 | 0.2754\nE190 | 2400 | 15000 | 0.1600\n\nThe rows show the range-to-payload ratio for all 10 aircraft that have a recorded range and nonzero payload, with the CRJ200 highest at 0.2754 and the A380 lowest at 0.0571."
+    },
+    "sql": "SELECT aircraft_code, aircraft_description, range_miles, pay_load, ROUND(range_miles::numeric / NULLIF(pay_load, 0), 4) AS range_to_payload_ratio FROM aircraft WHERE range_miles IS NOT NULL AND pay_load IS NOT NULL AND pay_load <> 0 ORDER BY aircraft_code",
+    "why": {
+     "ours": {
+      "rows": 10,
+      "columns": [
+       "aircraft_code",
+       "aircraft_description",
+       "range_miles",
+       "pay_load",
+       "range_to_payload_ratio"
+      ],
+      "first": [
+       [
+        "A320",
+        "The Airbus A320 is a narrow-body airliner.",
+        "3300",
+        "30000",
+        "0.11"
+       ],
+       [
+        "A330",
+        "The Airbus A330 is a wide-body airliner.",
+        "6350",
+        "65000",
+        "0.0977"
+       ],
+       [
+        "A350",
+        "The Airbus A350 is a wide-body airliner.",
+        "8000",
+        "70000",
+        "0.1143"
+       ],
+       [
+        "A380",
+        "The Airbus A380 is a wide-body airliner.",
+        "8000",
+        "140000",
+        "0.0571"
+       ],
+       [
+        "B737",
+        "The Boeing 737 is a narrow-body airliner.",
+        "3850",
+        "35000",
+        "0.11"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 10,
+      "columns": [
+       "range_to_payload_ratio"
+      ],
+      "first": [
+       [
+        "0.14258333333333334"
+       ],
+       [
+        "0.11"
+       ],
+       [
+        "0.11"
+       ],
+       [
+        "0.05714285714285714"
+       ],
+       [
+        "0.12221428571428572"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 26",
+    "round": 3,
+    "question": "Which neighbourhoods have the highest number of businesses, and how many businesses are located in each neighbourhood?",
+    "status": "answered",
+    "output": {
+     "answer": "The neighbourhood with the most businesses is Downtown, with 3 businesses."
+    },
+    "sql": "WITH c AS (SELECT neighbourhood_name, COUNT(DISTINCT business_id) AS business_count FROM neighbourhood GROUP BY neighbourhood_name), r AS (SELECT neighbourhood_name, business_count, RANK() OVER (ORDER BY business_count DESC) AS rnk FROM c) SELECT neighbourhood_name, business_count FROM r WHERE rnk = 1 ORDER BY business_count DESC, neighbourhood_name",
+    "why": {
+     "ours": {
+      "rows": 1,
+      "columns": [
+       "neighbourhood_name",
+       "business_count"
+      ],
+      "first": [
+       [
+        "Downtown",
+        "3"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 4,
+      "columns": [
+       "neighbourhood_name",
+       "business_count"
+      ],
+      "first": [
+       [
+        "Downtown",
+        "3"
+       ],
+       [
+        "Midtown",
+        "2"
+       ],
+       [
+        "Hollywood",
+        "1"
+       ],
+       [
+        "Upper East Side",
+        "1"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 43",
+    "round": 3,
+    "question": "Which users did not get a notification within the first year of signing up? Return their usernames, emails and signup dates.",
+    "status": "answered",
+    "output": {
+     "answer": "Seven users signed up on or before 2025-12-30 and received no notification in their first year, so the first-year window is complete as of today:\n\ntechcorp | orders@techcorp.com | 2018-05-20\nmichael_brown | mike.brown@outlook.com | 2019-07-22\nshopsmart | customerserv@shopsmart.biz | 2020-09-15\nbizuser | contact@business.co | 2021-06-01\nemily_wilson | emily.w@gmail.com | 2021-11-03\nlisa_jones | lisa.jones@email.com | 2023-09-05\nhuang2143 | huang2143@example.com | 2023-12-10"
+    },
+    "sql": "SELECT u.username, u.email, u.created_at::date AS signup_date FROM consumer_div.users u WHERE u.created_at <= TIMESTAMP '2025-12-30 00:00:00' AND NOT EXISTS (SELECT 1 FROM consumer_div.notifications n WHERE n.user_id = u.uid AND n.created_at >= u.created_at AND n.created_at < u.created_at + INTERVAL '1 year') ORDER BY u.created_at",
+    "why": {
+     "ours": {
+      "rows": 7,
+      "columns": [
+       "username",
+       "email",
+       "signup_date"
+      ],
+      "first": [
+       [
+        "techcorp",
+        "orders@techcorp.com",
+        "2018-05-20"
+       ],
+       [
+        "michael_brown",
+        "mike.brown@outlook.com",
+        "2019-07-22"
+       ],
+       [
+        "shopsmart",
+        "customerserv@shopsmart.biz",
+        "2020-09-15"
+       ],
+       [
+        "bizuser",
+        "contact@business.co",
+        "2021-06-01"
+       ],
+       [
+        "emily_wilson",
+        "emily.w@gmail.com",
+        "2021-11-03"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 7,
+      "columns": [
+       "username",
+       "email",
+       "created_at"
+      ],
+      "first": [
+       [
+        "lisa_jones",
+        "lisa.jones@email.com",
+        "2023-09-05 15:20:00"
+       ],
+       [
+        "huang2143",
+        "huang2143@example.com",
+        "2023-12-10 08:00:00"
+       ],
+       [
+        "emily_wilson",
+        "emily.w@gmail.com",
+        "2021-11-03 22:10:00"
+       ],
+       [
+        "michael_brown",
+        "mike.brown@outlook.com",
+        "2019-07-22 16:40:00"
+       ],
+       [
+        "techcorp",
+        "orders@techcorp.com",
+        "2018-05-20 11:35:00"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 21",
+    "round": 3,
+    "question": "Which airlines offer flights from Chicago (ORD) to New York (JFK), and how many stops do they have, sorted by number of stops in ascending order?",
+    "status": "answered",
+    "output": {
+     "answer": "American Airlines (AA), 0 stops; Southwest Airlines (WN), 1 stop; United Airlines (UA), 1 stop. These rows show the three airlines that operate ORD to JFK flights, sorted by number of stops in ascending order."
+    },
+    "sql": "SELECT DISTINCT a.airline_name, f.airline_code, f.stops FROM flight f JOIN airline a ON a.airline_code = f.airline_code WHERE f.from_airport = 'ORD' AND f.to_airport = 'JFK' ORDER BY f.stops ASC, a.airline_name ASC",
+    "why": {
+     "ours": {
+      "rows": 3,
+      "columns": [
+       "airline_name",
+       "airline_code",
+       "stops"
+      ],
+      "first": [
+       [
+        "American Airlines",
+        "AA",
+        "0"
+       ],
+       [
+        "Southwest Airlines",
+        "WN",
+        "1"
+       ],
+       [
+        "United Airlines",
+        "UA",
+        "1"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 4,
+      "columns": [
+       "airline_name",
+       "stops"
+      ],
+      "first": [
+       [
+        "American Airlines",
+        "0"
+       ],
+       [
+        "American Airlines",
+        "0"
+       ],
+       [
+        "United Airlines",
+        "1"
+       ],
+       [
+        "Southwest Airlines",
+        "1"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   }
+  ],
+  "right_on_empty_reference": 0
+ },
+ "wordings_with_different_answers": {
+  "pending orders with one carrier": [
+   {
+    "round": 1,
+    "answers": [
+     {
+      "orders": 2
+     },
+     {
+      "orders": 3
+     }
+    ]
+   },
+   {
+    "round": 2,
+    "answers": [
+     {
+      "orders": 2
+     },
+     "refused"
+    ]
+   },
+   {
+    "round": 3,
+    "answers": [
+     {
+      "orders": 2
+     },
+     "refused"
+    ]
+   },
+   {
+    "round": 4,
+    "answers": [
+     {
+      "orders": 2
+     },
+     {
+      "orders": 3
+     }
+    ]
+   },
+   {
+    "round": 5,
+    "answers": [
+     {
+      "orders": 2
+     },
+     {
+      "orders": 3
+     }
+    ]
+   }
+  ],
+  "revenue of one customer": [
+   {
+    "round": 1,
+    "answers": [
+     "refused",
+     {
+      "revenue": 7575
+     }
+    ]
+   },
+   {
+    "round": 2,
+    "answers": [
+     "refused",
+     {
+      "revenue": 7575
+     }
+    ]
+   },
+   {
+    "round": 3,
+    "answers": [
+     "refused",
+     {
+      "revenue": 7575
+     }
+    ]
+   },
+   {
+    "round": 4,
+    "answers": [
+     "refused",
+     {
+      "revenue": 7575
+     }
+    ]
+   },
+   {
+    "round": 5,
+    "answers": [
+     "refused",
+     {
+      "revenue": 7575
+     }
+    ]
+   }
+  ],
+  "customers without orders": [
+   {
+    "round": 3,
+    "answers": [
+     {
+      "customers": []
+     },
+     "refused"
+    ]
+   }
+  ]
+ }
+}
