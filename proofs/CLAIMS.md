@@ -85,6 +85,45 @@ before. That makes two marks stricter: one public question that is always wrong 
 90 questions may change their verdict. No public questions are left for a fourth set. A pass at the third try is
 weaker evidence again. This will be said wherever the result is given.
 
+### Third run of claim 15, on the third set, 2026-12-30: failed
+
+Three of the five marks were met: 99.3% right on the company's questions (298 of 300, worst round 98.3%) and 92.8% on
+the public ones. Two were not: 93.3% of the questions had the same verdict in every round (95 needed), and 2.9% of
+all answers were wrong but given as right (2 allowed).
+
+| Part | Right | Wrong but given as right | Same verdict in every round |
+|---|---|---|---|
+| Company, 60 questions in 5 rounds | 298 of 300 | 1 (0.3%) | 59 of 60 |
+| Public, 30 questions in 6 rounds | 167 of 180 | 13 (7.2%) | 25 of 30 |
+
+Both misses come from the public part. Six of the thirteen are one question, about coupons that start within a year of
+a registration. Others depend on how a question is read: a day with no visits listed as 0 counts as wrong, because the
+reference leaves such days out, and so does a ratio rounded to two places. This explains the result and does not
+change it: the marks were set for both parts together, so the claim is not proven.
+
+A dearer model does not change this. On every second used-up question of the second set, asked once, it got 29 of 30
+right about the company and 25 of 30 of the public ones, at about 17 times the cost.
+
+There are no unused public questions left. Before another run, someone has to decide what the 2% should be measured on.
+That decision has to be made before the next questions are written, and only new questions can prove anything.
+
+## Claim 7a: not proven
+
+The recorded test needs a small model that gets some steps wrong and can put them right when a check complains. None of
+the three did. On practice invoices, which are never used in the recorded test:
+
+| Model | Invoices | First answer right | Right after the checks |
+|---|---|---|---|
+| Qwen3 4B | 3 to 5 lines, stopped after 6 | 6 of 6 | 6 of 6 |
+| Qwen3 4B | 8 to 12 lines | 10 of 10 | 10 of 10 |
+| Llama 3.2 3B | 3 to 5 lines | 1 of 5 | 1 of 5 |
+| Gemma 3 4B | 8 to 12 lines, stopped after 2 | 0 of 2 | 0 of 2 |
+| Gemma 3 4B | 3 to 5 lines, stopped after 5 | 0 of 5 | 0 of 5 |
+
+So a model either needs no checks here or cannot use them. The checks stopped 7 of the 11 wrong results. Four got
+through, because a model can also change a number until the sum fits. The claim is that checks make an unreliable model
+reliable, and nothing here shows that. The recorded test was not run.
+
 ## Known limits of these tests
 
 - The company in claims 2, 3, 4 and 10 is invented, and the questions were written by the
@@ -111,6 +150,14 @@ Nothing about a pass mark has changed. The tests themselves changed as follows:
   The proof also runs each saved answer as four other people, and there 7 of 20 were wrong: the model
   had written the asker's region into the query. That was recorded as a failure. The model is now told
   not to, and an answer tied to the asker is refused when it is saved.
+- **Claim 8, failed again and fixed.** On the core as it was after claim 15, a saved answer listed all twelve months
+  and filled those without orders with 0. For someone who may not see any orders, that read as twelve real zeros. The
+  model is now told not to fill in what is not there, and a repeated answer says when a column is zero or empty
+  throughout. In the next run one of the five answers could not be saved in four tries, because the asker's region was
+  written into the query every time. That is now noticed while the model still works on the answer, not only when it is
+  saved. The first failed run is kept in
+  `results/claim_8_zeros_run.json`, the second only in `results/history.jsonl`. The change only touches requests that
+  ask for a repeatable answer.
 - **Claim 4, core and channels changed between runs.** The first run found one difference, in the
   command line. It is kept in `results/claim_4_first_run.json`.
 - **Claims 2, 3, 8 and 9, run again on a later core.** The core now tells the model today's date and no

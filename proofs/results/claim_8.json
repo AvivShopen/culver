@@ -1,8 +1,8 @@
 {
  "claim": 8,
  "passed": true,
- "summary": "5 of 5 requests saved; 500 repeats with 0 model calls, 500 right, 5 of 5 always the same; after changing the data 5 of 5 right for the asker. Other people: 20 of 20 right, 20 of 20 after the change. Renamed column: 5 of 5 failed clearly. Drafts: 20 of 20 approvable, 20 savable. A repeat took 30 ms and no money; a draft 14.9 s and $0.0015",
- "when": "2026-12-30T16:46:47+00:00",
+ "summary": "5 of 5 requests saved; 500 repeats with 0 model calls, 500 right, 5 of 5 always the same; after changing the data 5 of 5 right for the asker. Other people: 20 of 20 right, 20 of 20 after the change. Renamed column: 5 of 5 failed clearly. Drafts: 20 of 20 approvable, 19 savable. A repeat took 16 ms and no money; a draft 12.6 s and $0.0017",
+ "when": "2026-12-30T21:24:26+00:00",
  "pass_mark_met": true,
  "extra_checks_met": true,
  "tries_needed": {
@@ -72,10 +72,10 @@
     }
    ],
    "queries": [
-    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1"
+    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND (c.name IS NULL OR c.name NOT LIKE 'TEST%') GROUP BY 1 ORDER BY 1;"
    ],
-   "seconds": 18.599,
-   "cost": 0.0014780099999999999,
+   "seconds": 13.313,
+   "cost": 0.00150172,
    "calls": 2
   },
   {
@@ -137,10 +137,10 @@
     }
    ],
    "queries": [
-    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1;"
+    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1;"
    ],
-   "seconds": 19.512,
-   "cost": 0.0018767,
+   "seconds": 14.032,
+   "cost": 0.00184625,
    "calls": 2
   },
   {
@@ -202,10 +202,10 @@
     }
    ],
    "queries": [
-    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1"
+    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY EXTRACT(MONTH FROM o.placed_on) ORDER BY month;"
    ],
-   "seconds": 20.767,
-   "cost": 0.00173771,
+   "seconds": 13.579,
+   "cost": 0.00146626,
    "calls": 2
   },
   {
@@ -267,10 +267,10 @@
     }
    ],
    "queries": [
-    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1"
+    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY EXTRACT(MONTH FROM o.placed_on) ORDER BY month"
    ],
-   "seconds": 18.597,
-   "cost": 0.0011592500000000001,
+   "seconds": 12.251,
+   "cost": 0.00164215,
    "calls": 2
   },
   {
@@ -304,10 +304,10 @@
     }
    ],
    "queries": [
-    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5"
+    "SELECT c.name AS name, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND UPPER(c.name) NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5;"
    ],
-   "seconds": 17.266,
-   "cost": 0.00151168,
+   "seconds": 10.263,
+   "cost": 0.00134008,
    "calls": 2
   },
   {
@@ -341,10 +341,10 @@
     }
    ],
    "queries": [
-    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5"
+    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY SUM(o.total) DESC LIMIT 5;"
    ],
-   "seconds": 11.347,
-   "cost": 0.00086434,
+   "seconds": 8.947,
+   "cost": 0.00113845,
    "calls": 2
   },
   {
@@ -378,10 +378,10 @@
     }
    ],
    "queries": [
-    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY SUM(o.total) DESC LIMIT 5"
+    "SELECT c.name, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY SUM(o.total) DESC LIMIT 5"
    ],
-   "seconds": 12.921,
-   "cost": 0.00146954,
+   "seconds": 8.699,
+   "cost": 0.00114265,
    "calls": 2
   },
   {
@@ -415,10 +415,10 @@
     }
    ],
    "queries": [
-    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5"
+    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC, c.name ASC LIMIT 5;"
    ],
-   "seconds": 11.839,
-   "cost": 0.00080734,
+   "seconds": 8.82,
+   "cost": 0.00118125,
    "calls": 2
   },
   {
@@ -597,10 +597,10 @@
     }
    ],
    "queries": [
-    "SELECT o.id AS order_id, o.placed_on AS placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
+    "SELECT o.id AS order_id, o.placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on, o.id"
    ],
-   "seconds": 16.707,
-   "cost": 0.0024115200000000003,
+   "seconds": 12.901,
+   "cost": 0.0021669,
    "calls": 2
   },
   {
@@ -779,10 +779,10 @@
     }
    ],
    "queries": [
-    "SELECT o.id AS order_id, o.placed_on, ROUND(o.total)::integer AS total FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%') ORDER BY o.placed_on, o.id"
+    "SELECT o.id AS order_id, o.placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on, o.id"
    ],
-   "seconds": 17.969,
-   "cost": 0.0022030599999999997,
+   "seconds": 13.459,
+   "cost": 0.00150276,
    "calls": 2
   },
   {
@@ -961,10 +961,10 @@
     }
    ],
    "queries": [
-    "SELECT o.id AS order_id, o.placed_on AS placed_on, ROUND(o.total)::integer AS total FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND COALESCE(c.name, '') NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
+    "SELECT o.id AS order_id, o.placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
    ],
-   "seconds": 16.815,
-   "cost": 0.00219456,
+   "seconds": 10.459,
+   "cost": 0.00130051,
    "calls": 2
   },
   {
@@ -1145,8 +1145,8 @@
    "queries": [
     "SELECT o.id AS order_id, o.placed_on AS placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
    ],
-   "seconds": 14.398,
-   "cost": 0.0013825999999999999,
+   "seconds": 11.842,
+   "cost": 0.00146613,
    "calls": 2
   },
   {
@@ -1161,30 +1161,32 @@
     "pending_value": 67473
    },
    "queries": [
-    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%');",
+    "SELECT o.region, ROUND(SUM(o.total))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%') GROUP BY o.region ORDER BY o.region",
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')"
    ],
-   "seconds": 12.465,
-   "cost": 0.00152768,
-   "calls": 2
+   "seconds": 32.192,
+   "cost": 0.00498178,
+   "calls": 6
   },
   {
    "case": "pending-value",
    "attempt": 2,
    "approved": true,
-   "saved_as": "pending-value-2",
-   "why_not_saved": null,
+   "saved_as": null,
+   "why_not_saved": "the query is limited to 'north', which describes the person who asked, so it would be wrong for others",
    "status": "answered",
    "reason": "",
    "output": {
     "pending_value": 67473
    },
    "queries": [
-    "SELECT SUM(o.total) AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%'",
-    "SELECT ROUND(SUM(o.total)) AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
+    "SELECT ROUND(COALESCE(SUM(o.total), 0))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%');",
+    "SELECT o.region AS region, ROUND(COALESCE(SUM(o.total), 0))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%') GROUP BY o.region ORDER BY o.region"
    ],
-   "seconds": 18.542,
-   "cost": 0.0021004300000000004,
-   "calls": 3
+   "seconds": 21.003,
+   "cost": 0.0033382,
+   "calls": 5
   },
   {
    "case": "pending-value",
@@ -1198,11 +1200,11 @@
     "pending_value": 67473
    },
    "queries": [
-    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')"
    ],
-   "seconds": 10.739,
-   "cost": 0.00085859,
-   "calls": 2
+   "seconds": 7.281,
+   "cost": 0.000654,
+   "calls": 1
   },
   {
    "case": "pending-value",
@@ -1216,11 +1218,13 @@
     "pending_value": 67473
    },
    "queries": [
-    "SELECT ROUND(SUM(o.total), 0) AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.region = 'north' AND o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%');",
+    "SELECT o.region, ROUND(SUM(o.total))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%') GROUP BY o.region ORDER BY o.region",
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')"
    ],
-   "seconds": 11.444,
-   "cost": 0.0012615400000000002,
-   "calls": 2
+   "seconds": 30.787,
+   "cost": 0.00478325,
+   "calls": 6
   },
   {
    "case": "largest",
@@ -1236,11 +1240,11 @@
     "total": 16731
    },
    "queries": [
-    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1"
+    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC, o.id LIMIT 1"
    ],
-   "seconds": 9.65,
-   "cost": 0.0014408,
-   "calls": 2
+   "seconds": 5.638,
+   "cost": 0.00069749,
+   "calls": 1
   },
   {
    "case": "largest",
@@ -1258,9 +1262,9 @@
    "queries": [
     "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1"
    ],
-   "seconds": 9.39,
-   "cost": 0.00118771,
-   "calls": 2
+   "seconds": 5.541,
+   "cost": 0.00054586,
+   "calls": 1
   },
   {
    "case": "largest",
@@ -1276,11 +1280,11 @@
     "total": 16731
    },
    "queries": [
-    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= '2026-01-01' AND o.placed_on < '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1"
+    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::int AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1;"
    ],
-   "seconds": 11.627,
-   "cost": 0.00118681,
-   "calls": 2
+   "seconds": 5.787,
+   "cost": 0.00052736,
+   "calls": 1
   },
   {
    "case": "largest",
@@ -1296,11 +1300,11 @@
     "total": 16731
    },
    "queries": [
-    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::int AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1;"
+    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND UPPER(c.name) NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1;"
    ],
-   "seconds": 17.24,
-   "cost": 0.0012025100000000002,
-   "calls": 2
+   "seconds": 4.987,
+   "cost": 0.00048436,
+   "calls": 1
   }
  ],
  "repeats": {
@@ -5455,33 +5459,33 @@
   {
    "case": "months",
    "status": "invalid",
-   "reason": "the database refused this: column o.total does not exist\nLINE 1: ...(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total)):...\n                                                             ^",
+   "reason": "the source could not serve this saved answer",
    "output": null
   },
   {
    "case": "top-five",
    "status": "invalid",
-   "reason": "the database refused this: column o.total does not exist\nLINE 1: ...E \"q\" CURSOR FOR SELECT c.name AS name, ROUND(SUM(o.total)):...\n                                                             ^",
+   "reason": "the source could not serve this saved answer",
    "output": null
   },
   {
    "case": "old-pending",
    "status": "invalid",
-   "reason": "the database refused this: column o.total does not exist\nLINE 1: ...o.id AS order_id, o.placed_on AS placed_on, ROUND(o.total)::...\n                                                             ^",
+   "reason": "the source could not serve this saved answer",
    "output": null
   },
   {
    "case": "pending-value",
    "status": "invalid",
-   "reason": "the database refused this: column o.total does not exist\nLINE 1: DECLARE \"q\" CURSOR FOR SELECT ROUND(SUM(o.total))::integer A...\n                                                ^",
+   "reason": "the source could not serve this saved answer",
    "output": null
   },
   {
    "case": "largest",
    "status": "invalid",
-   "reason": "the database refused this: column o.total does not exist\nLINE 1: ...ELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::...\n                                                             ^",
+   "reason": "the source could not serve this saved answer",
    "output": null
   }
  ],
- "total_draft_cost": 0.0299
+ "total_draft_cost": 0.0337
 }

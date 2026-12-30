@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import pytest
 
 from backbone.budget import Budget, Stop
-from backbone.core import Caller, Core, Item, Limits, Request, SourceError, _tells, today
+from backbone.core import Caller, Core, Item, Limits, Request, SourceError, tells, today
 from backbone.models import Scripted
 from backbone.permissions import Everyone, RuleFile
 
@@ -311,13 +311,13 @@ def test_the_last_turn_can_still_make_an_answer_of_what_was_found():
     assert run([FETCH, {"action": "answer", "output": {}, "evidence": ["e1"]}], steps=1).status == "invalid"  # no turn left to correct it
 
 
-@pytest.mark.parametrize("value, tells", [
+@pytest.mark.parametrize("value, says_something", [
     (4, True), ("x", True), ("0815-A", True), ("10 euros", True), ({"a": {"b": 1}}, True), (["x"], True),
     ("SKU 0815", True), ("EUR 0.00", False), ("0 of 12", False), ("0:00:00", False), (0, False), (0.0, False), (None, False), (False, False), ("", False), ("  ", False), ("0", False), ("0.00 euros", False), ("-0", False),
     ([], False), ([None], False), ({"north": {"orders": 0}}, False), ({"a": 1, "b": "0,00"}, False),
 ])
-def test_what_counts_as_doubt(value, tells):
-    assert _tells(value) == tells
+def test_what_counts_as_doubt(value, says_something):
+    assert tells(value) == says_something
 
 
 def test_a_row_is_not_handed_out_if_the_form_does_not_name_its_fields():
@@ -442,7 +442,7 @@ def test_a_limit_given_as_a_float_works(steps):
 
 def test_judging_a_long_text_takes_no_time():
     start = time.monotonic()
-    _tells("0" + "." * 100_000 + "1")
+    tells("0" + "." * 100_000 + "1")
     run([FETCH, {"action": "answer", "output": ["9" * 100_000 + " ", *(f"NEW-{n}" for n in range(5000))], "evidence": ["e1"]}], schema=None)
     assert time.monotonic() - start < 1
 
@@ -502,3 +502,26 @@ def test_half_an_emoji_in_a_reply_does_not_reach_the_model():
         return {"action": "answer", "output": "\ud83d" if calls == 1 else "x", "evidence": [] if calls == 1 else ["r1"]}
 
     assert run(script, schema=None, rules=["be kind"]).output == "x" and seen[1].encode()
+
+
+@pytest.mark.parametrize("replies, model_calls", [
+    (["region = 'north'", "all"], 3),  # told why, then done in a way that works for everybody
+    (["region = 'north'"], 4),  # the answer is right, even if it can never be saved
+    (["all"], 1),
+])
+def test_an_answer_that_cannot_be_repeated_is_sent_back_when_it_should_be(replies, model_calls):
+    problems, asked = [], iter(replies)
+
+    class Rows(Facts):
+        def fetch(self, caller, text, allow):
+            return [Item(f"facts: {text}", "4", rows=[{"total": 4}])]
+
+    def script(calls, system, transcript):
+        problems.append("describes the person who asked" in transcript)
+        if (calls == 1 or problems == [False, False, True]) and (query := next(asked, None)):
+            return {**several(query), "final": True}
+        return {"action": "answer", "output": {"total": 4}, "evidence": ["e1"]}
+
+    core = Core(Scripted(script), [Rows()], Everyone())
+    r = core.handle(Request(Caller("ana", {"region": "north"}), "q", TOTAL, repeatable=True))
+    assert (r.status, r.output, r.model_calls) == ("answered", {"total": 4}, model_calls)

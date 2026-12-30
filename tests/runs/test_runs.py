@@ -189,3 +189,14 @@ def test_new_rules_need_a_new_approval(company, core):
 def test_a_form_that_cannot_be_used_cannot_be_saved(company, core):
     with pytest.raises(BadForm):
         Saved(core, company.ADMIN).save("bad-form", answered(core, company.PEOPLE["ana"], SKUS), {"$ref": "#"}, "dia")
+
+
+@pytest.mark.parametrize("who, note", [("ana", ""), ("eli", "revenue: zero or empty throughout")])
+def test_a_repeated_answer_says_what_its_zeros_can_mean(company, core, who, note):
+    """Eli may not see any order. No model is there to notice that her zeros are not real."""
+    saved, ana = Saved(core, company.ADMIN), company.PEOPLE["ana"]
+    sql = ("select m as month, coalesce(round(sum(total)), 0)::int as revenue from generate_series(1, 12) m "
+           "left join orders on extract(month from placed_on) = m group by m order by m")
+    saved.save(f"filled-{who}", answered(core, ana, sql), ROWS, "dia")
+    result = saved.run(f"filled-{who}", company.PEOPLE[who])
+    assert result.status == "answered" and result.reason.startswith(note) and bool(result.reason) == bool(note)

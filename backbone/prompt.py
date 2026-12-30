@@ -30,7 +30,8 @@ SOURCES
 REPEATABLE = ("This answer will be saved and rerun, also by other people. Make your last fetch return exactly the "
               "rows of the answer, using the field names of the requested form, then answer with those rows. "
               "The source already limits rows to whoever runs it, so never write the name, region, role or "
-              "group of the person asking into the fetch. If the request is relative to today, use the source's "
+              "group of the person asking into the fetch. Never fill in rows or zeros for what is not there: for someone who may "
+              "not see the data, that would look like a real zero. If the request is relative to today, use the source's "
               "own current date in the fetch, never a typed date.")
 
 

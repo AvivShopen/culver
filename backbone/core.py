@@ -29,6 +29,7 @@ from typing import Any
 from .budget import Budget, Stop
 from .forms import BadForm, check_form, misfit, warm_up
 from .prompt import action_schema, opening, shown, system_text
+from .repeat import origin
 
 logger = logging.getLogger(__name__)
 AT_ONCE = 6  # fetches in one turn
@@ -137,10 +138,10 @@ def _digest(text):
     return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:12]
 
 
-def _tells(value):
+def tells(value):
     """Whether a value says something. Nothing, a zero or an empty text can also mean that rows are hidden from this person."""
     if isinstance(value, dict | list):
-        return bool(value) and all(map(_tells, value.values() if isinstance(value, dict) else value))
+        return bool(value) and all(map(tells, value.values() if isinstance(value, dict) else value))
     if isinstance(value, str):  # "EUR 0.00" and "0 of 12" say no more than a zero does
         number = re.search(r"\d[\d.,:]*", value)
         return bool(value.strip()) and (not number or bool(re.search("[1-9]", number[0])))
@@ -210,7 +211,7 @@ class Run:
         self.steps, self.items, self.known, self.log = [], 0, {}, []
         self.model_calls, self.bad = 0, 0
         self.granted = []  # what the descriptions of the sources showed because this person may see it
-        self.standing, self.questioned = None, False  # an answer with a code that was read nowhere, while the model looks again
+        self.standing, self.questioned = None, False  # an answer that was sent back because of a doubt, and whether a code was
         self.had, self.repeats = {}, 0  # what was fetched before, and how many turns in a row asked only for that
         self.failures, self.failed_in = Counter(), {}  # turns in a row that failed, and the last one of them, by source
 
@@ -307,7 +308,7 @@ class Run:
         if last and kind not in ("answer", "refuse"):
             raise Stop("limit", stopped)
         if kind == "fetch" and (act.get("fetches") or "source" in act):
-            self.standing = None
+            self.standing = self.standing if self.req.repeatable else None
             return self.fetch_all(act.get("fetches"), act)
         if kind == "refuse":
             raise Stop("refused", str(act.get("reason") or "")[:1000])
@@ -315,12 +316,10 @@ class Run:
         may_ask_again = not last and self.bad < self.limits.corrections
         if not problem:
             answer = act["output"], [self.known[c] for c in dict.fromkeys(act["evidence"])]
-            code = self.unknown_code(act["output"]) if may_ask_again and not self.questioned else None
-            if not code:
+            problem = self.doubt(act["output"]) if may_ask_again else None
+            if not problem:
                 return self.finish("answered", output=answer[0], evidence=answer[1])
-            self.standing, self.questioned = answer, True
-            problem = (f"{code!r} occurs nowhere in what you have read. If you copied it, copy it again. "
-                       "If you put it together on purpose, repeat your answer.")
+            self.standing = answer
         if not may_ask_again:
             raise Stop(status, problem)
         tried = json.dumps(act, default=str, ensure_ascii=False)
@@ -356,6 +355,19 @@ class Run:
         if not isinstance(cited, list) or not cited or any(not isinstance(c, str) or c not in self.known for c in cited):
             return "unsupported", f"every answer must cite evidence ids you actually fetched. Known ids: {sorted(self.known)}"
         return "invalid", next((p for check in self.req.checks if (p := check(act.get("output")))), None)
+
+    def doubt(self, output):
+        """A reason to send back an answer that meets every condition. If the model cannot do better, the answer still stands."""
+        if self.req.repeatable:
+            try:
+                origin(self.steps, output, self.req.caller, today())
+            except ValueError as e:
+                return f"{e}. Fetch again in a way that can be repeated, then answer with those rows."
+        if not self.questioned and (code := self.unknown_code(output)):
+            self.questioned = True
+            return (f"{code!r} occurs nowhere in what you have read. If you copied it, copy it again. "
+                    "If you put it together on purpose, repeat your answer.")
+        return None
 
     def unknown_code(self, output):
         """An article number or the like in the answer that the model has read nowhere: it may have slipped while copying."""
@@ -409,10 +421,10 @@ class Run:
         items, form = step.get("items", ()), self.req.schema or {}
         if len(items) != 1 or items[0]["cut"] or len(items[0]["rows"] or ()) != 1:
             return
-        if set(items[0]["rows"][0]) != set(form.get("properties", ())) or not _tells(items[0]["rows"][0]):
+        if set(items[0]["rows"][0]) != set(form.get("properties", ())) or not tells(items[0]["rows"][0]):
             return
         row, cited = items[0]["rows"][0], f"e{self.items}"
-        if not self.judge({"output": row, "evidence": [cited]})[1]:
+        if not self.judge({"output": row, "evidence": [cited]})[1] and not self.doubt(row):
             self.finish("answered", output=row, evidence=[self.known[cited]])
 
     def fetch(self, name, text):
