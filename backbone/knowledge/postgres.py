@@ -284,6 +284,7 @@ class Postgres:
             f"A PostgreSQL database. Input: one SELECT statement. At most {self.max_rows} rows come back.",
             "Let the database do all arithmetic, counting and ranking: never calculate from rows yourself. Round only if asked to.",
             "Join the tables you need, so that one statement brings every column you need.",
+            "Give one row for each thing asked about, never a list packed into one row.",
             "You only see rows this caller may see.",
             self.schema_text, self._examples(caller) + self.notes])
 
