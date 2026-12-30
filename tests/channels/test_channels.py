@@ -71,3 +71,13 @@ def test_a_failure_tells_the_caller_nothing_private():
     app = make_app(Core(Scripted([FINE]), [type("S", (), {"name": "s"})()], Broken()), {"key-1": Caller("ana")})
     r = post(app, b'{"question": "q"}')
     assert r.status_code == 500 and r.json() == {"status": "error", "error": "the request could not be completed"}
+
+
+@pytest.mark.parametrize(("hosts", "status"), [((), 421), (("ask.example.com",), 200)])
+def test_mcp_answers_only_on_the_names_it_was_given(hosts, status):
+    core = Core(Scripted([]), [], Everyone())
+    hello = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+             "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}}
+    with TestClient(make_app(core, {}, hosts=hosts)) as c:
+        r = c.post("/mcp", json=hello, headers={"Host": "ask.example.com", "Accept": "application/json, text/event-stream"})
+        assert r.status_code == status

@@ -37,3 +37,9 @@ Nothing about a pass mark has changed. The tests themselves changed as follows:
 - **Claims 2 and 3, core changed between runs.** The first run (18 of 20 and 18 of 30) showed the
   agent was not told who is asking. The core now passes that on. First results are kept in
   `results/*_first_run.json`.
+- **Claim 8, made harder.** The pass mark only looks at the person who asked, and the first run met it.
+  The proof also runs each saved answer as four other people, and there 7 of 20 were wrong: the model
+  had written the asker's region into the query. That was recorded as a failure. The model is now told
+  not to, and an answer tied to the asker is refused when it is saved.
+- **Claim 4, core and channels changed between runs.** The first run found one difference, in the
+  command line. It is kept in `results/claim_4_first_run.json`.

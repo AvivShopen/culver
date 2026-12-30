@@ -3,10 +3,10 @@ import json
 import re
 import uuid
 
-import jsonschema
 import psycopg
+import referencing
 
-from .core import Result, SourceError
+from .core import Result, SourceError, misfit
 
 TABLES = """
 create schema if not exists backbone;
@@ -28,6 +28,14 @@ def _ordered(query):
     while inner:
         bare, inner = re.subn(r"\([^()]*\)", " ", bare)
     return bool(re.search(r"\border\s+by\b", bare, re.IGNORECASE))
+
+
+def _names_asker(query, caller):
+    """The part of the asker's own identity that is written into the query, if any."""
+    own = {caller.id.lower()}
+    for claim in caller.claims.values():
+        own |= {str(v).lower() for v in (claim if isinstance(claim, list | tuple) else [claim]) if v}
+    return next((text for text in re.findall(r"'([^']*)'", query) if text.strip("%_ ").lower() in own), None)
 
 
 class Store:
@@ -71,11 +79,13 @@ class Saved:
 
     def save(self, name, result, schema, approved_by):
         """Only an answer that is exactly what one fetch returned can be repeated faithfully."""
-        if result.status != "answered":
-            raise ValueError("only a finished answer can be saved")
+        if result.status != "answered" or not result.caller:
+            raise ValueError("only a finished answer from the core can be saved")
         source, text, shape = self._origin(result)
         if shape != "row" and not _ordered(text):
             raise ValueError("the query does not fix the order of its rows (ORDER BY), so it may not repeat the same")
+        if mine := _names_asker(text, result.caller):
+            raise ValueError(f"the query is limited to {mine!r}, which describes the person who asked, so it would be wrong for others")
         added = self.db.execute("insert into backbone.saved values (%s, %s, %s, %s, %s, %s) on conflict (name) do nothing",
                                 [name, source, text, json.dumps(schema), shape, approved_by]).rowcount
         if not added:
@@ -114,7 +124,9 @@ class Saved:
             return Result("invalid", reason=f"this answer is a single result, but there are {found} for you")
         out = self._shape(item.rows, shape)
         try:
-            jsonschema.validate(out, schema)
-        except jsonschema.ValidationError as e:
-            return Result("invalid", reason=f"the data no longer fits the saved form: {e.message}")
+            problem = misfit(out, schema)
+        except referencing.exceptions.Unresolvable:
+            problem = "the form refers to something outside itself"
+        if problem:
+            return Result("invalid", reason=f"the data no longer fits: {problem}")
         return Result("answered", output=out, evidence=[{"id": "e1", "ref": item.ref, "digest": item.digest}])

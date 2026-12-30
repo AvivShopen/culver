@@ -7,6 +7,7 @@ from dataclasses import replace
 import jsonschema
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
+from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import HTMLResponse, JSONResponse
@@ -58,8 +59,9 @@ def answer(core, caller, body):
         return 500, {"status": "error", "error": "the request could not be completed"}
 
 
-def make_app(core, keys, saved=None):
-    """keys: access key -> Caller. A real deployment would check a login token here instead."""
+def make_app(core, keys, saved=None, hosts=()):
+    """keys: access key -> Caller. A real deployment would check a login token here instead.
+    hosts: the public names of this server. Without them MCP answers only on this machine."""
 
     def who(headers):
         return keys.get((headers or {}).get("authorization", "").removeprefix("Bearer "))
@@ -86,7 +88,8 @@ def make_app(core, keys, saved=None):
         body = {"question": question, "schema": schema, "limits": limits}
         return (await run_in_threadpool(answer, core, who(context.headers), body))[1]
 
-    mcp_app = tools.streamable_http_app()
+    public = TransportSecuritySettings(allowed_hosts=list(hosts), allowed_origins=[f"https://{h}" for h in hosts]) if hosts else None
+    mcp_app = tools.streamable_http_app(transport_security=public)
 
     @asynccontextmanager
     async def life(app):

@@ -17,7 +17,7 @@ Otherwise the caller gets a clear refusal.
 | Models | Claude, any server with the common chat format | `backbone/models` |
 | Knowledge | PostgreSQL, documents, web services, pictures, rules | `backbone/knowledge` |
 | Permissions | settings file, OPA, any AuthZEN server | `backbone/permissions` |
-| Channels | web API, web page, MCP | `backbone/channels` |
+| Channels | web API, web page, MCP, command line | `backbone/channels` |
 | Runs | resume after a crash, save an answer and repeat it without a model | `backbone/runs.py` |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to add to it.

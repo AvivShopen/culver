@@ -15,6 +15,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 import jsonschema
+import referencing
 
 
 @dataclass(frozen=True)
@@ -64,11 +65,10 @@ class Result:
     cost_usd: float = 0.0
     seconds: float = 0.0
     run_id: str | None = None
+    caller: Caller | None = None
 
     def public(self):
-        d = asdict(self)
-        d.pop("steps")
-        return d
+        return {k: v for k, v in asdict(self).items() if k not in ("steps", "caller")}
 
 
 class SourceError(Exception):
@@ -77,6 +77,18 @@ class SourceError(Exception):
 
 class OutOfTime(Exception):
     pass
+
+
+def misfit(output, schema):
+    """Why the output does not have this form, or None. The form comes from the caller, so nothing it
+    refers to is ever downloaded: that would let a caller reach addresses only the server can see."""
+    try:
+        jsonschema.validators.validator_for(schema)(schema, registry=referencing.Registry()).validate(output)
+        json.dumps(output, allow_nan=False)
+    except jsonschema.ValidationError as e:
+        return f"the output does not match the requested form: {e.message}"
+    except ValueError:
+        return "the output contains a number that is not a real number"
 
 
 def within(seconds, fn, *args):
@@ -146,14 +158,16 @@ class Core:
         system = SYSTEM.format(sources="\n\n".join(f"## {s.name}\n{s.describe(req.caller, allow)}" for s in usable), rules=rules)
         schema = action_schema(req.schema)
 
-        res = Result(status="limit")
+        res = Result(status="limit", caller=req.caller)
         known = {f"r{i}": {"id": f"r{i}", "ref": "rule", "digest": ""} for i in range(1, len(self.rules) + 1)}
         items: dict[str, Item] = {}
         about = ", ".join(f"{k}: {v}" for k, v in req.caller.claims.items() if v)
         log = [f"REQUEST from {req.caller.id}" + (f" ({about})" if about else "") + f":\n{req.question}"]
         if req.repeatable:
-            log.append("This answer will be saved and rerun. Make your last fetch return exactly the rows of the "
-                       "answer, using the field names of the requested form, then answer with those rows.")
+            log.append("This answer will be saved and rerun, also by other people. Make your last fetch return exactly the "
+                       "rows of the answer, using the field names of the requested form, then answer with those rows. "
+                       "The source already limits rows to whoever runs it, so never write the name, region, role or "
+                       "group of the person asking into the fetch.")
         bad, dearest = 0, 0.0
         left = lambda: start + req.limits.seconds - time.monotonic()
 
@@ -229,12 +243,9 @@ class Core:
                 problem = "that was not one of the actions fetch, answer or refuse"
             else:
                 try:
-                    jsonschema.validate(act.get("output"), req.schema or {"type": "string", "minLength": 1})
-                    json.dumps(act["output"], allow_nan=False)
-                except ValueError:
-                    problem = "the output contains a number that is not a real number"
-                except jsonschema.ValidationError as e:
-                    problem = f"the output does not match the requested form: {e.message}"
+                    problem = misfit(act.get("output"), req.schema or {"type": "string", "minLength": 1})
+                except referencing.exceptions.Unresolvable:
+                    return finish("invalid", reason="the requested form refers to something outside itself")
                 cited = act.get("evidence")
                 cited = cited if isinstance(cited, list) else []
                 if not problem and (not cited or any(not isinstance(c, str) or c not in known for c in cited)):

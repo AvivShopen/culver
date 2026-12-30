@@ -52,7 +52,7 @@ def answered(core, caller, sql, shape=lambda rows: rows):
     allow = lambda action, resource: True
     items = core.sources["database"].fetch(caller, sql, allow)
     step = {"kind": "fetched", "source": "database", "input": sql, "items": [asdict(i) for i in items]}
-    return Result("answered", output=shape(items[0].rows), steps=[step])
+    return Result("answered", output=shape(items[0].rows), steps=[step], caller=caller)
 
 
 SKUS = "select sku from products order by sku"
@@ -100,3 +100,13 @@ def test_a_source_that_was_removed_fails_clearly(company, core):
     saved.save("orphan", answered(core, ana, SKUS), ROWS, "dia")
     del core.sources["database"]
     assert saved.run("orphan", ana).status == "invalid"
+
+
+@pytest.mark.parametrize("sql", [
+    "select id from customers where region = 'north' order by id",
+    "select id from customers where region ilike '%North%' order by id",
+])
+def test_an_answer_tied_to_the_asker_cannot_be_saved(company, core, sql):
+    res = answered(core, company.PEOPLE["ana"], sql)
+    with pytest.raises(ValueError, match="wrong for others"):
+        Saved(core, company.ADMIN).save("tied", res, ROWS, "dia")

@@ -1,4 +1,6 @@
+import threading
 import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
@@ -95,3 +97,33 @@ def test_a_failing_model_is_reported():
         raise RuntimeError("down")
 
     assert run(script).status == "model_error"
+
+
+def test_a_form_never_makes_the_server_fetch_an_address():
+    visits = []
+
+    class Internal(BaseHTTPRequestHandler):
+        def do_GET(self):
+            visits.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"{}")
+
+        def log_message(self, *a):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Internal)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    form = {"$ref": f"http://127.0.0.1:{server.server_port}/internal"}
+    r = run([FETCH, {"action": "answer", "output": "x", "evidence": ["e1"]}], schema=form)
+    server.shutdown()
+    assert (r.status, visits) == ("invalid", [])
+
+
+def test_a_form_may_refer_to_itself():
+    form = {"$defs": {"n": {"type": "number"}}, "type": "object", "properties": {"total": {"$ref": "#/$defs/n"}}}
+    assert run([FETCH, {"action": "answer", "output": {"total": 4}, "evidence": ["e1"]}], schema=form).status == "answered"
+
+
+def test_the_asker_is_not_part_of_the_public_result():
+    assert "caller" not in run([{"action": "refuse"}]).public()
