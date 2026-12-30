@@ -7,14 +7,17 @@ everything_seconds = 300
 
 [features.core]
 files = ["backbone/core.py", "backbone/__init__.py", "tests/contracts.py", "tests/conftest.py"]
-# The core is what every adapter relies on, so a change here also runs the short contract tests of all features.
+# contracts = true: other features are built on this one, so a change here also runs the core tests and the
+# short contract tests of all features. Every feature but the core needs at least one such test.
 contracts = true
 
 [features.models]
 files = ["backbone/models/"]
+contracts = true
 
 [features.postgres]
 files = ["backbone/knowledge/postgres.py", "backbone/knowledge/__init__.py"]
+contracts = true
 
 [features.documents]
 files = ["backbone/knowledge/documents.py"]
@@ -27,9 +30,14 @@ files = ["backbone/knowledge/images.py"]
 
 [features.permissions]
 files = ["backbone/permissions/"]
+contracts = true
 
 [features.runs]
 files = ["backbone/runs.py"]
 
 [features.channels]
 files = ["backbone/channels/"]
+
+[features.checks]
+files = ["scripts/check.py", ".github/workflows/checks.yml"]
+contracts = true
