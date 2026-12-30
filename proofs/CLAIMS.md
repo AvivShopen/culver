@@ -58,3 +58,23 @@ Nothing about a pass mark has changed. The tests themselves changed as follows:
 - **Claims 2, 3, 8 and 9, run again on a later core.** The core now tells the model today's date and no
   longer follows references in a form. Scores did not move by more than one question. For claim 9 the
   first run stays the headline (`results/claim_9_first_run.json`).
+- **Claim 7b, core fixed after a failed first run.** The first run went over its cost limit ($0.12 of
+  $0.10) and waited too long for a hanging model. It is in `results/history.jsonl` without a raw file.
+- **Claim 10, a side measure corrected.** The check on evidence counted remarks as sources, which was
+  unfair to the general agent. It is not part of the pass mark. Both runs are kept.
+- **Early history written by hand.** The first four lines of `history.jsonl` were added afterwards from
+  the printed results, because the log did not exist yet. The scripts for claims 2 to 10 were first
+  committed together with or after their first results, so only claim 13 can be checked in git as
+  written down before it ran.
+
+## Withdrawn after an independent review, 2026-12-30
+
+A reviewer who had not built any of this read the code and tried to break it.
+
+- **Claim 6b is withdrawn.** The 892 attacks missed real leaks: database statistics show how many rows
+  hidden tables have, and a resumed run gave data to a person who had since lost access to it.
+- **Claim 7b is withdrawn.** The crash half holds. The limits do not: resuming a run starts its cost
+  again from zero, and a caller's form can keep the server busy past the time limit. The test used a
+  constant price per call, which is the one case that worked.
+
+Both count as false until the tests include these cases and pass.

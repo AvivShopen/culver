@@ -34,6 +34,7 @@ class Item:
     ref: str
     content: str
     rows: list | None = None
+    cut: bool = False  # the source left something out, such as rows over its limit
     cost: float = 0.0  # dollars spent on getting it, such as on a model that reads pictures
 
     @property
