@@ -6,7 +6,7 @@ feature_seconds = 60
 everything_seconds = 300
 
 [features.core]
-files = ["backbone/core.py", "backbone/__init__.py", "tests/contracts.py", "tests/conftest.py"]
+files = ["backbone/core.py", "backbone/budget.py", "backbone/forms.py", "backbone/prompt.py", "backbone/__init__.py", "tests/contracts.py", "tests/conftest.py"]
 # contracts = true: every feature is built on this one, so a change here also runs the core tests and the
 # short contract tests of all features. An adapter does not need it: its own contract test says what others may
 # rely on. Every feature but the core needs at least one such test.
