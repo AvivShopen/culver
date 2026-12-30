@@ -277,3 +277,22 @@ def test_asking_again_for_the_same_thing_leads_to_an_answer():
     assert r.status == "answered" and sorted(fetched) == ["none", "x", "x", "y"]  # something new came along the last time
     assert ["fetch" in s for s in schemas] == [True, True, False, True, False, True]
     assert "You already have this: e1." in transcripts[2] and "nothing was found for 'none'" in transcripts[4]
+
+
+def test_a_source_that_keeps_failing_takes_a_break():
+    offered = []
+
+    class Other(Facts):
+        name = "other"
+
+    class Stubborn:
+        def next(self, system, transcript, schema):
+            offered.append(schema["properties"]["fetches"]["items"]["properties"]["source"]["enum"])
+            script = [several("bad")] * 3 + [{"action": "fetch", "fetches": [{"source": "other", "input": "x"}]}]
+            return script[len(offered) - 1] if len(offered) <= 4 else {"action": "answer", "output": "x", "evidence": ["e1"]}, 0
+
+    r = Core(Stubborn(), [Facts(), Other()], Everyone()).handle(Request(Caller("ana"), "q"))
+    assert r.status == "answered" and offered == [["facts", "other"]] * 3 + [["other"], ["facts", "other"]]
+    offered.clear()
+    Core(Stubborn(), [Facts()], Everyone()).handle(Request(Caller("ana"), "q"))
+    assert set(map(tuple, offered)) == {("facts",)}  # the only source is always offered

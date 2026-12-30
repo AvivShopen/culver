@@ -69,7 +69,9 @@ def shown(item, room):
     return text
 
 
-def action_schema(output_schema, may_fetch=True):
+def action_schema(output_schema, sources=(), may_fetch=True):
+    """sources: the names to choose from. With none given, any name is taken and the core says what is wrong with it."""
+    source = {"type": "string", **({"enum": list(sources)} if sources else {})}
     form = output_schema or {"type": "string"}
     return {
         **{k: form[k] for k in ("$defs", "definitions") if k in form},  # "#/$defs/..." is read from the top
@@ -77,7 +79,7 @@ def action_schema(output_schema, may_fetch=True):
         "properties": {
             "action": {"type": "string", "enum": ["fetch", "answer", "refuse"][not may_fetch:]},
             "fetches": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["source", "input"],
-                                                   "properties": {"source": {"type": "string"}, "input": {"type": "string"}}}},
+                                                   "properties": {"source": source, "input": {"type": "string"}}}},
             "final": {"type": "boolean"},
             "output": form,
             "evidence": {"type": "array", "items": {"type": "string"}},

@@ -19,6 +19,7 @@ import hashlib
 import json
 import logging
 import threading
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -29,6 +30,7 @@ from .prompt import action_schema, opening, shown, system_text
 
 logger = logging.getLogger(__name__)
 AT_ONCE = 6  # fetches in one turn
+PATIENCE = 3  # failures in a row before a source takes a break
 
 
 @dataclass(frozen=True)
@@ -175,6 +177,7 @@ class Run:
         self.steps, self.items, self.known, self.log = [], 0, {}, []
         self.model_calls, self.bad = 0, 0
         self.had, self.repeats = {}, False  # what was fetched before, and whether the last turn asked only for that
+        self.failures = Counter()  # in a row, by source
 
     # --- beginning and end ---
 
@@ -269,7 +272,8 @@ class Run:
 
     def next_action(self):
         model = self.core.model
-        sent = [self.system, "\n\n".join(self.log) + "\n\nYour next action:", action_schema(self.req.schema, may_fetch=not self.repeats)]
+        form = action_schema(self.req.schema, self.offered(), may_fetch=not self.repeats)
+        sent = [self.system, "\n\n".join(self.log) + "\n\nYour next action:", form]
         left = self.budget.money_left()
         if not left:
             raise Stop("limit", f"stopped at the cost limit of ${self.limits.cost_usd}")
@@ -314,6 +318,11 @@ class Run:
             raise stop
         if act.get("final") is True and len(jobs) == 1:
             self.hand_out_row(self.steps[-1])
+
+    def offered(self):
+        """The sources to choose from. One that keeps failing takes a break until another has brought something, because
+        small models can send the same faulty query until their steps run out."""
+        return [n for n in self.usable if self.failures[n] < PATIENCE] or list(self.usable)
 
     def already_there(self, wanted):
         """Small models in particular can ask for the same thing until their steps run out. If a turn brings nothing new,
@@ -388,7 +397,10 @@ class Run:
         self.repeats = step.get("repeats", False)
         if step["kind"] == "problem":
             self.log.append(f"YOU tried: {step['tried']}\nPROBLEM: {step['problem']}")
+            if step["basis"] and not self.repeats:
+                self.failures[step["basis"]["source"]] += 1
             return
+        self.failures.clear()
         results = []
         for fields in step["items"]:
             item, self.items = Item(**fields), self.items + 1
