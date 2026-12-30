@@ -22,9 +22,9 @@ class Facts:
         return [Item("facts: x", "four")]
 
 
-def run(script, schema=TOTAL, permissions=None, rules=(), **limits):
+def run(script, schema=TOTAL, permissions=None, rules=(), checks=(), **limits):
     core = Core(Scripted(script), [Facts()], permissions or Everyone(), rules)
-    return core.handle(Request(Caller("ana", {"region": "north"}), "q", schema, Limits(**limits)))
+    return core.handle(Request(Caller("ana", {"region": "north"}), "q", schema, Limits(**limits), checks))
 
 
 def test_answer_carries_its_evidence():
@@ -48,6 +48,15 @@ def test_wrong_form_is_never_delivered(output):
 def test_a_bad_answer_can_be_corrected():
     bad = {"action": "answer", "output": {}, "evidence": ["e1"]}
     assert run([FETCH, bad, {**bad, "output": {"total": 4}}]).status == "answered"
+
+
+def test_a_request_can_bring_its_own_checks():
+    def even(output):
+        return "the total must be even" if output["total"] % 2 else None
+
+    odd = {"action": "answer", "output": {"total": 3}, "evidence": ["e1"]}
+    assert run([FETCH, odd], checks=(even,)).status == "invalid"
+    assert run([FETCH, odd, {**odd, "output": {"total": 4}}], checks=(even,)).output == {"total": 4}
 
 
 def test_a_source_the_caller_may_not_use_is_hidden_and_refused():

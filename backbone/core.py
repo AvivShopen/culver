@@ -49,6 +49,7 @@ class Request:
     question: str
     schema: dict | None = None  # the form of the answer; None means plain text
     limits: Limits = field(default_factory=Limits)
+    checks: tuple = ()  # functions that take the output and return a problem as text, or None
     repeatable: bool = False  # ask for an answer that can be saved and rerun without a model
 
 
@@ -239,6 +240,8 @@ class Core:
                 if not problem and (not cited or any(not isinstance(c, str) or c not in known for c in cited)):
                     status = "unsupported"
                     problem = f"every answer must cite evidence ids you actually fetched. Known ids: {sorted(known)}"
+                if not problem:
+                    problem = next((p for check in req.checks if (p := check(act["output"]))), None)
                 if not problem:
                     return finish("answered", output=act["output"], evidence=[known[c] for c in dict.fromkeys(cited)])
             bad += 1
