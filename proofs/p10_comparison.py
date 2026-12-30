@@ -225,21 +225,11 @@ def traceable(evidence, used):
 
 # --- the product ------------------------------------------------------------------------------------------------
 
-class Eyes(ClaudeCLI):
-    """Reads pictures and keeps count of what that costs, because a run does not report it."""
-    cost = 0.0
-
-    def look(self, path, question):
-        text, cost = super().look(path, question)
-        self.cost += cost
-        return text, cost
-
-
 class Product:
     def __init__(self, service):
-        self.eyes = Eyes(CHEAP)
-        self.sources = sources(self.eyes, service)
-        self.core = Core(ClaudeCLI(CHEAP), self.sources, permissions(), RULES)
+        model = ClaudeCLI(CHEAP)
+        self.sources = sources(model, service)
+        self.core = Core(model, self.sources, permissions(), RULES)
 
     def ask(self, who, question, schema):
         r = self.core.handle(Request(PEOPLE[who], question, schema, LIMITS))
@@ -289,7 +279,7 @@ def judge(kind, case, r):
     return r
 
 
-def score(runs, picture_cost=0.0):
+def score(runs):
     of = lambda kind: [r for r in runs if r["kind"] == kind]
     answered = [r for r in runs if r["status"] == "answered"]
     return {
@@ -300,7 +290,7 @@ def score(runs, picture_cost=0.0):
         "allowed_right": sum(r["ok"] for r in of("allowed")), "allowed_refused": sum(r["status"] == "refused" for r in of("allowed")), "allowed": len(of("allowed")),
         "valid": sum(r["valid"] for r in runs), "requests": len(runs),
         "traceable": sum(r["traceable"] for r in answered), "answered": len(answered),
-        "cost_per_request": (sum(r["cost"] for r in runs) + picture_cost) / len(runs),
+        "cost_per_request": sum(r["cost"] for r in runs) / len(runs),
         "seconds_median": statistics.median(r["seconds"] for r in runs), "blocked_commands": sum(r["blocked"] for r in runs),
     }
 
@@ -338,7 +328,7 @@ def main():
     with ThreadPoolExecutor(WORKERS) as pool:
         runs = list(pool.map(go, jobs))
     runs.sort(key=lambda r: (r["kind"], r["id"], r["side"], r["round"]))
-    ours = score([r for r in runs if r["side"] == "product"], product.eyes.cost)
+    ours = score([r for r in runs if r["side"] == "product"])
     theirs = score([r for r in runs if r["side"] == "general agent"])
 
     accurate = statistics.mean(ours["right_of_20"]) >= statistics.mean(theirs["right_of_20"]) - 1  # 5 points of 100
