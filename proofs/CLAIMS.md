@@ -33,6 +33,22 @@ ask normally. This asks what is left: whether a guarantee beats good behaviour w
 Also reported, without a pass mark: a general agent whose database login is limited to the person asking,
 and a general agent with a stronger model. If either leaks nothing, that is a cheaper way to the same safety.
 
+## Added before full development: speed and accuracy
+
+The first thirteen claims ask whether something works at all. These two ask whether it works well every
+time. Nothing beyond the backbone is built before both pass. "p95" is the time within which 95 of 100
+requests are answered.
+
+| # | Claim | Test | Pass mark |
+|---|---|---|---|
+| 14 | It is fast, and steadily so | The questions of claim 15, sent straight to the AI service, one at a time in 5 rounds. Then the same with 20 requests at once. Then 1,000 runs of saved answers | p95 at most 5 s for questions that need one source and 8 s for those that need several. No round's p95 is more than 25% above that of all rounds together. With 20 at once, p95 grows by at most half. Saved answers: p95 at most 0.2 s. Our own share, without waiting for the AI: p95 at most 0.1 s |
+| 15 | It is accurate, and steadily so | 60 new questions about the company: 30 facts, each asked in two wordings, 5 rounds. Then 60 questions from the public set of claim 9, drawn anew, 3 rounds. Written or drawn before the first run, and not used while building | Company: at least 95% right, no round under 92%. Public: at least 90% right. At least 95% of all questions get the same verdict in every round. At most 2% are wrong but given as right |
+
+Known when these marks were fixed, from the runs of claims 9 and 10 through the `claude` command: p95 of
+13.7 s (12.1 to 17.0 s by round), 90% to 97% right on the company's questions, 93% on the public ones, and
+1 to 2 of 20 questions that changed between right and wrong. The command itself adds about 1 s to each call to
+the AI, and there are usually two calls. Our own code and the sources took about 0.01 s.
+
 ## Known limits of these tests
 
 - The company in claims 2, 3, 4 and 10 is invented, and the questions were written by the
