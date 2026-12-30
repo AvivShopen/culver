@@ -11,11 +11,19 @@ claude = ["anthropic>=2.25,<3"]
 [dependency-groups]
 dev = ["anthropic>=2.25,<3", "fastjsonschema>=2.21", "pandas>=3,<4", "pillow>=11", "pytest>=9", "pytest-xdist>=3.8", "ruff>=0.17"]
 
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["backbone*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
 markers = ["contract: short test that every adapter of this kind must pass"]
-addopts = "--strict-markers"
+# importlib: several features have a test_contract.py, which the default way of importing cannot tell apart
+addopts = "--strict-markers --import-mode=importlib"
 
 [tool.ruff]
 line-length = 140

@@ -8,11 +8,6 @@ os.environ["BACKBONE_DB"] = f"test_{os.getpid() if worker == 'gw0' else os.getpp
 from proofs import company as _company  # noqa: E402
 
 
-def pytest_configure(config):
-    # several features have a test_contract.py, and the default way of importing cannot tell them apart
-    config.option.importmode = "importlib"
-
-
 @pytest.fixture(scope="session")
 def company():
     """The invented company, with its own database."""

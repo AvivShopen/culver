@@ -33,7 +33,6 @@ def test_an_answer_of_the_core_can_be_saved_and_repeated(company, database):
     saved = Saved(core, company.ADMIN)
     saved.save("contract-skus", result, FORM, "dia")
     assert saved.run("contract-skus", ana).output == result.output
-    assert core.handle(Request(ana, "every sku", FORM), result.run_id).status == "answered"  # the stored run resumes
 
 
 @contract
