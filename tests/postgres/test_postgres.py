@@ -252,10 +252,11 @@ def test_no_one_waits_long_for_examples(company, allow, change):
 
 
 def test_a_list_or_a_long_text_does_not_hide_the_other_examples(company, allow, change):
-    make = """create table odd (id int, tags text[], essay text, state text); alter table odd enable row level security;
+    make = """create type text_kind as enum ('a', 'b'); create table odd (id int, tags text[], essay text, state text); alter table odd enable row level security;
+              alter table odd add column kind text_kind;
               create policy p on odd using (guard.claim('id') is not null);
-              insert into odd select n, array['a'], repeat('long ', 20), 'open' from generate_series(1, 9) n; grant select on odd to public"""
-    with change(make, "drop table odd"):
+              insert into odd (id, tags, essay, state) select n, array['a'], repeat('long ', 20), 'open' from generate_series(1, 9) n; grant select on odd to public""" + "; alter table odd " + ", ".join(f"add column c{n} text" for n in range(120))
+    with change(make, "drop table odd; drop type text_kind"):
         text = Postgres(company.READER, company.SECRET, open_tables=["products"]).describe(*allow("ana"))
         assert "odd.state: 'open'" in text and "odd.tags:" not in text and "odd.essay:" not in text and "orders.region:" in text
 

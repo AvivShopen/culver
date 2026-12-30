@@ -13,6 +13,7 @@ their own, and the result says how often and how far they went over.
 """
 import logging
 import random
+import re
 import signal
 import subprocess
 import sys
@@ -183,6 +184,8 @@ class Priced:
         if kind < .2: return {"action": "answer", "output": "x", "evidence": ["e1"]}, price
         wanted = [{"source": "pictures" if self.rnd.random() < .5 else "papers", "input": self.rnd.choice(PAPERS)}
                   for _ in range(self.rnd.choice([1, 1, 2, 3, 6]))]
+        titles = re.findall(r"SECRET-\w+", system)
+        if titles and self.rnd.random() < .2: wanted[0]["input"] = f"anything about {self.rnd.choice(titles)}"  # a search that repeats a title
         return {"action": "fetch", "fetches": wanted}, price
 
 

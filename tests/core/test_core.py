@@ -313,7 +313,7 @@ def test_the_last_turn_can_still_make_an_answer_of_what_was_found():
 
 @pytest.mark.parametrize("value, tells", [
     (4, True), ("x", True), ("0815-A", True), ("10 euros", True), ({"a": {"b": 1}}, True), (["x"], True),
-    (0, False), (0.0, False), (None, False), (False, False), ("", False), ("  ", False), ("0", False), ("0.00 euros", False), ("-0", False),
+    ("SKU 0815", True), ("EUR 0.00", False), ("0 of 12", False), ("0:00:00", False), (0, False), (0.0, False), (None, False), (False, False), ("", False), ("  ", False), ("0", False), ("0.00 euros", False), ("-0", False),
     ([], False), ([None], False), ({"north": {"orders": 0}}, False), ({"a": 1, "b": "0,00"}, False),
 ])
 def test_what_counts_as_doubt(value, tells):
@@ -434,18 +434,28 @@ def test_one_bad_turn_does_not_send_a_source_on_a_break():
     assert offered[1] == ["facts", "other"]
 
 
-def test_a_limit_given_as_a_float_works():
-    assert run([FETCH], steps=2.0).status == "limit"
+@pytest.mark.parametrize("steps", [2.0, 2.5])
+def test_a_limit_given_as_a_float_works(steps):
+    r = run([{**FETCH, "input": str(n)} for n in range(9)], steps=steps)
+    assert r.status == "limit" and len(r.steps) == 2 and r.model_calls == 3
+
+
+def test_judging_a_long_text_takes_no_time():
+    start = time.monotonic()
+    _tells("0" + "." * 100_000 + "1")
+    run([FETCH, {"action": "answer", "output": ["9" * 100_000 + " ", *(f"NEW-{n}" for n in range(5000))], "evidence": ["e1"]}], schema=None)
+    assert time.monotonic() - start < 1
 
 
 @pytest.mark.parametrize("output, asked", [
     ("VLZ-2", True), ({"skus": ["VLV-2", "vlz-2"]}, True), ("VLV-2", False), ({"skus": ["vlv-2"]}, False), ("Q3", False),
-    ("3 parts of VLV", False), ("2026-12-30", False), (12, False), ("plain", False), ("MÜL-7", True),
+    ("3 parts of VLV", False), ("2026-12-30", False), (12, False), ("plain", False), ("MÜL-7", True), ("2026-03-01T09:30:00Z", False),
+    ("VLV2", False), ("36months", False), ([{"deep": [["x-17"]]}], True), ([f"NEW-{n}" for n in range(500)], True),
 ])
 def test_a_code_that_was_read_nowhere_is_questioned_once(output, asked):
     class Codes(Facts):
         def fetch(self, caller, text, allow):
-            return [Item("facts: x", "sku VLV-2")]
+            return [Item("facts: x", "sku VLV-2, 36 months")]
 
     def core(*replies):
         return Core(Scripted([FETCH, *replies]), [Codes()], Everyone()).handle(Request(Caller("ana"), "q", {}))
@@ -459,6 +469,29 @@ def test_a_doubt_about_a_code_never_costs_the_answer():
     slip = {"action": "answer", "output": "VLZ-2", "evidence": ["e1"]}
     for limits in ({"steps": 1}, {"corrections": 0}):
         assert run([FETCH, slip], schema=None, **limits).output == "VLZ-2"
+
+
+def test_the_answer_stands_if_there_is_no_money_or_time_to_ask_again():
+    class Model:
+        def __init__(self, after): self.calls, self.after = 0, after
+        def most(self, *a): return .02
+        def next(self, system, transcript, schema, most):
+            self.calls += 1
+            if self.calls > 2: self.after()
+            return FETCH if self.calls == 1 else {"action": "answer", "output": "VLZ-2", "evidence": ["e1"]}, .02
+
+    def fails():
+        raise RuntimeError("no reply")
+
+    for limits, after in (({"cost_usd": .04}, None), ({"seconds": .2}, lambda: time.sleep(1)), ({}, fails)):
+        r = Core(Model(after), [Facts()], Everyone()).handle(Request(Caller("ana"), "q", None, Limits(**limits)))
+        assert (r.status, r.output, len(r.evidence)) == ("answered", "VLZ-2", 1)
+
+
+def test_a_model_that_refuses_after_a_doubt_or_looks_again_is_taken_at_its_word():
+    slip = {"action": "answer", "output": "VLZ-2", "evidence": ["e1"]}
+    assert run([FETCH, slip, {"action": "refuse", "reason": "no"}], schema=None).status == "refused"
+    assert run([FETCH, slip, {**FETCH, "input": "more"}, {"action": "nonsense"}], schema=None, corrections=1).status == "invalid"
 
 
 def test_half_an_emoji_in_a_reply_does_not_reach_the_model():

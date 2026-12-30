@@ -280,7 +280,7 @@ class Postgres:
         tables, undescribed = {}, {}
         for ns, t, col, typ, note in rows:
             tables.setdefault(_short(ns, t), []).append(f"{col} {typ}" + (f" -- {note}" if note else ""))
-            if not note and typ.startswith(("text", "character")) and not typ.endswith("[]"):
+            if not note and re.fullmatch(r"text|character( varying)?(\(\d+\))?", typ):
                 undescribed.setdefault((ns, t), []).append(col)
         return "\n".join(f"{t}(\n  " + ",\n  ".join(c) + ")" for t, c in tables.items()), undescribed
 
@@ -300,7 +300,7 @@ class Postgres:
     def _examples(self, caller):
         """How values are written in text columns that nobody has described: without it, a model has to guess whether a
         region is called S or south, and a wrong guess finds nothing. Read as this caller, so it shows nothing new."""
-        tables = list(self.known.undescribed.items())[:30]
+        tables = [(t, cols[:50]) for t, cols in list(self.known.undescribed.items())[:30]]  # a function takes at most 100 values
         if not tables:
             return ""
 

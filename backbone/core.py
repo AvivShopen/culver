@@ -63,6 +63,9 @@ class Limits:
     cost_usd: float = 0.25
     corrections: int = 2  # how often a bad answer may be sent back
 
+    def __post_init__(self):
+        self.steps = int(self.steps)  # JSON has no whole numbers, and half a step left would never be used up
+
 
 @dataclass
 class Request:
@@ -118,6 +121,18 @@ def today():
     return datetime.now(UTC).date().isoformat()
 
 
+def _bare(text):
+    """A text without its signs and spaces, so that "36 months" and "36months" are the same."""
+    return re.sub(r"[\W_]+", "", text).lower()
+
+
+def _texts(value):
+    """Every single text in a value, however deep."""
+    if isinstance(value, dict | list):
+        return [t for part in (value.values() if isinstance(value, dict) else value) for t in _texts(part)]
+    return [value] if isinstance(value, str) else []
+
+
 def _digest(text):
     return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:12]
 
@@ -126,8 +141,9 @@ def _tells(value):
     """Whether a value says something. Nothing, a zero or an empty text can also mean that rows are hidden from this person."""
     if isinstance(value, dict | list):
         return bool(value) and all(map(_tells, value.values() if isinstance(value, dict) else value))
-    if isinstance(value, str):  # "0.00 euros" is a zero as well
-        return bool(value.strip()) and not re.fullmatch(r"\W*0[0.,]*\D*", value.strip())
+    if isinstance(value, str):  # "EUR 0.00" and "0 of 12" say no more than a zero does
+        number = re.search(r"\d[\d.,:]*", value)
+        return bool(value.strip()) and (not number or bool(re.search("[1-9]", number[0])))
     return bool(value)
 
 
@@ -193,6 +209,8 @@ class Run:
         self.result, self.ending = None, threading.Lock()
         self.steps, self.items, self.known, self.log = [], 0, {}, []
         self.model_calls, self.bad = 0, 0
+        self.granted = []  # what the descriptions of the sources showed because this person may see it
+        self.standing, self.questioned = None, False  # an answer with a code that was read nowhere, while the model looks again
         self.had, self.repeats = {}, 0  # what was fetched before, and how many turns in a row asked only for that
         self.failures, self.failed_in = Counter(), {}  # turns in a row that failed, and the last one of them, by source
 
@@ -234,6 +252,8 @@ class Run:
         with self.ending:
             if self.result:
                 return False
+            if self.standing and status not in ("answered", "refused"):  # the doubt alone is no reason to lose the answer
+                status, reason, (output, evidence) = "answered", "", self.standing
             self.result = Result(status, output, reason, list(evidence), list(self.steps), self.model_calls, round(self.budget.spent, 9),
                                  round(self.budget.seconds(), 3), self.attempt and self.attempt.run_id, self.req.caller)
             return True
@@ -260,11 +280,16 @@ class Run:
         core, req = self.core, self.req
         if req.schema is not None:
             check_form(req.schema)
-        self.usable = {n: s for n, s in core.sources.items() if self.allow("use", {"type": "source", "id": n})}
+
+        def show(action, resource):
+            if may := self.allow(action, resource):
+                self.granted.append([action, resource])
+            return may
+
+        self.usable = {n: s for n, s in core.sources.items() if show("use", {"type": "source", "id": n})}
         rules = {f"r{i}": rule for i, rule in enumerate(core.rules, 1)}
         self.known = {i: {"id": i, "ref": "rule", "digest": _digest(rule), "text": rule} for i, rule in rules.items()}
-        self.system = system_text({n: s.describe(req.caller, self.allow) for n, s in self.usable.items()}, rules)
-        self.about = _digest(self.system)
+        self.system = system_text({n: s.describe(req.caller, show) for n, s in self.usable.items()}, rules)
         self.log = opening(req, today())
         for step in self.attempt.steps if self.attempt else ():
             if not self.still_holds(step):
@@ -282,20 +307,24 @@ class Run:
         if last and kind not in ("answer", "refuse"):
             raise Stop("limit", stopped)
         if kind == "fetch" and (act.get("fetches") or "source" in act):
+            self.standing = None
             return self.fetch_all(act.get("fetches"), act)
         if kind == "refuse":
             raise Stop("refused", str(act.get("reason") or "")[:1000])
         status, problem = self.judge(act) if kind == "answer" else ("invalid", "that was not a complete fetch, answer or refuse action")
         may_ask_again = not last and self.bad < self.limits.corrections
-        if not problem and may_ask_again and (code := self.unknown_code(act["output"])):
+        if not problem:
+            answer = act["output"], [self.known[c] for c in dict.fromkeys(act["evidence"])]
+            code = self.unknown_code(act["output"]) if may_ask_again and not self.questioned else None
+            if not code:
+                return self.finish("answered", output=answer[0], evidence=answer[1])
+            self.standing, self.questioned = answer, True
             problem = (f"{code!r} occurs nowhere in what you have read. If you copied it, copy it again. "
                        "If you put it together on purpose, repeat your answer.")
-        if not problem:
-            return self.finish("answered", output=act.get("output"), evidence=[self.known[c] for c in dict.fromkeys(act["evidence"])])
         if not may_ask_again:
             raise Stop(status, problem)
-        self.record({"kind": "problem", "tried": json.dumps(act, default=str, ensure_ascii=False)[:1500], "problem": problem[:800],
-                     "basis": {"system": self.about}})
+        tried = json.dumps(act, default=str, ensure_ascii=False)
+        self.record({"kind": "problem", "tried": tried[:1500], "problem": problem[:800], "basis": None})
 
     def next_action(self, may_fetch):
         model = self.core.model
@@ -328,14 +357,11 @@ class Run:
             return "unsupported", f"every answer must cite evidence ids you actually fetched. Known ids: {sorted(self.known)}"
         return "invalid", next((p for check in self.req.checks if (p := check(act.get("output")))), None)
 
-    def unknown_code(self, value):
-        """An article number or the like in the answer that the model has read nowhere: it may have slipped while copying.
-        The model is asked only once, because its first answer then stands in the transcript as well."""
-        if isinstance(value, dict | list):
-            return next(filter(None, map(self.unknown_code, value.values() if isinstance(value, dict) else value)), None)
-        if not isinstance(value, str) or not re.fullmatch(r"(?=.*\d)(?=.*[^\W\d])\S{4,}", value):
-            return None
-        return None if value.lower() in "\n".join([self.system, str(self.req.schema), *self.log]).lower() else value
+    def unknown_code(self, output):
+        """An article number or the like in the answer that the model has read nowhere: it may have slipped while copying."""
+        codes = [t for t in _texts(output) if re.fullmatch(r"(?=.*\d)(?=.*[^\W\d])\S{4,}", t) and not re.match(r"\d{4}-\d\d-\d\d", t)]
+        read = _bare("\n".join([self.system, str(self.req.schema), *self.log])) if codes else ""
+        return next((c for c in codes[:200] if _bare(c) not in read), None)
 
     def fetch_all(self, wanted, act):
         """Everything new that the model asked for in one turn, side by side. Each result is kept as soon as it is there, so
@@ -427,8 +453,10 @@ class Run:
         lost since. If the source looked at who is asking, only the source can tell, so it is read again: this is how
         databases and web services guard their own data. If not, the permissions it asked about decide."""
         basis = step["basis"]
-        if "system" in basis:  # a reply that could not be used rests on all the model could read, also on names of documents
-            return basis["system"] == self.about
+        if not all(self.allow(*question) for question in step.get("described", ())):
+            return False
+        if basis is None:  # a reply of the model that could not be used: it rests on the steps before it
+            return True
         if basis["looked"]:
             return self.fetch(basis["source"], basis["input"])["basis"]["outcome"] == basis["outcome"]
         return basis["source"] in self.usable and all(self.allow(*question) for question in basis["asked"])
@@ -436,7 +464,7 @@ class Run:
     def remember(self, step):
         """Add a finished step to the run. Used both live and when resuming."""
         self.steps.append(step)
-        self.bad += "system" in step["basis"]
+        self.bad += step["basis"] is None
         self.repeats = self.repeats + 1 if step.get("repeats") else 0
         if step["kind"] == "problem":
             self.log.append(f"YOU tried: {step['tried']}\nPROBLEM: {step['problem']}")
@@ -462,6 +490,10 @@ class Run:
             self.log.append(f"({step['left_out']} more fetches of that turn were not done. Ask again for what you still need.)")
 
     def record(self, step):
+        """The first step of every attempt also notes what the descriptions had shown. The model can have used any of it since,
+        such as the title of a document in a search, so nothing from then on may be shown again once that is out of bounds."""
+        if self.granted:
+            step, self.granted = step | {"described": self.granted}, []
         self.remember(step)
         self.tell("add", len(self.steps), step, self.budget.seconds())
 

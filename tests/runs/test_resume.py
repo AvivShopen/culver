@@ -6,6 +6,7 @@ from dataclasses import replace
 import psycopg
 import pytest
 
+from backbone.budget import Stop
 from backbone.core import Caller, Core, Item, Limits, Request, SourceError
 from backbone.permissions import Everyone, RuleFile
 from backbone.runs import Attempt, Store
@@ -244,15 +245,33 @@ def test_bad_answers_from_before_count_too(setup):
     assert r.status == "unsupported" and r.model_calls == 1
 
 
-def test_a_bad_reply_is_forgotten_when_the_person_may_see_less_today(setup):
-    """It can name a document that only its description had shown."""
+@pytest.mark.parametrize("quoting", [{**ANSWER, "output": "They plan the secret plan", "evidence": []}, fetch("table", "like 'secret plan'"),
+                                     fetch("nowhere", "secret plan")])
+def test_what_the_model_wrote_is_forgotten_when_a_title_it_saw_is_out_of_bounds(setup, quoting):
+    """The model can have used the title of a document that only the description had shown."""
     setup.papers.describe = lambda caller, allow: "papers: secret plan" if allow("read", {"type": "document", "id": "plan"}) else "papers"
-    bad = {**ANSWER, "output": "They plan the secret plan", "evidence": []}
-    first = setup.go(Model(fetch("papers", "canteen"), bad), permissions=grants("canteen", "plan"))
+    first = setup.go(Model(fetch("papers", "canteen")), permissions=grants("canteen"))
+    second = setup.go(Model(quoting), first.run_id, grants("canteen", "plan"))  # by now this person may read it
     same, less = Model(), Model(REFUSE)
-    setup.go(same, first.run_id, grants("canteen", "plan"))
-    setup.go(less, first.run_id, grants("canteen"))
+    setup.go(same, second.run_id, grants("canteen", "plan"))
+    setup.go(less, second.run_id, grants("canteen"))
     assert "secret plan" in same.read[0] and "secret plan" not in less.read[0] and "content of canteen" in less.read[0]
+
+
+def test_a_description_that_changes_costs_no_finished_step(setup):
+    setup.table.describe = lambda caller, allow: f"table with {setup.table.reads} rows"
+    first = setup.go(Model({**ANSWER, "evidence": []}, fetch("papers", "a"), fetch("table", "b")))
+    setup.table.reads = 9
+    assert len(setup.go(Model(REFUSE), first.run_id).steps) == 3 and setup.papers.reads == 1
+
+
+def test_a_call_that_was_not_made_is_not_counted(setup):
+    old = setup.store.open(None, ASKED)
+    new = setup.store.open(old.run_id, ASKED)
+    with pytest.raises(Stop):
+        old.spend(.1, 1.0)
+    old.spend(0.0, 1.0, settle=True)
+    assert new.spend(.02, 1.0) == pytest.approx(.02)
 
 
 def test_a_resumed_run_still_knows_what_it_had_and_what_failed(setup):

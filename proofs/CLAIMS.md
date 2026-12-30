@@ -92,6 +92,12 @@ weaker evidence again. This will be said wherever the result is given.
 - "Any" can never be fully proven. Passing means it works for every kind tested, through one
   interface, with no change to the core.
 
+- The agent is told which values occur in a column, so that it does not have to guess how a region is written. With
+  very large tables, or tables whose rows are mostly hidden from the person, that takes too long and is left out. The
+  accuracy measured here, on small tables, then no longer applies.
+- What a source shows about itself is checked again when a run is resumed, except for these example values: if the
+  database hides one of them later, a resumed run can still hold it.
+
 ## Changes
 
 Nothing about a pass mark has changed. The tests themselves changed as follows:
@@ -155,6 +161,9 @@ because its models only fetched one thing at a time. A second independent review
 overwritten by an older one, so a run could pass its cost limit by one call; fetches that were finished and paid could
 be lost in a crash; and a reply that quoted the title of a document was still shown after access to it was lost, which
 touches claim 6b as well.
+
+A third review of these repairs found seven more defects, among them: a limit of 2.5 steps never ended a run, one odd
+value could keep the server busy for seconds, and a search that quoted a title was still shown after access was lost.
 
 All of it is fixed, and each finding has a test that fails on the code as it was. In the proof of 7b the models now
 fetch up to six things at once and repeat the titles they see: the old code shows 18 of 600 runs something the

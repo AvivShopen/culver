@@ -107,10 +107,13 @@ class Attempt:
         # "for share" makes a newer attempt wait until this is written, so that it knows about this money
         with self.lock:  # or an older total could be written over a newer one
             self.mine += dollars
-            self._newest(self.db.execute(
+            written = self.db.execute(
                 "insert into backbone.attempts select id, %s, %s, %s from backbone.runs where id = %s and (attempt = %s or %s) for share "
                 "on conflict (run_id, n) do update set spent = excluded.spent, seconds = excluded.seconds",
-                [self.n, self.mine, max(seconds - self.seconds, 0.0), self.run_id, self.n, settle]))
+                [self.n, self.mine, max(seconds - self.seconds, 0.0), self.run_id, self.n, settle])
+            if not written.rowcount:
+                self.mine -= dollars  # the call will not be made
+            self._newest(written)
             return self.db.execute("select sum(spent) from backbone.attempts where run_id = %s", [self.run_id]).fetchone()[0]
 
     def add(self, n, step, seconds):
