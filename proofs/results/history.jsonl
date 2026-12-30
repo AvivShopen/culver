@@ -54,3 +54,5 @@
 {"claim": "9", "passed": true, "when": "2026-12-30T18:36:17+00:00", "summary": "59 of 60 right (98%), 40 an exact match; 1 wrong answers given as if right; average $0.0015, 2.0 model calls, 8.8 s per question; 69 s in all"}
 {"claim": "9", "passed": true, "when": "2026-12-30T18:44:23+00:00", "summary": "59 of 60 right (98%), 40 an exact match; 1 wrong answers given as if right; average $0.0013, 2.0 model calls, 7.5 s per question; 61 s in all"}
 {"claim": "9", "passed": true, "when": "2026-12-30T18:49:44+00:00", "summary": "56 of 60 right (93%), 46 an exact match; 3 wrong answers given as if right; average $0.0015, 2.0 model calls, 8.5 s per question; 69 s in all"}
+{"claim": "1", "passed": false, "when": "2026-12-30T17:17:13+00:00", "summary": "first run, open models only: Qwen3 4B (Alibaba) 6 of 10, Llama 3.2 3B (Meta) 8 of 10, Gemma 3 4B (Google) 9 of 10"}
+{"claim": "1", "passed": false, "when": "2026-12-30T18:04:19+00:00", "summary": "Claude Haiku (Anthropic) 8 of 10, Qwen3 4B (Alibaba) 6 of 10, Llama 3.2 3B (Meta) 3 of 10, Gemma 3 4B (Google) 7 of 10; one core file for all models"}

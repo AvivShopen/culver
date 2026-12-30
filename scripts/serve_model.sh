@@ -7,4 +7,9 @@ case $1 in
   gemma) set -- "$2" "$3" -m gemma/raw-04a43a22e8d2 --mmproj gemma/raw-731199e016ec ;;
 esac
 port=$1; threads=$2; shift 2
-exec env LD_LIBRARY_PATH=llamaenv/lib llamaenv/bin/llama-server "$@" --host 127.0.0.1 --port "$port" -t "$threads" -c 12288 -np 1 --no-webui 2>/dev/null
+# A llama.cpp build made for this processor (cmake -DGGML_NATIVE=ON) is used if there is one.
+# It writes over three times faster than the packaged build, which has to run on any processor.
+server=llama-native/llama-server
+[ -x "$server" ] || server=llamaenv/bin/llama-server
+# -cram: megabytes for remembering earlier prompts; the default of 8192 is more than a small machine can spare
+exec env LD_LIBRARY_PATH=llamaenv/lib "$server" "$@" --host 127.0.0.1 --port "$port" -t "$threads" -c 12288 -np 1 -cram 1024 --no-webui 2>/dev/null
