@@ -31,3 +31,43 @@ def test_bad_requests(web, body):
 
 def test_page(web):
     assert "<label>Question" in web.get("/").text
+
+
+def post(app, body):
+    with TestClient(app) as c:
+        return c.post("/ask", content=body, headers={"Authorization": "Bearer key-1"})
+
+
+def app_with(reply):
+    return make_app(Core(Scripted(reply), [], Everyone(), ["Be brief."]), {"key-1": Caller("ana")})
+
+
+FINE = {"action": "answer", "output": "hi", "evidence": ["r1"]}
+
+
+@pytest.mark.parametrize("body", [b'{"question": 5}', b'{"question": "q", "limits": 3}',
+                                  b'{"question": "q", "schema": "text"}', b'{"question": "q", "schema": {"type": "nonsense"}}'])
+def test_more_bad_requests(body):
+    assert post(app_with([FINE]), body).status_code == 400
+
+
+@pytest.mark.parametrize("limits", ['{"steps": NaN, "cost_usd": NaN, "seconds": NaN}', '{"steps": 1000000}'])
+def test_limits_cannot_be_raised(limits):
+    never_done = {"action": "fetch", "source": "none", "input": ""}
+    r = post(app_with([never_done]), '{"question": "q", "limits": ' + limits + '}')
+    assert r.json()["reason"] == "stopped after 12 steps"
+
+
+def test_half_a_surrogate_pair_is_still_delivered():
+    r = post(app_with([{**FINE, "output": "a\ud800b"}]), b'{"question": "q"}')
+    assert r.status_code == 200 and r.json()["output"] == "a?b"
+
+
+def test_a_failure_tells_the_caller_nothing_private():
+    class Broken(Everyone):
+        def allowed(self, *a):
+            raise RuntimeError("password=hunter2")
+
+    app = make_app(Core(Scripted([FINE]), [type("S", (), {"name": "s"})()], Broken()), {"key-1": Caller("ana")})
+    r = post(app, b'{"question": "q"}')
+    assert r.status_code == 500 and r.json() == {"status": "error", "error": "the request could not be completed"}
