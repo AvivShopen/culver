@@ -68,6 +68,23 @@ it: 60 other questions about the company, with the same mix, and 60 public ones 
 works on the system does not read them. The marks stay the same. The first run stays failed, and because this is a
 second try, a pass is weaker evidence than a pass at the first try would have been.
 
+### Second run of claim 15, on the second set, 2026-12-30: failed
+
+Only the mark for the public questions was met (93.9%). The company's questions came out at 93.3% (95 needed, worst
+round 91.7%, 92 needed), 92.5% of the questions had the same verdict in every round (95 needed), and 4.0% of the
+answers were wrong but given as right (2 allowed). The 20 misses about the company had two main causes. In 11 the
+agent looked up what the request itself had stated, found nothing and refused. Another 8 were one question whose answer is
+in a document: the agent saw the title and did not open it.
+
+The core changed because of this. The model is now told that what a request states is given, and that a document whose
+title fits is to be read before answering. A code in an answer that was read nowhere is questioned once.
+
+A third set was then written by someone who had seen neither the mistakes nor the results: 30 new facts in two
+wordings each, and the last 30 public questions, asked in 6 rounds instead of 3, so that both parts weigh the same as
+before. That makes two marks stricter: one public question that is always wrong now counts 6 times, and only 4 of the
+90 questions may change their verdict. No public questions are left for a fourth set. A pass at the third try is
+weaker evidence again. This will be said wherever the result is given.
+
 ## Known limits of these tests
 
 - The company in claims 2, 3, 4 and 10 is invented, and the questions were written by the
@@ -130,3 +147,16 @@ reviewer's own attacks, and more that the authors of the fixes had not seen, wer
   claim: it went over in 84 of 200 runs, at worst to 9.9 times the limit. A finished step is not done again when a
   run is resumed: no model is asked again and nothing is paid twice. But where a source itself decides what a person
   may see, it is read once more, because only the source knows whether that access was lost.
+
+## Claim 7b broken and repaired, 2026-12-30
+
+To be faster, the core began to fetch several things at once. That broke claim 7b again, and the proof did not notice,
+because its models only fetched one thing at a time. A second independent reviewer found it: the total spent could be
+overwritten by an older one, so a run could pass its cost limit by one call; fetches that were finished and paid could
+be lost in a crash; and a reply that quoted the title of a document was still shown after access to it was lost, which
+touches claim 6b as well.
+
+All of it is fixed, and each finding has a test that fails on the code as it was. In the proof of 7b the models now
+fetch up to six things at once and repeat the titles they see: the old code shows 18 of 600 runs something the
+person had lost access to, the new code none. The overwritten total needs exact timing and does not show up in random
+runs; a test forces it. The proof of 6b now also reads what each source says about itself.
