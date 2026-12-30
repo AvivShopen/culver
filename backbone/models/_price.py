@@ -31,7 +31,8 @@ class Price:
         """How many tokens a reply may have, so that the call stays under this many dollars."""
         if most is None or not self.write:
             return self.longest_reply
-        tokens = min(self.longest_reply, int((most - self._request(system, transcript, schema)) * 1e6 / self.write))
+        room = (most - self._request(system, transcript, schema)) * 1e6 / self.write
+        tokens = min(self.longest_reply, int(room + 1e-6))  # without the addition, 700 can come out as 699.9999999
         if tokens < min(SHORTEST, self.longest_reply):
             raise Stop("limit", f"stopped at the cost limit: the ${most:.4f} that is left may not pay for another reply of the model")
         return tokens

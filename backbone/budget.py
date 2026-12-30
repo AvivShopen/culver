@@ -1,4 +1,5 @@
 """What a run may still spend, in time and in money. The limits hold for the whole run, however often it is resumed."""
+import threading
 import time
 
 ROUNDING = 1e-9  # dollars; adding up .03 and .07 does not give exactly .1
@@ -18,6 +19,7 @@ class Budget:
         self.note = note  # note(dollars, settle) tells the store, which answers with the total if it knows one
         self.start, self.spent = time.monotonic(), 0.0
         self.dearest = {}  # the dearest call so far to each source and to the model
+        self.lock = threading.Lock()  # calls can run side by side
 
     def go_on_from(self, spent, seconds):
         self.spent, self.start = spent, self.start - seconds
@@ -40,10 +42,11 @@ class Budget:
         """Make a call that returns a value and its cost, unless its most does not fit any more."""
         if self.left() <= 0:
             raise Stop("limit", f"stopped after {self.limits.seconds} seconds")
-        if self.spent + most > self.limits.cost_usd + ROUNDING:
-            raise Stop("limit", f"stopped at the cost limit of ${self.limits.cost_usd}: ${self.spent:.4f} is spent "
-                                f"and the next step can cost up to ${most:.4f}")
-        self._count(most, settle=False)
+        with self.lock:
+            if self.spent + most > self.limits.cost_usd + ROUNDING:
+                raise Stop("limit", f"stopped at the cost limit of ${self.limits.cost_usd}: ${self.spent:.4f} is spent "
+                                    f"and the next step can cost up to ${most:.4f}")
+            self._count(most, settle=False)
         cost = most
         try:
             value, cost = call(*args)
@@ -53,8 +56,9 @@ class Budget:
             cost = most if said is None else said  # an error that does not say what it cost counts at its most
             raise
         finally:
-            self.dearest[name] = max(self.guess(name), cost)
-            self._count(cost - most, settle=True)
+            with self.lock:
+                self.dearest[name] = max(self.guess(name), cost)
+                self._count(cost - most, settle=True)
 
     def _count(self, dollars, settle):
         if dollars:

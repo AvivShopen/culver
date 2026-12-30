@@ -12,7 +12,7 @@ class Images:
         return [i for i in self.images if allow("read", {"type": "image", "id": i["id"]})]
 
     def describe(self, caller, allow):
-        return "Pictures. Input: the id, then | and what you want to know. Available:\n" + "\n".join(
+        return "Pictures. Input: the id, then | and everything you want to know. Available:\n" + "\n".join(
             f"- {i['id']}: {i['title']}" for i in self._open(allow))
 
     def most(self, caller, text):

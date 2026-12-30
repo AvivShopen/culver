@@ -13,6 +13,7 @@ Whatever costs money can also say beforehand what a call can cost at most:
   source.most(caller, text) -> dollars, or None if it cannot say
 A call that might pass the cost limit is not started. For a model or source that cannot say, the dearest call so far is
 the best guess, so its first call, or one that is dearer than all before, can still pass the limit: once, not again.
+Fetches that run side by side count as one call in this.
 """
 import hashlib
 import json
@@ -27,6 +28,7 @@ from .forms import BadForm, check_form, misfit, warm_up
 from .prompt import action_schema, opening, shown, system_text
 
 logger = logging.getLogger(__name__)
+AT_ONCE = 6  # fetches in one turn
 
 
 @dataclass(frozen=True)
@@ -116,24 +118,32 @@ def _digest(text):
     return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:12]
 
 
+class Job:
+    """A call in a thread of its own, so nobody has to go on waiting for it if it never returns."""
+
+    def __init__(self, fn, *args):
+        self.value = self.error = None
+        self.thread = threading.Thread(target=self._work, args=(fn, args), daemon=True)
+        self.thread.start()
+
+    def _work(self, fn, args):
+        try:
+            self.value = fn(*args)
+        except BaseException as e:
+            self.error = e
+
+    def wait(self, seconds=None):
+        self.thread.join(seconds)
+        if self.thread.is_alive():
+            raise OutOfTime()
+        if self.error is not None:
+            raise self.error
+        return self.value
+
+
 def within(seconds, fn, *args):
     """Call fn, but stop waiting when the time is up, even if fn never returns."""
-    box = {}
-
-    def work():
-        try:
-            box["value"] = fn(*args)
-        except BaseException as e:
-            box["error"] = e
-
-    t = threading.Thread(target=work, daemon=True)
-    t.start()
-    t.join(max(seconds, 0))
-    if t.is_alive():
-        raise OutOfTime()
-    if "error" in box:
-        raise box["error"]
-    return box["value"]
+    return Job(fn, *args).wait(max(seconds, 0))
 
 
 class Core:
@@ -246,7 +256,7 @@ class Run:
         act = self.next_action()
         kind = act.get("action") if isinstance(act, dict) else None
         if kind == "fetch":
-            return self.record(self.fetch(str(act.get("source", "")), str(act.get("input", ""))))
+            return self.fetch_all(act.get("fetches"), act)
         if kind == "refuse":
             raise Stop("refused", str(act.get("reason") or act.get("plan") or "")[:1000])
         status, problem = self.judge(act) if kind == "answer" else ("invalid", "that was not one of the actions fetch, answer or refuse")
@@ -284,6 +294,21 @@ class Run:
         if not isinstance(cited, list) or not cited or any(not isinstance(c, str) or c not in self.known for c in cited):
             return "unsupported", f"every answer must cite evidence ids you actually fetched. Known ids: {sorted(self.known)}"
         return "invalid", next((p for check in self.req.checks if (p := check(act.get("output")))), None)
+
+    def fetch_all(self, wanted, act):
+        """Everything the model asked for in one turn, side by side. Results keep the order in which they were asked for."""
+        if not isinstance(wanted, list) or not wanted:  # a model that is not held to the form may name a single one directly
+            wanted = [act]
+        wanted = [w if isinstance(w, dict) else {} for w in wanted[:min(AT_ONCE, self.limits.steps - len(self.steps))]]
+        jobs = [Job(self.fetch, str(w.get("source", "")), str(w.get("input", ""))) for w in wanted]
+        stop = None
+        for job in jobs:
+            try:
+                self.record(job.wait())
+            except Stop as e:  # what the others found is still worth keeping
+                stop = stop or e
+        if stop:
+            raise stop
 
     def fetch(self, name, text):
         """Look into a source. Returns a step to remember, together with what its outcome rests on."""

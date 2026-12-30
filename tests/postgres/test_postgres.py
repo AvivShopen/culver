@@ -214,3 +214,24 @@ def test_a_result_is_cut_and_says_so(company, allow):
     assert long.cut and [r["g"] for r in long.rows] == [1, 2, 3] and long.content.endswith("\n(more rows were left out)")
     huge = ask(db, who, "select repeat('x', 20000000) as x")
     assert huge.cut and huge.rows == [] and "too long" in huge.content and len(huge.content) < 300
+
+
+def test_the_description_shows_how_values_are_written_but_only_what_this_caller_may_see(db, allow):
+    ana, dia, eli = (db.describe(*allow(who)) for who in ("ana", "dia", "eli"))
+    assert "orders.region: 'north'\n" in ana and "orders.region: 'north', 'south', 'west'\n" in dia
+    assert "'south'" not in ana and "orders.region:" not in eli  # she sees no orders at all
+
+
+def test_the_description_never_lists_names(db, allow, company):
+    with psycopg.connect(company.ADMIN) as c:
+        names = [n for n, in c.execute("select name from customers union select employee from salaries union select name from products")]
+    assert not [n for n in names for who in ("dia", "eli") if f"'{n}'" in db.describe(*allow(who))]
+
+
+def test_no_examples_from_a_database_that_became_unsafe_or_is_slow(company, allow, change):
+    source = Postgres(company.READER, company.SECRET, open_tables=["products"])
+    with change("alter table orders disable row level security", "alter table orders enable row level security"):
+        text = source.describe(*allow("ana"))
+        assert "Values that occur" not in text and "orders(" in text
+    source.known.undescribed["pg_catalog", "pg_sleep_in_a_view"] = ["x"]  # a table that cannot be read
+    assert "Values that occur" not in source.describe(*allow("ana"))

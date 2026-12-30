@@ -10,6 +10,7 @@ import pytest
 from backbone.budget import Stop
 from backbone.core import Caller, Core, Limits, ModelError, Request
 from backbone.models import Claude, ClaudeCLI, OpenAICompatible, Scripted
+from backbone.models._price import Price
 from backbone.permissions import Everyone
 from tests.contracts import contract, model_contract
 
@@ -92,12 +93,20 @@ def test_a_reply_may_only_be_as_long_as_the_money_allows(chat_server):
         model.next("s", "t", {}, .002)
 
 
+def test_a_call_that_may_cost_its_most_is_never_cut_short():
+    """The sums are done with fractions that a computer rounds, so many sizes and prices are tried."""
+    for size in range(300):
+        for price in ((1.0, 5.0), (.1, .5), (.15, .6), (2.5, 10.0), (0, 3.0)):
+            sums = Price(price, 700)
+            assert sums.room(sums.most("s" * size, "t", {}), "s" * size, "t", {}) == 700
+
+
 def test_a_hosted_model_never_passes_the_cost_limit(chat_server):
     chat_server[0].usage = {"prompt_tokens": 2000, "completion_tokens": 700}  # as dear as it gets, and never a usable reply
     chat_server[0].text = "no"
     model = OpenAICompatible(chat_server[1], price=(1.0, 5.0))
-    result = Core(model, [], Everyone(), ["rule"]).handle(Request(Caller("a"), "q", limits=Limits(cost_usd=.02, steps=50, corrections=50)))
-    assert result.status == "limit" and .005 < result.cost_usd <= .02
+    result = Core(model, [], Everyone(), ["rule"]).handle(Request(Caller("a"), "q", limits=Limits(cost_usd=.05, steps=50, corrections=50)))
+    assert result.status == "limit" and .02 < result.cost_usd <= .05
 
 
 def test_errors_never_name_the_server(chat_server):

@@ -48,6 +48,23 @@ def test_a_model_that_knows_its_price_never_passes_the_limit(prices):
     assert all(given <= .1 for given in model.given)
 
 
+def test_fetches_side_by_side_share_the_money():
+    class Dear(Facts):
+        paid = 0
+
+        def most(self, caller, text):
+            return .04
+
+        def fetch(self, caller, text, allow):
+            time.sleep(.05)
+            Dear.paid += 1
+            return [Item(f"facts: {text}", "four", cost=.04)]
+
+    model = Scripted([{"action": "fetch", "fetches": [{"source": "facts", "input": t} for t in "abcd"]}])
+    r = ask(model, Dear(), cost_usd=.1)
+    assert (r.status, Dear.paid, r.cost_usd, len(r.steps)) == ("limit", 2, .08, 2)  # what was found is kept
+
+
 def test_a_model_that_does_not_know_its_price_passes_the_limit_at_most_once():
     class Unknown:
         spent, prices = 0.0, [.03, .03, .06, .1]

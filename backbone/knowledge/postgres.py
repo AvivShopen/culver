@@ -142,6 +142,20 @@ class _Known:
     signed: frozenset  # functions that ask for the signed claim
     problems: tuple  # reasons to refuse every query
     schema_text: str
+    undescribed: dict  # (schema, table) -> text columns without a comment
+
+
+def _short(schema, table):
+    return table if schema == "public" else f"{schema}.{table}"
+
+
+def _examples_of(schema, table, cols):
+    """The values of each column that takes only a few and repeats them, so names of people or customers do not show up."""
+    few = pgsql.SQL("""case when count(distinct {c}) <= 8 and count({c}) >= 3 * count(distinct {c})
+                       then array_agg(distinct left({c}, 40)) filter (where {c} <> '') end""")
+    cols, comma = [pgsql.Identifier(c) for c in cols], pgsql.SQL(", ")
+    return pgsql.SQL("select {values} from (select {cols} from {table} limit 500) t").format(
+        values=comma.join(few.format(c=c) for c in cols), cols=comma.join(cols), table=pgsql.Identifier(schema, table))
 
 
 class Postgres:
@@ -193,7 +207,7 @@ class Postgres:
         problems = self._login_problems(c) if self.guarded else []
         for p in problems + (self._table_problems(c, internals, signed, self.open_tables) if self.guarded else []):
             logger.error("source %s is not safe: %s", self.name, p)
-        self.known = _Known(time.monotonic(), fingerprint, internals, signed, tuple(problems), self._schema(c))
+        self.known = _Known(time.monotonic(), fingerprint, internals, signed, tuple(problems), *self._schema(c))
         return self.known
 
     def _functions(self, c):
@@ -254,18 +268,43 @@ class Postgres:
               and a.attnum > 0 and not a.attisdropped and has_column_privilege(c.oid, a.attnum, 'select')
               and has_schema_privilege(n.oid, 'usage')
             order by 1, 2, a.attnum""").fetchall()
-        tables = {}
+        tables, undescribed = {}, {}
         for ns, t, col, typ, note in rows:
-            tables.setdefault(t if ns == "public" else f"{ns}.{t}", []).append(f"{col} {typ}" + (f" -- {note}" if note else ""))
-        return "\n".join(f"{t}(\n  " + ",\n  ".join(c) + ")" for t, c in tables.items())
+            tables.setdefault(_short(ns, t), []).append(f"{col} {typ}" + (f" -- {note}" if note else ""))
+            if not note and typ.startswith(("text", "character")):
+                undescribed.setdefault((ns, t), []).append(col)
+        return "\n".join(f"{t}(\n  " + ",\n  ".join(c) + ")" for t, c in tables.items()), undescribed
 
     @property
     def schema_text(self):
         return self.known.schema_text
 
     def describe(self, caller, allow):
-        return (f"A PostgreSQL database. Input: one SELECT statement. At most {self.max_rows} rows come back.\n"
-                f"You only see rows this caller may see.\n{self.schema_text}\n{self.notes}")
+        return f"""A PostgreSQL database. Input: one SELECT statement. At most {self.max_rows} rows come back.
+Let the database do all counting, adding and ranking: never add up rows yourself.
+Join the tables you need, so that one statement brings every column you need.
+You only see rows this caller may see.
+{self.schema_text}
+{self._examples(caller)}{self.notes}"""
+
+    def _examples(self, caller):
+        """How values are written in text columns that nobody has described: without it, a model has to guess whether a
+        region is called S or south, and a wrong guess finds nothing. Read as this caller, so it shows nothing new."""
+        tables = list(self.known.undescribed.items())[:30]
+        if not tables:
+            return ""
+
+        def look(c):
+            self._become(c, caller, .1)
+            return [c.execute(_examples_of(*table, cols)).fetchone() for table, cols in tables]
+
+        try:
+            found = self._read(look)
+        except (SourceError, psycopg.Error):  # it is only a help; the query itself will tell what is wrong
+            return ""
+        lines = [f"{_short(*table)}.{col}: {', '.join(map(repr, values))}"
+                 for (table, cols), row in zip(tables, found, strict=True) for col, values in zip(cols, row, strict=True) if values]
+        return "Values that occur, as they are written:\n" + "\n".join(lines) + "\n" if lines else ""
 
     def sign(self, caller):
         body = base64.b64encode(json.dumps({**caller.claims, "id": caller.id, "exp": time.time() + 60}).encode()).decode()
@@ -287,22 +326,7 @@ class Postgres:
         if "\x00" in query:
             raise SourceError("a query cannot contain a zero character")
         try:
-            with psycopg.connect(self.dsn) as c:
-                c.read_only = True
-                known = self.known
-                if known.problems or time.monotonic() - known.at > self.recheck:
-                    known = self._check(c)
-                self._refuse_unsafe(known.problems)
-                self._refuse_internals(query, known)
-                cols, rows = self._run(c, caller, query)
-                # Looked at after the query, so nothing that changed before or while it ran goes unnoticed.
-                if self.guarded:
-                    if c.execute(FINGERPRINT).fetchone()[0] != known.fingerprint:
-                        known = self._check(c)
-                        self._refuse_unsafe(known.problems)
-                        self._refuse_internals(query, known)
-                    self._refuse_unsafe(self._table_problems(c, known.internals, known.signed, self.open_tables, touched=True))
-                c.rollback()  # so nothing a query did stays behind
+            cols, rows = self._read(lambda c: self._run(c, caller, query), query)
         except psycopg.Error as e:
             raise self._explain(e) from None
         short = [r[1:] for r in rows if r[0]]
@@ -313,10 +337,33 @@ class Postgres:
             body += "\n(the result is too long: ask for fewer or shorter columns, such as left(column, 500))"
         return [Item(f"{self.name}: {query}", body + ("\n(more rows were left out)" if cut else ""), data, cut=cut)]
 
-    def _run(self, c, caller, query):
-        c.execute("select set_config('statement_timeout', %s, true)", [f"{int(self.seconds * 1000)}"])
+    def _read(self, work, query=""):
+        """Let work(connection) read in a transaction that leaves nothing behind, if the setup is safe before and after."""
+        with psycopg.connect(self.dsn) as c:
+            c.read_only = True
+            known = self.known
+            if known.problems or time.monotonic() - known.at > self.recheck:
+                known = self._check(c)
+            self._refuse_unsafe(known.problems)
+            self._refuse_internals(query, known)
+            found = work(c)
+            # Looked at after the query, so nothing that changed before or while it ran goes unnoticed.
+            if self.guarded:
+                if c.execute(FINGERPRINT).fetchone()[0] != known.fingerprint:
+                    known = self._check(c)
+                    self._refuse_unsafe(known.problems)
+                    self._refuse_internals(query, known)
+                self._refuse_unsafe(self._table_problems(c, known.internals, known.signed, self.open_tables, touched=True))
+            c.rollback()  # so nothing a query did stays behind
+        return found
+
+    def _become(self, c, caller, seconds):
+        c.execute("select set_config('statement_timeout', %s, true)", [f"{int(seconds * 1000)}"])
         if self.secret:
             c.execute("select set_config('app.caller', %s, true)", [self.sign(caller)])
+
+    def _run(self, c, caller, query):
+        self._become(c, caller, self.seconds)
         # A server-side cursor accepts exactly one SELECT: no second statement, no writes. The query must stand
         # on its own first, so it cannot close the bracket it is put in below.
         with c.cursor(name="alone") as cur:

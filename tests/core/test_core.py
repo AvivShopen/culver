@@ -188,3 +188,45 @@ def test_one_very_long_line_says_what_is_missing():
 def test_the_model_is_told_when_the_source_left_something_out():
     assert "NOT COMPLETE" in shown_to_the_model(Item("facts: x", "row 1", cut=True), 100)
     assert "NOT COMPLETE" not in shown_to_the_model(Item("facts: x", "row 1"), 100)
+
+
+class Slow(Facts):
+    """Each look takes a moment, and notes how many looks were under way at the same time."""
+    now = peak = 0
+
+    def fetch(self, caller, text, allow):
+        with LOCK:
+            Slow.now += 1
+            Slow.peak = max(Slow.peak, Slow.now)
+        time.sleep(.1 if text == "slow" else .05)
+        with LOCK:
+            Slow.now -= 1
+        return super().fetch(caller, text, allow) if text == "bad" else [Item(f"facts: {text}", f"about {text}")]
+
+
+LOCK = threading.Lock()
+
+
+def several(*texts):
+    return {"action": "fetch", "fetches": [{"source": "facts", "input": t} for t in texts]}
+
+
+def test_several_fetches_in_one_turn_run_side_by_side_and_keep_their_order():
+    seen = []
+    script = Scripted(lambda calls, system, transcript: seen.append(transcript) or (
+        several("slow", "b", "bad") if calls == 1 else {"action": "answer", "output": "x", "evidence": ["e1", "e2"]}))
+    r = Core(script, [Slow()], Everyone()).handle(Request(Caller("ana"), "q"))
+    assert Slow.peak == 3 and [e["ref"] for e in r.evidence] == ["facts: slow", "facts: b"]
+    assert "[e1] facts: slow" in seen[1] and "[e2] facts: b" in seen[1] and "PROBLEM: no" in seen[1]
+    assert len(r.steps) == 3 and r.model_calls == 2
+
+
+def test_fetches_side_by_side_count_as_steps():
+    r = run([several(*"abc"), several(*"defgh"), several("i")], steps=5)
+    assert r.status == "limit" and len(r.steps) == 5
+
+
+@pytest.mark.parametrize("fetches", [[], None, "x", [None], [{"source": 1}], {"source": "facts"}])
+def test_a_list_of_fetches_that_makes_no_sense_is_a_problem_not_a_crash(fetches):
+    r = run([{"action": "fetch", "fetches": fetches}, {"action": "refuse", "reason": "no"}])
+    assert r.status == "refused" and "no source called" in r.steps[0]["problem"]
