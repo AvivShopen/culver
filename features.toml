@@ -36,6 +36,10 @@ files = ["backbone/runs.py"]
 [features.channels]
 files = ["backbone/channels/"]
 
+[features.gate]
+# The scripts that decide whether speed and accuracy are good enough. A mistake there would make every result worthless.
+files = ["proofs/p14_speed.py", "proofs/p15_accuracy.py", "proofs/gate_questions.py"]
+
 [features.checks]
 files = ["scripts/check.py", ".github/workflows/checks.yml"]
 contracts = true

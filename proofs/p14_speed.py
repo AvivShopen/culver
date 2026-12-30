@@ -23,7 +23,8 @@ How it is measured, decided before the first run:
   number 95 * n / 100, rounded up. For 60 requests that is the 57th.
 - Its range comes from drawing the questions anew 2,000 times. With 200 requests only 10 lie above the p95, so the
   p95 itself is uncertain, and this shows how much.
-- Every request counts with the time it took, also when it failed, crashed or ran out of time. How many did is reported.
+- For the marks, a request that failed, crashed or ran out of time counts as slower than any limit, so failing fast never
+  looks like being fast. The other figures show the time it really took, and how many failed.
 - A round's p95 and "p95 grows" are taken over all questions, whether they need one source or several.
 - Our own share is the time of a request during which no call to the AI was under way. It is judged on the requests
   sent one at a time, like the first marks, and also reported for 20 at once.
@@ -34,6 +35,7 @@ import copy
 import hashlib
 import inspect
 import json
+import math
 import os
 import platform
 import random
@@ -420,8 +422,12 @@ def split(requests, value=seconds):
     return {name: figures(group, value) for name, group in groups.items() if group}
 
 
+def failed(request):
+    return request["status"] not in ("answered", "refused")
+
+
 def failures(requests):
-    return dict(Counter(r["status"] for r in requests if r["status"] not in ("answered", "refused")))
+    return dict(Counter(r["status"] for r in requests if failed(r)))
 
 
 def calls_to_ai(requests):
@@ -437,8 +443,8 @@ def calls_to_ai(requests):
 
 def marks(company, load, saved):
     """The pass marks of claim 14, word for word. A mark without measurements is not met."""
-    p95 = lambda requests, value=seconds: within_share([value(r) for r in requests], 95) if requests else None
-    ratio = lambda a, b: a / b if a is not None and b else None
+    p95 = lambda requests, value=seconds: within_share([math.inf if failed(r) else value(r) for r in requests], 95) if requests else None
+    ratio = lambda a, b: math.inf if a == math.inf else a / b if a is not None and b else None
     rounds = [p95([r for r in company if r["round"] == n]) for n in sorted({r["round"] for r in company})]
     measured = [
         ("p95 of questions that need one source, seconds", 5, p95([r for r in company if r["sources"] == 1])),
@@ -448,7 +454,13 @@ def marks(company, load, saved):
         ("p95 of saved answers, seconds", 0.2, p95(saved)),
         ("p95 of our own share, seconds", 0.1, p95(company, own_seconds)),
     ]
-    return [{"mark": text, "at_most": limit, "measured": value, "met": value is not None and value <= limit} for text, limit, value in measured]
+    # JSON has no infinity, so a p95 that falls on a failed request is written as text
+    return [{"mark": text, "at_most": limit, "measured": "a failed request" if value == math.inf else value, "met": value is not None and value <= limit}
+            for text, limit, value in measured]
+
+
+def shown(value):
+    return "not measured" if value is None else value if isinstance(value, str) else format(value, ".3g")
 
 
 def result(run):
@@ -476,9 +488,9 @@ def result(run):
         notes.append("not proven, measured through the command line")
     if missing:
         notes.append(f"not finished, missing {missing}")
-    marked = "; ".join(f"{m['mark']}: {'not measured' if m['measured'] is None else format(m['measured'], '.3g')} (at most {m['at_most']}, {'met' if m['met'] else 'not met'})" for m in judged)
-    failed = sum(sum(failures(r).values()) for r in (company, load))
-    return passed, f"{'; '.join([*notes, marked])}; {failed} of {len(company) + len(load)} requests failed; run: {run}", details
+    marked = "; ".join(f"{m['mark']}: {shown(m['measured'])} (at most {m['at_most']}, {'met' if m['met'] else 'not met'})" for m in judged)
+    how_many = sum(map(failed, company + load))
+    return passed, f"{'; '.join([*notes, marked])}; {how_many} of {len(company) + len(load)} requests failed; run: {run}", details
 
 
 def show(details):
