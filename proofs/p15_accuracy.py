@@ -4,11 +4,17 @@
     python -m proofs.p15_accuracy --through command --stop-at-usd 2     through the `claude` command
     python -m proofs.p15_accuracy --through service --stop-at-usd 2     straight to the AI service, needs ANTHROPIC_API_KEY
 
-The 60 company questions in proofs/gate_questions.py are asked in 5 rounds, then 60 questions from the public set of
-claim 9 in 3 rounds: drawn anew, without the 60 that claim 9 used. The public set must be in the cache folder, see
-proofs/p9_public_questions.py. Every request is saved, and the same command goes on where a stopped run was. Claim 14
-reads its requests from the same file, if they were sent one at a time. To save time, `--at-once 4` sends a few at
-once and keeps them in a file of their own.
+The 60 company questions are asked in 5 rounds, then 60 questions from the public set of claim 9 in 3 rounds: drawn
+anew, without any that an earlier draw used, or all that are left if those are fewer. The public set must be in the
+cache folder, see proofs/p9_public_questions.py.
+
+There are two sets of questions, chosen with `--questions`. The first is used up: it was run once and its mistakes
+have been read, so a good result with it proves nothing any more. The second is the default. Each set has company
+questions (proofs/gate_questions.py and proofs/gate_questions_2.py) and a public draw of its own.
+
+Every request is saved, and the same command goes on where a stopped run was. Claim 14 reads its requests from the
+same file, if they were sent one at a time. To save time, `--at-once 4` sends a few at once and keeps them in a file of
+their own.
 
 How it is counted, decided before the first run:
 - The verdict on an answer is right or wrong. A refusal is right only for the questions about things the company has no
@@ -27,21 +33,24 @@ from backbone.knowledge import Postgres
 from backbone.permissions import Everyone
 from proofs import p9_public_questions as public_set
 from proofs.company import sources, start_service
-from proofs.gate_questions import FACTS, check, plain
+from proofs.gate_questions import check, plain
 from proofs.live import admin
-from proofs.p14_speed import ROUNDS, Ask, arguments, company_asks, company_core, only_one, open_run, prepare, send
+from proofs.p14_speed import QUESTION_SETS, ROUNDS, Ask, arguments, company_asks, company_core, only_one, open_run, prepare, send
 from proofs.report import report
 
-SEED, HOW_MANY, PUBLIC_ROUNDS = 15, 60, 3
+SEEDS, HOW_MANY, PUBLIC_ROUNDS = {1: 15, 2: 16}, 60, 3
 
 
 # --- the public set ---------------------------------------------------------------------------------------------
 
-def draw():
-    used = {(c["db_name"], c["question"]) for c in public_set.draw()}
+def draw(questions):
+    """The public questions of one set, drawn from those that neither claim 9 nor an earlier set has used. All that are
+    left, if those are fewer."""
+    earlier = [*public_set.draw(), *(c for n in SEEDS if n < questions for c in draw(n))]
+    used = {(c["db_name"], c["question"]) for c in earlier}
     with open(public_set.QUESTIONS, newline="") as f:
         fresh = [c for c in csv.DictReader(f) if (c["db_name"], c["question"]) not in used]
-    return random.Random(SEED).sample(fresh, HOW_MANY)
+    return random.Random(SEEDS[questions]).sample(fresh, min(HOW_MANY, len(fresh)))
 
 
 def public_verdict(case, compare, variants, result):
@@ -72,6 +81,20 @@ def public_sources(cases):
     names = sorted({c["db_name"] for c in cases})
     public_set.load(names)
     return {n: Postgres(public_set.login("reader", n), name="database", notes=public_set.column_notes(n), guarded=False) for n in names}
+
+
+def check_references(cases):
+    """Stop unless every reference query runs on our copy of the data: no answer could be right where it does not."""
+    _, variants = public_set.official_rules()
+    broken = []
+    for i, case in enumerate(cases, 1):
+        try:
+            for query in variants(case["query"]):
+                public_set.rows(query, case["db_name"])
+        except Exception as e:
+            broken.append(f"public {i} ({type(e).__name__})")
+    if broken:
+        raise SystemExit(f"the reference queries of these questions do not run on our copy of the data: {', '.join(broken)}")
 
 
 # --- numbers ----------------------------------------------------------------------------------------------------
@@ -144,8 +167,8 @@ def marks(company, public):
              "met": value is not None and (value >= limit if word == "at least" else value <= limit)} for text, word, limit, value in measured]
 
 
-def result(run):
-    """Everything claim 15 reports about a run: (passed, summary, details)."""
+def result(run, drawn=HOW_MANY):
+    """Everything claim 15 reports about a run: (passed, summary, details). drawn: how many public questions it has."""
     company, public = run.part("company"), run.part("public")
     judged = marks(company, public)
     details = {"run": {**run.about, "file": run.path.name}, "marks": judged, "cost": run.cost()}
@@ -161,10 +184,13 @@ def result(run):
         details["wordings_with_different_answers"] = wordings_differ(company)
     if public:  # any query that finds nothing matches these, so they prove less than the others
         details["public"]["right_on_empty_reference"] = sum(r["right"] and bool(r["reference_is_empty"]) for r in public)
-    wanted = {"company": ROUNDS * sum(len(f.wordings) for f in FACTS), "public": PUBLIC_ROUNDS * HOW_MANY}
+    wanted = {"company": ROUNDS * sum(len(f.wordings) for f in QUESTION_SETS[run.about["questions"]].FACTS), "public": PUBLIC_ROUNDS * drawn}
     missing = {name: wanted[name] - len(have) for name, have in (("company", company), ("public", public)) if len(have) != wanted[name]}
     text = "; ".join(f"{m['mark']}: {'not measured' if m['measured'] is None else format(m['measured'], '.1%')} ({m['limit']}, {'met' if m['met'] else 'not met'})" for m in judged)
-    return not missing and all(m["met"] for m in judged), (f"not finished, missing {missing}; " if missing else "") + f"{text}; run: {run}", details
+    notes = [f"not finished, missing {missing}"] if missing else []
+    if drawn < HOW_MANY:
+        notes.append(f"only {drawn} public questions were left to draw")
+    return not missing and all(m["met"] for m in judged), f"{'; '.join([*notes, text])}; run: {run}", details
 
 
 def show(details):
@@ -189,18 +215,19 @@ def main():
     lock = only_one()  # noqa: F841 (held until the end)
     public_set.check_files()
     with admin() as db:
-        check(db)
-    run, cases = open_run(args, args.at_once), draw()
-    company, public = company_asks("company"), public_asks(cases)
+        check(db, QUESTION_SETS[args.questions])
+    run, cases = open_run(args, args.at_once), draw(args.questions)
+    company, public = company_asks("company", QUESTION_SETS[args.questions].FACTS), public_asks(cases)
     if model := prepare(run, company + public, args):
         shared, databases = sources(None, start_service()), public_sources(cases)
+        check_references(cases)
         make_cores = lambda watch: {"company": company_core(shared, watch), **{n: Core(watch, [source], Everyone()) for n, source in databases.items()}}
         send(run, company, model, make_cores, args.at_once, args.stop_at_usd)
         send(run, public, model, make_cores, args.at_once, args.stop_at_usd)
-    passed, summary, details = result(run)
+    passed, summary, details = result(run, len(cases))
     show(details)
     print()
-    report("15", passed, summary, **details)
+    report("15", passed, summary, file=f"15_questions_{args.questions}", **details)
 
 
 if __name__ == "__main__":

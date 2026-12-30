@@ -16,7 +16,10 @@ claim says "sent straight to the AI service", so such a run never counts as pass
 
 What is sent: the 60 company questions of claim 15, one at a time in 5 rounds; the same 300 requests with 20 at once;
 then 1,000 runs of saved answers. Both claims read the requests sent one at a time from the same file. Every file
-holds one run: one connection, one model, one version of the code.
+holds one run: one set of questions, one connection, one model, one version of the code.
+
+There are two sets of questions, chosen with `--questions`. The first is used up: it was run once and its mistakes
+have been read, so a good result with it proves nothing any more. The second is the default.
 
 How it is measured, decided before the first run:
 - p95 is the shortest time within which at least 95 of 100 requests were done: with n requests, sorted by time, it is
@@ -55,13 +58,15 @@ from pathlib import Path
 from backbone.core import Core, Request, Result
 from backbone.models import Claude, Scripted
 from backbone.runs import Saved
+from proofs import gate_questions, gate_questions_2
 from proofs.company import ADMIN, PEOPLE, RULES, permissions, sources, start_service
-from proofs.gate_questions import FACTS, check, is_right
+from proofs.gate_questions import check, is_right
 from proofs.live import CHEAP, admin
 from proofs.p8_saved import CASES, NoModel, reference
 from proofs.questions import STR, form
 from proofs.report import OUT, report
 
+QUESTION_SETS = {1: gate_questions, 2: gate_questions_2}
 ROUNDS, AT_ONCE, SAVED_RUNS = 5, 20, 1000
 PRICES = {CHEAP: (0.10, 0.50)}  # dollars per million tokens, in and out
 USUAL_COST = 0.0013  # dollars per request, from claims 2, 9 and 10
@@ -144,7 +149,7 @@ def waited(calls, began, ended):
 
 def code_version():
     """Changes when anything changes that could change an answer or its time."""
-    files = [*ROOT.glob("backbone/**/*.py"), *(ROOT / "proofs" / f for f in ("company.py", "gate_questions.py", "p9_public_questions.py"))]
+    files = [*ROOT.glob("backbone/**/*.py"), *(ROOT / "proofs" / f for f in ("company.py", "gate_questions.py", "gate_questions_2.py", "p9_public_questions.py"))]
     digest = hashlib.sha256()
     for path in sorted(files):
         digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0" + path.read_bytes())
@@ -153,7 +158,7 @@ def code_version():
 
 class Run:
     """One line per request, written as soon as it is done. The first line says what was tested, and the run only goes
-    on with exactly that, so two connections, models or versions can never end up in one file."""
+    on with exactly that, so two sets of questions, connections, models or versions can never end up in one file."""
 
     def __init__(self, path, **about):
         self.path, self.results = Path(path), []
@@ -192,7 +197,7 @@ class Run:
 
     def __str__(self):
         a = self.about
-        return f"{a['connection']}, {a['model']}, effort {a['effort']}, {a['at_once']} at a time, code {a['code']}, started {a['started']}, file {self.path.name}"
+        return f"question set {a['questions']}, {a['connection']}, {a['model']}, effort {a['effort']}, {a['at_once']} at a time, code {a['code']}, started {a['started']}, file {self.path.name}"
 
 
 def now():
@@ -207,6 +212,7 @@ def arguments(about):
     p = argparse.ArgumentParser(description=about.split("\n")[0])
     p.add_argument("--through", choices=CONNECTIONS, required=True, help="the AI service itself (needs ANTHROPIC_API_KEY) or the claude command")
     p.add_argument("--stop-at-usd", type=float, required=True, help="no request is sent that could bring the cost of the whole run above this")
+    p.add_argument("--questions", type=int, choices=QUESTION_SETS, default=max(QUESTION_SETS), help="which set of questions; set 1 is used up (default: %(default)s)")
     p.add_argument("--model", default=CHEAP)
     p.add_argument("--effort", help="how much the model may think, if the adapter has that setting")
     p.add_argument("--run", help="file for the raw results, to keep an earlier run or go on with one")
@@ -214,9 +220,9 @@ def arguments(about):
 
 
 def open_run(args, at_once=1):
-    name = f"claims_14_15_{args.through}" + (f"_{at_once}_at_once" if at_once > 1 else "") + ".jsonl"
+    name = f"claims_14_15_questions_{args.questions}_{args.through}" + (f"_{at_once}_at_once" if at_once > 1 else "") + ".jsonl"
     computer = f"{platform.system()} {platform.machine()}, {os.cpu_count()} processors, Python {platform.python_version()}"
-    return Run(args.run or os.path.join(OUT, name), connection=CONNECTIONS[args.through], model=args.model, effort=args.effort or "as the model has it",
+    return Run(args.run or os.path.join(OUT, name), questions=args.questions, connection=CONNECTIONS[args.through], model=args.model, effort=args.effort or "as the model has it",
                at_once=at_once, code=code_version(), computer=computer)
 
 
@@ -246,12 +252,12 @@ def company_verdict(fact, question, result):
     return {"question": question, "fact": fact.id, "sources": fact.sources, "want": fact.answer, "right": is_right(fact, result)}
 
 
-def company_asks(part):
+def company_asks(part, facts):
     """Every question once per round, each round in an order of its own that is the same in every run."""
     asks = []
     for n in range(1, ROUNDS + 1):
         one_round = [Ask(part, n, f"{fact.id} / {i}", "company", Request(PEOPLE[fact.who], words, fact.form), partial(company_verdict, fact, words))
-                     for fact in FACTS for i, words in enumerate(fact.wordings, 1)]
+                     for fact in facts for i, words in enumerate(fact.wordings, 1)]
         random.Random(f"{part} {n}").shuffle(one_round)
         asks += one_round
     return asks
@@ -467,7 +473,7 @@ def result(run):
     """Everything claim 14 reports about a run: (passed, summary, details)."""
     company, load, saved, public = (run.part(p) for p in ("company", "load", "saved", "public"))
     judged = marks(company, load, saved)
-    questions = sum(len(f.wordings) for f in FACTS)
+    questions = sum(len(f.wordings) for f in QUESTION_SETS[run.about["questions"]].FACTS)
     missing = {name: want - len(have) for name, want, have in (("one at a time", ROUNDS * questions, company), ("20 at once", ROUNDS * questions, load), ("saved answers", SAVED_RUNS, saved))
                if len(have) != want}
     direct = run.about["connection"] == CONNECTIONS["service"]
@@ -516,9 +522,9 @@ def main():
     args = p.parse_args()
     lock = only_one()  # noqa: F841 (held until the end)
     with admin() as db:
-        check(db)
-    run = open_run(args)
-    one_at_a_time, load = company_asks("company"), [] if args.no_load else company_asks("load")
+        check(db, QUESTION_SETS[args.questions])
+    run, facts = open_run(args), QUESTION_SETS[args.questions].FACTS
+    one_at_a_time, load = company_asks("company", facts), [] if args.no_load else company_asks("load", facts)
     model, shared = prepare(run, one_at_a_time + load, args), sources(None, start_service())
     if model:
         make_cores = lambda watch: {"company": company_core(shared, watch)}
@@ -528,7 +534,7 @@ def main():
     passed, summary, details = result(run)
     show(details)
     print()
-    report("14", passed, summary, **details)
+    report("14", passed, summary, file=f"14_questions_{args.questions}", **details)
 
 
 if __name__ == "__main__":
