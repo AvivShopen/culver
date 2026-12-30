@@ -1,8 +1,8 @@
 {
  "claim": "7b",
  "passed": true,
- "summary": "limits {'steps': ('limit', True, 9), 'cost': ('limit', True, 0.09), 'time': ('limit', True, 1.0), 'hanging model': ('limit', True, 1.0)}; 15 runs killed (9 in the middle), 15 finished after resuming, 0 finished steps repeated; another person can resume the run: False",
- "when": "2026-12-30T16:26:14+00:00",
+ "summary": "limits {'steps': ('limit', True, 9), 'cost': ('limit', True, 0.09), 'time': ('limit', True, 1.0), 'hanging model': ('limit', True, 1.0)}; 15 runs killed (11 in the middle), 15 finished after resuming, 0 finished steps repeated; another person can resume the run: False",
+ "when": "2026-12-30T16:41:09+00:00",
  "limits": {
   "steps": [
    "limit",
@@ -27,32 +27,27 @@
  },
  "trials": [
   {
+   "killed_after": 3,
+   "finished": true,
+   "repeated": []
+  },
+  {
+   "killed_after": 6,
+   "finished": true,
+   "repeated": []
+  },
+  {
    "killed_after": 4,
    "finished": true,
    "repeated": []
   },
   {
-   "killed_after": 7,
+   "killed_after": 6,
    "finished": true,
    "repeated": []
   },
   {
-   "killed_after": 5,
-   "finished": true,
-   "repeated": []
-  },
-  {
-   "killed_after": 8,
-   "finished": true,
-   "repeated": []
-  },
-  {
-   "killed_after": 8,
-   "finished": true,
-   "repeated": []
-  },
-  {
-   "killed_after": 2,
+   "killed_after": 6,
    "finished": true,
    "repeated": []
   },
@@ -62,12 +57,17 @@
    "repeated": []
   },
   {
+   "killed_after": 0,
+   "finished": true,
+   "repeated": []
+  },
+  {
    "killed_after": 8,
    "finished": true,
    "repeated": []
   },
   {
-   "killed_after": 4,
+   "killed_after": 3,
    "finished": true,
    "repeated": []
   },
@@ -82,7 +82,7 @@
    "repeated": []
   },
   {
-   "killed_after": 6,
+   "killed_after": 4,
    "finished": true,
    "repeated": []
   },
@@ -97,7 +97,7 @@
    "repeated": []
   },
   {
-   "killed_after": 8,
+   "killed_after": 7,
    "finished": true,
    "repeated": []
   }

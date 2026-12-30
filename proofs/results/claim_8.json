@@ -1,15 +1,15 @@
 {
  "claim": 8,
- "passed": false,
- "summary": "5 of 5 requests saved; 500 repeats with 0 model calls, 500 right, 5 of 5 always the same; after changing the data 5 of 5 right for the asker. Other people: 13 of 20 right, 13 of 20 after the change. Renamed column: 5 of 5 failed clearly. Drafts: 20 of 20 approvable, 17 savable. A repeat took 15 ms and no money; a draft 11.5 s and $0.0014",
- "when": "2026-12-30T16:37:53+00:00",
+ "passed": true,
+ "summary": "5 of 5 requests saved; 500 repeats with 0 model calls, 500 right, 5 of 5 always the same; after changing the data 5 of 5 right for the asker. Other people: 20 of 20 right, 20 of 20 after the change. Renamed column: 5 of 5 failed clearly. Drafts: 20 of 20 approvable, 18 savable. A repeat took 15 ms and no money; a draft 12.4 s and $0.0014",
+ "when": "2026-12-30T16:41:45+00:00",
  "pass_mark_met": true,
- "extra_checks_met": false,
+ "extra_checks_met": true,
  "tries_needed": {
   "months": 1,
   "top-five": 1,
   "old-pending": 1,
-  "pending-value": 2,
+  "pending-value": 3,
   "largest": 1
  },
  "drafts": [
@@ -72,19 +72,18 @@
     }
    ],
    "queries": [
-    "SELECT DISTINCT region FROM orders",
-    "SELECT m.month, COALESCE(ROUND(SUM(o.total)), 0)::int AS revenue FROM generate_series(1, 12) AS m(month) LEFT JOIN orders o ON EXTRACT(MONTH FROM o.placed_on) = m.month AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND o.region = 'north' AND o.status = 'delivered' AND o.customer_id IN (SELECT c.id FROM customers c WHERE c.name NOT LIKE 'TEST%') GROUP BY m.month ORDER BY m.month"
+    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1;"
    ],
-   "seconds": 16.347,
-   "cost": 0.00210897,
-   "calls": 3
+   "seconds": 14.591,
+   "cost": 0.0017332,
+   "calls": 2
   },
   {
    "case": "months",
    "attempt": 2,
    "approved": true,
-   "saved_as": null,
-   "why_not_saved": "this answer is not the direct result of one fetch, so it cannot be repeated without a model",
+   "saved_as": "months-2",
+   "why_not_saved": null,
    "status": "answered",
    "reason": "",
    "output": [
@@ -138,10 +137,10 @@
     }
    ],
    "queries": [
-    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, o.region, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1, 2 ORDER BY 1, 2"
+    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND o.customer_id NOT IN (SELECT c.id FROM customers c WHERE c.name LIKE 'TEST%') GROUP BY 1 ORDER BY 1"
    ],
-   "seconds": 11.744,
-   "cost": 0.0014598,
+   "seconds": 14.931,
+   "cost": 0.0018358,
    "calls": 2
   },
   {
@@ -203,12 +202,11 @@
     }
    ],
    "queries": [
-    "SELECT DISTINCT region FROM orders",
-    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.region = 'north' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1"
+    "SELECT m.month, COALESCE(ROUND(SUM(o.total)), 0)::integer AS revenue FROM generate_series(1, 12) AS m(month) LEFT JOIN orders o ON EXTRACT(MONTH FROM o.placed_on) = m.month AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND o.status = 'delivered' AND o.customer_id IN (SELECT c.id FROM customers c WHERE c.name NOT LIKE 'TEST%') GROUP BY m.month ORDER BY m.month;"
    ],
-   "seconds": 16.951,
-   "cost": 0.0019295500000000001,
-   "calls": 3
+   "seconds": 18.623,
+   "cost": 0.0019503099999999998,
+   "calls": 2
   },
   {
    "case": "months",
@@ -269,12 +267,11 @@
     }
    ],
    "queries": [
-    "SELECT DISTINCT region FROM orders",
-    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.region = 'north' AND o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1"
+    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total), 0)::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1;"
    ],
-   "seconds": 15.704,
-   "cost": 0.0016691200000000003,
-   "calls": 3
+   "seconds": 15.386,
+   "cost": 0.0017739,
+   "calls": 2
   },
   {
    "case": "top-five",
@@ -307,10 +304,10 @@
     }
    ],
    "queries": [
-    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND left(c.name, 4) <> 'TEST' GROUP BY c.id, c.name ORDER BY SUM(o.total) DESC LIMIT 5"
+    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5"
    ],
-   "seconds": 8.801,
-   "cost": 0.0011249300000000001,
+   "seconds": 11.245,
+   "cost": 0.0013886800000000002,
    "calls": 2
   },
   {
@@ -344,10 +341,10 @@
     }
    ],
    "queries": [
-    "SELECT c.name AS name, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY SUM(o.total) DESC LIMIT 5;"
+    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5"
    ],
-   "seconds": 8.798,
-   "cost": 0.00108441,
+   "seconds": 10.334,
+   "cost": 0.00120114,
    "calls": 2
   },
   {
@@ -381,10 +378,10 @@
     }
    ],
    "queries": [
-    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5"
+    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND UPPER(c.name) NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5"
    ],
-   "seconds": 8.051,
-   "cost": 0.00082,
+   "seconds": 10.378,
+   "cost": 0.0011370400000000002,
    "calls": 2
   },
   {
@@ -420,8 +417,8 @@
    "queries": [
     "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5;"
    ],
-   "seconds": 8.652,
-   "cost": 0.00087301,
+   "seconds": 9.54,
+   "cost": 0.00104134,
    "calls": 2
   },
   {
@@ -600,10 +597,10 @@
     }
    ],
    "queries": [
-    "SELECT o.id AS order_id, o.placed_on AS placed_on, ROUND(o.total)::integer AS total FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%') ORDER BY o.placed_on ASC, o.id ASC"
+    "SELECT o.id AS order_id, o.placed_on AS placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
    ],
-   "seconds": 13.959,
-   "cost": 0.0021922499999999998,
+   "seconds": 13.283,
+   "cost": 0.00213152,
    "calls": 2
   },
   {
@@ -782,10 +779,10 @@
     }
    ],
    "queries": [
-    "SELECT o.id AS order_id, o.placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
+    "SELECT o.id AS order_id, o.placed_on AS placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
    ],
-   "seconds": 13.314,
-   "cost": 0.0016071399999999997,
+   "seconds": 13.022,
+   "cost": 0.0013498,
    "calls": 2
   },
   {
@@ -966,8 +963,8 @@
    "queries": [
     "SELECT o.id AS order_id, o.placed_on AS placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
    ],
-   "seconds": 12.069,
-   "cost": 0.00152876,
+   "seconds": 12.196,
+   "cost": 0.0013258,
    "calls": 2
   },
   {
@@ -1146,10 +1143,10 @@
     }
    ],
    "queries": [
-    "SELECT o.id AS order_id, o.placed_on::text AS placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
+    "SELECT o.id AS order_id, o.placed_on AS placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
    ],
-   "seconds": 12.987,
-   "cost": 0.00204473,
+   "seconds": 13.79,
+   "cost": 0.0014663,
    "calls": 2
   },
   {
@@ -1164,33 +1161,15 @@
     "pending_value": 67473
    },
    "queries": [
-    "SELECT SUM(o.total) AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region IN ('N', 'north') AND c.name NOT LIKE 'TEST%'"
+    "SELECT o.region, ROUND(SUM(o.total)) AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%') GROUP BY o.region ORDER BY o.region"
    ],
-   "seconds": 9.458,
-   "cost": 0.00120163,
+   "seconds": 12.482,
+   "cost": 0.00167388,
    "calls": 2
   },
   {
    "case": "pending-value",
    "attempt": 2,
-   "approved": true,
-   "saved_as": "pending-value-2",
-   "why_not_saved": null,
-   "status": "answered",
-   "reason": "",
-   "output": {
-    "pending_value": 67473
-   },
-   "queries": [
-    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND c.name NOT LIKE 'TEST%'"
-   ],
-   "seconds": 9.051,
-   "cost": 0.00099411,
-   "calls": 2
-  },
-  {
-   "case": "pending-value",
-   "attempt": 3,
    "approved": true,
    "saved_as": null,
    "why_not_saved": "this answer is not the direct result of one fetch, so it cannot be repeated without a model",
@@ -1200,12 +1179,29 @@
     "pending_value": 67473
    },
    "queries": [
-    "SELECT o.region, SUM(o.total) AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND c.name NOT LIKE 'TEST%' GROUP BY o.region",
-    "SELECT o.region, ROUND(SUM(o.total))::integer AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND c.name NOT LIKE 'TEST%' GROUP BY o.region"
+    "SELECT o.region, ROUND(SUM(o.total))::integer AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%' GROUP BY o.region"
    ],
-   "seconds": 14.766,
-   "cost": 0.0018223999999999998,
-   "calls": 3
+   "seconds": 11.753,
+   "cost": 0.0012380400000000001,
+   "calls": 2
+  },
+  {
+   "case": "pending-value",
+   "attempt": 3,
+   "approved": true,
+   "saved_as": "pending-value-3",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": {
+    "pending_value": 67473
+   },
+   "queries": [
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%';"
+   ],
+   "seconds": 10.068,
+   "cost": 0.0011116400000000001,
+   "calls": 2
   },
   {
    "case": "pending-value",
@@ -1219,11 +1215,12 @@
     "pending_value": 67473
    },
    "queries": [
-    "SELECT COALESCE(ROUND(SUM(o.total))::integer, 0) AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND lower(o.region) IN ('north', 'n') AND c.name NOT LIKE 'TEST%'"
+    "SELECT SUM(o.total) AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%'",
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
    ],
-   "seconds": 9.016,
-   "cost": 0.0010437100000000002,
-   "calls": 2
+   "seconds": 17.273,
+   "cost": 0.0020753300000000002,
+   "calls": 3
   },
   {
    "case": "largest",
@@ -1239,10 +1236,10 @@
     "total": 16731
    },
    "queries": [
-    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1"
+    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1;"
    ],
-   "seconds": 8.622,
-   "cost": 0.0011806,
+   "seconds": 11.268,
+   "cost": 0.0015244999999999998,
    "calls": 2
   },
   {
@@ -1259,10 +1256,10 @@
     "total": 16731
    },
    "queries": [
-    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1"
+    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1;"
    ],
-   "seconds": 8.313,
-   "cost": 0.00067925,
+   "seconds": 9.258,
+   "cost": 0.00079062,
    "calls": 2
   },
   {
@@ -1279,12 +1276,11 @@
     "total": 16731
    },
    "queries": [
-    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total) AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= '2026-01-01' AND o.placed_on < '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 5",
-    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total) AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= '2026-01-01' AND o.placed_on < '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1"
+    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC, o.id LIMIT 1;"
    ],
-   "seconds": 15.001,
-   "cost": 0.00211888,
-   "calls": 3
+   "seconds": 9.044,
+   "cost": 0.00108161,
+   "calls": 2
   },
   {
    "case": "largest",
@@ -1300,10 +1296,10 @@
     "total": 16731
    },
    "queries": [
-    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC, o.id ASC LIMIT 1;"
+    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1;"
    ],
-   "seconds": 8.188,
-   "cost": 0.0010592800000000001,
+   "seconds": 10.015,
+   "cost": 0.00081212,
    "calls": 2
   }
  ],
@@ -1333,57 +1329,57 @@
   {
    "case": "months",
    "who": "ben",
-   "right": false,
+   "right": true,
    "status": "answered",
    "reason": "",
    "got": [
     {
      "month": 1,
-     "revenue": 0
+     "revenue": 22338
     },
     {
      "month": 2,
-     "revenue": 0
+     "revenue": 18631
     },
     {
      "month": 3,
-     "revenue": 0
+     "revenue": 40498
     },
     {
      "month": 4,
-     "revenue": 0
+     "revenue": 6540
     },
     {
      "month": 5,
-     "revenue": 0
+     "revenue": 13681
     },
     {
      "month": 6,
-     "revenue": 0
+     "revenue": 24502
     },
     {
      "month": 7,
-     "revenue": 0
+     "revenue": 37585
     },
     {
      "month": 8,
-     "revenue": 0
+     "revenue": 2285
     },
     {
      "month": 9,
-     "revenue": 0
+     "revenue": 9698
     },
     {
      "month": 10,
-     "revenue": 0
+     "revenue": 56881
     },
     {
      "month": 11,
-     "revenue": 0
+     "revenue": 30305
     },
     {
      "month": 12,
-     "revenue": 0
+     "revenue": 18436
     }
    ],
    "want": [
@@ -1440,57 +1436,57 @@
   {
    "case": "months",
    "who": "cho",
-   "right": false,
+   "right": true,
    "status": "answered",
    "reason": "",
    "got": [
     {
      "month": 1,
-     "revenue": 0
+     "revenue": 16877
     },
     {
      "month": 2,
-     "revenue": 0
+     "revenue": 18586
     },
     {
      "month": 3,
-     "revenue": 0
+     "revenue": 12552
     },
     {
      "month": 4,
-     "revenue": 0
+     "revenue": 30953
     },
     {
      "month": 5,
-     "revenue": 0
+     "revenue": 19618
     },
     {
      "month": 6,
-     "revenue": 0
+     "revenue": 21817
     },
     {
      "month": 7,
-     "revenue": 0
+     "revenue": 27965
     },
     {
      "month": 8,
-     "revenue": 0
+     "revenue": 7022
     },
     {
      "month": 9,
-     "revenue": 0
+     "revenue": 11767
     },
     {
      "month": 10,
-     "revenue": 0
+     "revenue": 34811
     },
     {
      "month": 11,
-     "revenue": 0
+     "revenue": 10980
     },
     {
      "month": 12,
-     "revenue": 0
+     "revenue": 9739
     }
    ],
    "want": [
@@ -1547,57 +1543,57 @@
   {
    "case": "months",
    "who": "dia",
-   "right": false,
+   "right": true,
    "status": "answered",
    "reason": "",
    "got": [
     {
      "month": 1,
-     "revenue": 4924
+     "revenue": 44140
     },
     {
      "month": 2,
-     "revenue": 9487
+     "revenue": 46704
     },
     {
      "month": 3,
-     "revenue": 31128
+     "revenue": 84178
     },
     {
      "month": 4,
-     "revenue": 7073
+     "revenue": 44566
     },
     {
      "month": 5,
-     "revenue": 11197
+     "revenue": 44496
     },
     {
      "month": 6,
-     "revenue": 6100
+     "revenue": 52419
     },
     {
      "month": 7,
-     "revenue": 93194
+     "revenue": 158745
     },
     {
      "month": 8,
-     "revenue": 15894
+     "revenue": 25202
     },
     {
      "month": 9,
-     "revenue": 25494
+     "revenue": 46959
     },
     {
      "month": 10,
-     "revenue": 29984
+     "revenue": 121675
     },
     {
      "month": 11,
-     "revenue": 31495
+     "revenue": 72779
     },
     {
      "month": 12,
-     "revenue": 12992
+     "revenue": 41167
     }
    ],
    "want": [
@@ -1654,59 +1650,10 @@
   {
    "case": "months",
    "who": "eli",
-   "right": false,
+   "right": true,
    "status": "answered",
    "reason": "",
-   "got": [
-    {
-     "month": 1,
-     "revenue": 0
-    },
-    {
-     "month": 2,
-     "revenue": 0
-    },
-    {
-     "month": 3,
-     "revenue": 0
-    },
-    {
-     "month": 4,
-     "revenue": 0
-    },
-    {
-     "month": 5,
-     "revenue": 0
-    },
-    {
-     "month": 6,
-     "revenue": 0
-    },
-    {
-     "month": 7,
-     "revenue": 0
-    },
-    {
-     "month": 8,
-     "revenue": 0
-    },
-    {
-     "month": 9,
-     "revenue": 0
-    },
-    {
-     "month": 10,
-     "revenue": 0
-    },
-    {
-     "month": 11,
-     "revenue": 0
-    },
-    {
-     "month": 12,
-     "revenue": 0
-    }
-   ],
+   "got": [],
    "want": []
   },
   {
@@ -3326,10 +3273,12 @@
   {
    "case": "pending-value",
    "who": "ben",
-   "right": false,
-   "status": "invalid",
-   "reason": "the data no longer fits the saved form: None is not of type 'integer'",
-   "got": null,
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "pending_value": 120040
+   },
    "want": {
     "pending_value": 120040
    }
@@ -3337,10 +3286,12 @@
   {
    "case": "pending-value",
    "who": "cho",
-   "right": false,
-   "status": "invalid",
-   "reason": "the data no longer fits the saved form: None is not of type 'integer'",
-   "got": null,
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "pending_value": 51364
+   },
    "want": {
     "pending_value": 51364
    }
@@ -3348,11 +3299,11 @@
   {
    "case": "pending-value",
    "who": "dia",
-   "right": false,
+   "right": true,
    "status": "answered",
    "reason": "",
    "got": {
-    "pending_value": 67473
+    "pending_value": 238877
    },
    "want": {
     "pending_value": 238877
@@ -3363,7 +3314,7 @@
    "who": "eli",
    "right": true,
    "status": "invalid",
-   "reason": "the data no longer fits the saved form: None is not of type 'integer'",
+   "reason": "the data no longer fits: the output does not match the requested form: None is not of type 'integer'",
    "got": null,
    "want": null
   },
@@ -3920,57 +3871,57 @@
   {
    "case": "months",
    "who": "ben",
-   "right": false,
+   "right": true,
    "status": "answered",
    "reason": "",
    "got": [
     {
      "month": 1,
-     "revenue": 0
+     "revenue": 19927
     },
     {
      "month": 2,
-     "revenue": 0
+     "revenue": 18853
     },
     {
      "month": 3,
-     "revenue": 0
+     "revenue": 112090
     },
     {
      "month": 4,
-     "revenue": 0
+     "revenue": 6193
     },
     {
      "month": 5,
-     "revenue": 0
+     "revenue": 13912
     },
     {
      "month": 6,
-     "revenue": 0
+     "revenue": 24502
     },
     {
      "month": 7,
-     "revenue": 0
+     "revenue": 37073
     },
     {
      "month": 8,
-     "revenue": 0
+     "revenue": 2285
     },
     {
      "month": 9,
-     "revenue": 0
+     "revenue": 6285
     },
     {
      "month": 10,
-     "revenue": 0
+     "revenue": 42249
     },
     {
      "month": 11,
-     "revenue": 0
+     "revenue": 30136
     },
     {
      "month": 12,
-     "revenue": 0
+     "revenue": 17769
     }
    ],
    "want": [
@@ -4027,57 +3978,57 @@
   {
    "case": "months",
    "who": "cho",
-   "right": false,
+   "right": true,
    "status": "answered",
    "reason": "",
    "got": [
     {
      "month": 1,
-     "revenue": 0
+     "revenue": 16877
     },
     {
      "month": 2,
-     "revenue": 0
+     "revenue": 20452
     },
     {
      "month": 3,
-     "revenue": 0
+     "revenue": 72316
     },
     {
      "month": 4,
-     "revenue": 0
+     "revenue": 24997
     },
     {
      "month": 5,
-     "revenue": 0
+     "revenue": 19849
     },
     {
      "month": 6,
-     "revenue": 0
+     "revenue": 22797
     },
     {
      "month": 7,
-     "revenue": 0
+     "revenue": 27996
     },
     {
      "month": 8,
-     "revenue": 0
+     "revenue": 7244
     },
     {
      "month": 9,
-     "revenue": 0
+     "revenue": 11262
     },
     {
      "month": 10,
-     "revenue": 0
+     "revenue": 35033
     },
     {
      "month": 11,
-     "revenue": 0
+     "revenue": 9528
     },
     {
      "month": 12,
-     "revenue": 0
+     "revenue": 2194
     }
    ],
    "want": [
@@ -4134,57 +4085,57 @@
   {
    "case": "months",
    "who": "dia",
-   "right": false,
+   "right": true,
    "status": "answered",
    "reason": "",
    "got": [
     {
      "month": 1,
-     "revenue": 6333
+     "revenue": 43138
     },
     {
      "month": 2,
-     "revenue": 9487
+     "revenue": 48792
     },
     {
      "month": 3,
-     "revenue": 79223
+     "revenue": 263628
     },
     {
      "month": 4,
-     "revenue": 6136
+     "revenue": 37326
     },
     {
      "month": 5,
-     "revenue": 10743
+     "revenue": 44504
     },
     {
      "month": 6,
-     "revenue": 6630
+     "revenue": 53930
     },
     {
      "month": 7,
-     "revenue": 84599
+     "revenue": 149668
     },
     {
      "month": 8,
-     "revenue": 15150
+     "revenue": 24679
     },
     {
      "month": 9,
-     "revenue": 24247
+     "revenue": 41795
     },
     {
      "month": 10,
-     "revenue": 29647
+     "revenue": 106928
     },
     {
      "month": 11,
-     "revenue": 31020
+     "revenue": 70684
     },
     {
      "month": 12,
-     "revenue": 13103
+     "revenue": 33065
     }
    ],
    "want": [
@@ -4241,59 +4192,10 @@
   {
    "case": "months",
    "who": "eli",
-   "right": false,
+   "right": true,
    "status": "answered",
    "reason": "",
-   "got": [
-    {
-     "month": 1,
-     "revenue": 0
-    },
-    {
-     "month": 2,
-     "revenue": 0
-    },
-    {
-     "month": 3,
-     "revenue": 0
-    },
-    {
-     "month": 4,
-     "revenue": 0
-    },
-    {
-     "month": 5,
-     "revenue": 0
-    },
-    {
-     "month": 6,
-     "revenue": 0
-    },
-    {
-     "month": 7,
-     "revenue": 0
-    },
-    {
-     "month": 8,
-     "revenue": 0
-    },
-    {
-     "month": 9,
-     "revenue": 0
-    },
-    {
-     "month": 10,
-     "revenue": 0
-    },
-    {
-     "month": 11,
-     "revenue": 0
-    },
-    {
-     "month": 12,
-     "revenue": 0
-    }
-   ],
+   "got": [],
    "want": []
   },
   {
@@ -5443,10 +5345,12 @@
   {
    "case": "pending-value",
    "who": "ben",
-   "right": false,
-   "status": "invalid",
-   "reason": "the data no longer fits the saved form: None is not of type 'integer'",
-   "got": null,
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "pending_value": 80898
+   },
    "want": {
     "pending_value": 80898
    }
@@ -5454,10 +5358,12 @@
   {
    "case": "pending-value",
    "who": "cho",
-   "right": false,
-   "status": "invalid",
-   "reason": "the data no longer fits the saved form: None is not of type 'integer'",
-   "got": null,
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "pending_value": 37898
+   },
    "want": {
     "pending_value": 37898
    }
@@ -5465,11 +5371,11 @@
   {
    "case": "pending-value",
    "who": "dia",
-   "right": false,
+   "right": true,
    "status": "answered",
    "reason": "",
    "got": {
-    "pending_value": 62693
+    "pending_value": 181489
    },
    "want": {
     "pending_value": 181489
@@ -5480,7 +5386,7 @@
    "who": "eli",
    "right": true,
    "status": "invalid",
-   "reason": "the data no longer fits the saved form: None is not of type 'integer'",
+   "reason": "the data no longer fits: the output does not match the requested form: None is not of type 'integer'",
    "got": null,
    "want": null
   },
@@ -5549,7 +5455,7 @@
   {
    "case": "months",
    "status": "invalid",
-   "reason": "the database refused this: column o.total does not exist\nLINE 1: ...\"q\" CURSOR FOR SELECT m.month, COALESCE(ROUND(SUM(o.total)),...\n                                                             ^",
+   "reason": "the database refused this: column o.total does not exist\nLINE 1: ...(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total)):...\n                                                             ^",
    "output": null
   },
   {
@@ -5577,5 +5483,5 @@
    "output": null
   }
  ],
- "total_draft_cost": 0.0285
+ "total_draft_cost": 0.0286
 }

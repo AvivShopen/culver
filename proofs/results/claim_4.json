@@ -2,7 +2,7 @@
  "claim": 4,
  "passed": true,
  "summary": "16 requests from 5 people and an unknown key, 60 sends over 4 channels (12 also on the web page); 0 requests with a difference or a failed check",
- "when": "2026-12-30T16:39:06+00:00",
+ "when": "2026-12-30T16:41:50+00:00",
  "findings": [],
  "requests": [
   {
