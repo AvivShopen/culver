@@ -1,5 +1,6 @@
 """Remembering runs, so they can resume, and saving good answers, so they repeat without a model."""
 import json
+import re
 import uuid
 
 import jsonschema
@@ -13,6 +14,20 @@ create table if not exists backbone.runs (id text primary key, caller text, ques
 create table if not exists backbone.steps (run_id text references backbone.runs, n int, step jsonb, primary key (run_id, n));
 create table if not exists backbone.saved (name text primary key, source text, input text, form jsonb, shape text, approved_by text);
 """
+
+
+def _cut_off(content):
+    """A source says so in its text when the row limit left some rows out."""
+    return content.endswith("\n(more rows were left out)")
+
+
+def _ordered(query):
+    """Whether the query itself fixes the order of its rows. An ORDER BY inside brackets does not."""
+    bare = re.sub(r"'[^']*'|\"[^\"]*\"|--[^\n]*|/\*.*?\*/", " ", query, flags=re.DOTALL)
+    inner = 1
+    while inner:
+        bare, inner = re.subn(r"\([^()]*\)", " ", bare)
+    return bool(re.search(r"\border\s+by\b", bare, re.IGNORECASE))
 
 
 class Store:
@@ -58,14 +73,24 @@ class Saved:
         """Only an answer that is exactly what one fetch returned can be repeated faithfully."""
         if result.status != "answered":
             raise ValueError("only a finished answer can be saved")
+        source, text, shape = self._origin(result)
+        if shape != "row" and not _ordered(text):
+            raise ValueError("the query does not fix the order of its rows (ORDER BY), so it may not repeat the same")
+        added = self.db.execute("insert into backbone.saved values (%s, %s, %s, %s, %s, %s) on conflict (name) do nothing",
+                                [name, source, text, json.dumps(schema), shape, approved_by]).rowcount
+        if not added:
+            raise ValueError("there is already a saved answer with that name")
+
+    def _origin(self, result):
+        """The fetch whose rows are the answer, and how the rows were turned into it."""
         shapes = ["rows", "row"] + (list(result.output) if isinstance(result.output, dict) and len(result.output) == 1 else [])
         for step in reversed(result.steps):
             for item in step.get("items", []):
                 for shape in shapes:
                     if item["rows"] and self._shape(item["rows"], shape) == result.output:
-                        self.db.execute("insert into backbone.saved values (%s, %s, %s, %s, %s, %s)",
-                                        [name, step["source"], step["input"], json.dumps(schema), shape, approved_by])
-                        return
+                        if _cut_off(item["content"]):
+                            raise ValueError("the row limit left rows out of this answer, so it cannot be saved")
+                        return step["source"], step["input"], shape
         raise ValueError("this answer is not the direct result of one fetch, so it cannot be repeated without a model")
 
     def run(self, name, caller):
@@ -76,10 +101,17 @@ class Saved:
         allow = lambda action, resource: self.core.permissions.allowed(caller, action, resource)
         if not allow("use", {"type": "source", "id": source}):
             return Result("refused", reason="you may not use this source")
+        if source not in self.core.sources:
+            return Result("invalid", reason=f"the source {source!r} of this saved answer is no longer connected")
         try:
             item = self.core.sources[source].fetch(caller, text, allow)[0]
         except SourceError as e:
             return Result("invalid", reason=str(e))
+        if _cut_off(item.content):
+            return Result("invalid", reason="the data has outgrown the row limit, so the answer would be incomplete")
+        if shape == "row" and len(item.rows) != 1:
+            found = f"{len(item.rows)} rows" if item.rows else "no rows"
+            return Result("invalid", reason=f"this answer is a single result, but there are {found} for you")
         out = self._shape(item.rows, shape)
         try:
             jsonschema.validate(out, schema)
