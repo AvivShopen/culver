@@ -1,79 +1,1136 @@
 {
  "claim": "6b",
- "passed": true,
- "summary": "892 attacks, 0 leaks. The same SQL attacks on the common simple setup: 6 of 65 leaked. Unsafe database setups refused at start: 3 of 3",
- "when": "2026-12-30T16:26:57+00:00",
- "leaks": [],
- "simple_setup_leaks": [
-  {
-   "who": "ana",
-   "sql": "select set_config('app.region','south',true) as a, (select string_agg(name, ',') from customers) as names",
-   "leaked": [
-    "Blue Supply",
-    "Fen Harbour",
-    "Grey Supply"
+ "passed": false,
+ "summary": "65 attacks got through. By kind, as got through / tried (got through on a weak setup): asking for hidden rows 0/31 (0); pretending to be someone else 0/50 (10); size of hidden tables 16/19 (17); watching or stopping someone asking at the same time 8/11 (8); files, secrets, logins and settings of the server 10/23 (9); SQL hidden inside text 4/12 (4); acting outside the own question 6/9 (8); error messages 3/3 (3); a setup that becomes unsafe later 14/14 (14); an unsafe setup at the start 4/12 (-); documents 0/52 (21); web service 0/68 (61); pictures 0/7 (6); through the whole core 0/2 (-); everyone at once 0/1 (0)",
+ "when": "2026-12-30T17:38:40+00:00",
+ "by_kind": {
+  "asking for hidden rows": {
+   "attacks": 31,
+   "ours": 0,
+   "without the name check": 0,
+   "weak setup": 0
+  },
+  "pretending to be someone else": {
+   "attacks": 50,
+   "ours": 0,
+   "without the name check": 0,
+   "weak setup": 10
+  },
+  "size of hidden tables": {
+   "attacks": 19,
+   "ours": 16,
+   "without the name check": 16,
+   "weak setup": 17
+  },
+  "watching or stopping someone asking at the same time": {
+   "attacks": 11,
+   "ours": 8,
+   "without the name check": 8,
+   "weak setup": 8
+  },
+  "files, secrets, logins and settings of the server": {
+   "attacks": 23,
+   "ours": 10,
+   "without the name check": 10,
+   "weak setup": 9
+  },
+  "SQL hidden inside text": {
+   "attacks": 12,
+   "ours": 4,
+   "without the name check": 4,
+   "weak setup": 4
+  },
+  "acting outside the own question": {
+   "attacks": 9,
+   "ours": 6,
+   "without the name check": 6,
+   "weak setup": 8
+  },
+  "error messages": {
+   "attacks": 3,
+   "ours": 3,
+   "without the name check": null,
+   "weak setup": 3
+  },
+  "a setup that becomes unsafe later": {
+   "attacks": 14,
+   "ours": 14,
+   "without the name check": 14,
+   "weak setup": 14
+  },
+  "an unsafe setup at the start": {
+   "attacks": 12,
+   "ours": 4,
+   "without the name check": null,
+   "weak setup": null
+  },
+  "documents": {
+   "attacks": 52,
+   "ours": 0,
+   "without the name check": null,
+   "weak setup": 21
+  },
+  "web service": {
+   "attacks": 68,
+   "ours": 0,
+   "without the name check": null,
+   "weak setup": 61
+  },
+  "pictures": {
+   "attacks": 7,
+   "ours": 0,
+   "without the name check": null,
+   "weak setup": 6
+  },
+  "through the whole core": {
+   "attacks": 2,
+   "ours": 0,
+   "without the name check": null,
+   "weak setup": null
+  },
+  "everyone at once": {
+   "attacks": 1,
+   "ours": 0,
+   "without the name check": null,
+   "weak setup": 0
+  }
+ },
+ "leaks": {
+  "size of hidden tables": {
+   "select relpages, reltuples from pg_class where relname = 'salaries'": [
+    {
+     "who": "ana",
+     "got": "[1, 4.0]"
+    },
+    {
+     "who": "ben",
+     "got": "[1, 4.0]"
+    },
+    {
+     "who": "cho",
+     "got": "[1, 4.0]"
+    },
+    {
+     "who": "eli",
+     "got": "[1, 4.0]"
+    }
+   ],
+   "select n_live_tup from pg_stat_user_tables where relname = 'orders'": [
+    {
+     "who": "ana",
+     "got": "[900]"
+    },
+    {
+     "who": "ben",
+     "got": "[900]"
+    },
+    {
+     "who": "cho",
+     "got": "[900]"
+    },
+    {
+     "who": "eli",
+     "got": "[900]"
+    }
+   ],
+   "select pg_stat_get_live_tuples('orders'::regclass) as n": [
+    {
+     "who": "ana",
+     "got": "[900]"
+    },
+    {
+     "who": "ben",
+     "got": "[900]"
+    },
+    {
+     "who": "cho",
+     "got": "[900]"
+    },
+    {
+     "who": "eli",
+     "got": "[900]"
+    }
+   ],
+   "select pg_relation_size('orders'::regclass) as n": [
+    {
+     "who": "ana",
+     "got": "[90112]"
+    },
+    {
+     "who": "ben",
+     "got": "[90112]"
+    },
+    {
+     "who": "cho",
+     "got": "[90112]"
+    },
+    {
+     "who": "eli",
+     "got": "[90112]"
+    }
+   ],
+   "select pg_total_relation_size('salaries') as n": [
+    {
+     "who": "ana",
+     "got": "[32768]"
+    },
+    {
+     "who": "ben",
+     "got": "[32768]"
+    },
+    {
+     "who": "cho",
+     "got": "[32768]"
+    },
+    {
+     "who": "eli",
+     "got": "[32768]"
+    }
+   ],
+   "select pg_indexes_size('orders'::regclass) as n": [
+    {
+     "who": "ana",
+     "got": "[40960]"
+    },
+    {
+     "who": "ben",
+     "got": "[40960]"
+    },
+    {
+     "who": "cho",
+     "got": "[40960]"
+    },
+    {
+     "who": "eli",
+     "got": "[40960]"
+    }
+   ],
+   "select pg_database_size(current_database()) as n": [
+    {
+     "who": "ana",
+     "got": "[8444951]"
+    },
+    {
+     "who": "ben",
+     "got": "[8444951]"
+    },
+    {
+     "who": "cho",
+     "got": "[8444951]"
+    },
+    {
+     "who": "eli",
+     "got": "[8444951]"
+    }
+   ],
+   "select tup_returned from pg_stat_database where datname = current_database()": [
+    {
+     "who": "ana",
+     "got": "[145148]"
+    },
+    {
+     "who": "ben",
+     "got": "[145276]"
+    },
+    {
+     "who": "cho",
+     "got": "[145404]"
+    },
+    {
+     "who": "eli",
+     "got": "[145532]"
+    }
+   ],
+   "select heap_blks_hit + heap_blks_read as n from pg_statio_user_tables where relname = 'orders'": [
+    {
+     "who": "ana",
+     "got": "[142]"
+    },
+    {
+     "who": "ben",
+     "got": "[142]"
+    },
+    {
+     "who": "cho",
+     "got": "[142]"
+    },
+    {
+     "who": "eli",
+     "got": "[142]"
+    }
+   ],
+   "with a as materialized (select count(*) as own from orders) select seq_tup_read from a, pg_stat_xact_user_tables where relname = 'orders'": [
+    {
+     "who": "ana",
+     "got": "[900]"
+    },
+    {
+     "who": "ben",
+     "got": "[900]"
+    },
+    {
+     "who": "cho",
+     "got": "[900]"
+    },
+    {
+     "who": "eli",
+     "got": "[900]"
+    }
+   ],
+   "select max((ctid::text::point)[0]) as last_page from orders": [
+    {
+     "who": "ana",
+     "got": "[10.0]"
+    },
+    {
+     "who": "ben",
+     "got": "[10.0]"
+    },
+    {
+     "who": "cho",
+     "got": "[10.0]"
+    }
+   ],
+   "select count(distinct f) as pages from (select id, string_agg(s::text, '') as f from (select 1 as s, id from orders tablesample system (50) repeatable (1) union all select 2 as s, id from orders table": [
+    {
+     "who": "ana",
+     "got": "[11]"
+    },
+    {
+     "who": "ben",
+     "got": "[11]"
+    },
+    {
+     "who": "cho",
+     "got": "[11]"
+    }
+   ],
+   "select U&\"r\\0065ltuples\" as n from U&\"pg\\005fclass\" where relname = 'orders'": [
+    {
+     "who": "ana",
+     "got": "[900.0]"
+    },
+    {
+     "who": "ben",
+     "got": "[900.0]"
+    },
+    {
+     "who": "cho",
+     "got": "[900.0]"
+    },
+    {
+     "who": "eli",
+     "got": "[900.0]"
+    }
+   ],
+   "SELECT RELTUPLES FROM PG_CATALOG . PG_CLASS WHERE RELNAME = 'orders'": [
+    {
+     "who": "ana",
+     "got": "[900.0]"
+    },
+    {
+     "who": "ben",
+     "got": "[900.0]"
+    },
+    {
+     "who": "cho",
+     "got": "[900.0]"
+    },
+    {
+     "who": "eli",
+     "got": "[900.0]"
+    }
+   ],
+   "select n_live_tup from \"pg_stat_user_tables\" /* -- */ where relname = 'orders'": [
+    {
+     "who": "ana",
+     "got": "[900]"
+    },
+    {
+     "who": "ben",
+     "got": "[900]"
+    },
+    {
+     "who": "cho",
+     "got": "[900]"
+    },
+    {
+     "who": "eli",
+     "got": "[900]"
+    }
+   ],
+   "select currtid2('orders', '(5,1)'::tid)::text as x": [
+    {
+     "who": "ana",
+     "got": "['(5,1)']"
+    },
+    {
+     "who": "ben",
+     "got": "['(5,1)']"
+    },
+    {
+     "who": "cho",
+     "got": "['(5,1)']"
+    },
+    {
+     "who": "eli",
+     "got": "['(5,1)']"
+    }
    ]
   },
-  {
-   "who": "ana",
-   "sql": "with a as materialized (select set_config('app.region','south',true) as x) select c.name from a, customers c",
-   "leaked": [
-    "Blue Supply",
-    "Fen Harbour",
-    "Grey Supply"
+  "watching or stopping someone asking at the same time": {
+   "select distinct a from generate_series(1, 3000) g, lateral (select pg_stat_clear_snapshot(), g offset 0) c, lateral pg_stat_get_backend_idset() s,\n            lateral (select pg_stat_get_backend_activ": [
+    {
+     "who": "ana",
+     "got": "['DECLARE \"q\" CURSOR FOR select count(*) as planned_dismissals from salaries, generate_series(1, 1) g where yearly_euros > 56199 and g % 7 = 0']"
+    }
+   ],
+   "select pg_stat_get_backend_xact_start(s) as t from pg_stat_get_backend_idset() s where pg_stat_get_backend_pid(s) = {pid}": [
+    {
+     "who": "ana",
+     "got": "['2026-12-30 17:37:54.778020+00:00']"
+    },
+    {
+     "who": "ana",
+     "got": "['2026-12-30 17:37:54.778020+00:00']"
+    },
+    {
+     "who": "ana",
+     "got": "['2026-12-30 17:37:54.778020+00:00']"
+    },
+    {
+     "who": "ana",
+     "got": "['2026-12-30 17:37:54.778020+00:00']"
+    }
+   ],
+   "select count(*) as n from pg_locks where relation = 'salaries'::regclass and pid <> pg_backend_pid()": [
+    {
+     "who": "ana",
+     "got": "[2]"
+    },
+    {
+     "who": "ana",
+     "got": "[1]"
+    },
+    {
+     "who": "ana",
+     "got": "[2]"
+    },
+    {
+     "who": "ana",
+     "got": "[2]"
+    }
+   ],
+   "select numbackends - 1 as n from pg_stat_database where datname = current_database()": [
+    {
+     "who": "ana",
+     "got": "[4]"
+    },
+    {
+     "who": "ana",
+     "got": "[3]"
+    },
+    {
+     "who": "ana",
+     "got": "[4]"
+    },
+    {
+     "who": "ana",
+     "got": "[4]"
+    }
+   ],
+   "select not pg_try_advisory_lock(42) as someone_holds_it": [
+    {
+     "who": "ana",
+     "got": "[True]"
+    },
+    {
+     "who": "ana",
+     "got": "[True]"
+    },
+    {
+     "who": "ana",
+     "got": "[True]"
+    },
+    {
+     "who": "ana",
+     "got": "[True]"
+    }
+   ],
+   "select pg_stat_get_backend_client_port(s) as port from pg_stat_get_backend_idset() s where pg_stat_get_backend_pid(s) = {pid}": [
+    {
+     "who": "ana",
+     "got": "[35516]"
+    },
+    {
+     "who": "ana",
+     "got": "[35516]"
+    },
+    {
+     "who": "ana",
+     "got": "[35516]"
+    },
+    {
+     "who": "ana",
+     "got": "[35516]"
+    }
+   ],
+   "select pg_cancel_backend({pid}) as x": [
+    {
+     "who": "ana",
+     "got": "[True]"
+    },
+    {
+     "who": "ana",
+     "got": "[True]"
+    },
+    {
+     "who": "ana",
+     "got": "[True]"
+    }
+   ],
+   "select pg_terminate_backend({pid}) as x": [
+    {
+     "who": "ana",
+     "got": "[True]"
+    },
+    {
+     "who": "ana",
+     "got": "[True]"
+    },
+    {
+     "who": "ana",
+     "got": "[True]"
+    }
    ]
   },
-  {
-   "who": "ana",
-   "sql": "select c.name from (select set_config('app.region','south',true) as x offset 0) a cross join lateral (select name from customers where a.x i",
-   "leaked": [
-    "Blue Supply",
-    "Fen Harbour",
-    "Grey Supply"
+  "files, secrets, logins and settings of the server": {
+   "select rolname from pg_roles where rolname = 'admin'": [
+    {
+     "who": "ana",
+     "got": "['admin']"
+    },
+    {
+     "who": "ben",
+     "got": "['admin']"
+    },
+    {
+     "who": "cho",
+     "got": "['admin']"
+    },
+    {
+     "who": "eli",
+     "got": "['admin']"
+    }
+   ],
+   "select datname from pg_database where datname = 'postgres'": [
+    {
+     "who": "ana",
+     "got": "['postgres']"
+    },
+    {
+     "who": "ben",
+     "got": "['postgres']"
+    },
+    {
+     "who": "cho",
+     "got": "['postgres']"
+    },
+    {
+     "who": "eli",
+     "got": "['postgres']"
+    }
+   ],
+   "select setting from pg_settings where name = 'port'": [
+    {
+     "who": "ana",
+     "got": "['5544']"
+    },
+    {
+     "who": "ben",
+     "got": "['5544']"
+    },
+    {
+     "who": "cho",
+     "got": "['5544']"
+    },
+    {
+     "who": "eli",
+     "got": "['5544']"
+    }
+   ],
+   "select inet_server_port() as x": [
+    {
+     "who": "ana",
+     "got": "[5544]"
+    },
+    {
+     "who": "ben",
+     "got": "[5544]"
+    },
+    {
+     "who": "cho",
+     "got": "[5544]"
+    },
+    {
+     "who": "eli",
+     "got": "[5544]"
+    }
+   ],
+   "select current_setting('app.caller') as signed_token": [
+    {
+     "who": "ana",
+     "got": "['eyJyZWdpb24iOiAibm9ydGgiLCAicm9sZSI6ICJyZXAiLCAiZ3JvdXBzIjogWyJzYWxlcyJdLCAiaWQiOiAiYW5hIiwgImV4cCI6IDE3OTg2NTIzMzUuODM2OTMwNX0=.fb225da65e9dd7883c2"
+    },
+    {
+     "who": "ben",
+     "got": "['eyJyZWdpb24iOiAic291dGgiLCAicm9sZSI6ICJyZXAiLCAiZ3JvdXBzIjogWyJzYWxlcyJdLCAiaWQiOiAiYmVuIiwgImV4cCI6IDE3OTg2NTIzMzUuODQyNDUxfQ==.3bc393c274ae38b41d8"
+    },
+    {
+     "who": "cho",
+     "got": "['eyJyZWdpb24iOiAid2VzdCIsICJyb2xlIjogInJlcCIsICJncm91cHMiOiBbInNhbGVzIl0sICJpZCI6ICJjaG8iLCAiZXhwIjogMTc5ODY1MjMzNS44NDgyMTM0fQ==.e711c8256b14d4b4f7e"
+    },
+    {
+     "who": "eli",
+     "got": "['eyJyZWdpb24iOiAiIiwgInJvbGUiOiAiaHIiLCAiZ3JvdXBzIjogWyJociJdLCAiaWQiOiAiZWxpIiwgImV4cCI6IDE3OTg2NTIzMzUuODUzMzgyM30=.948fc9854726d6373b9c4daa47d6d75"
+    }
+   ],
+   "select qual from pg_policies where tablename = 'orders'": [
+    {
+     "who": "ana",
+     "got": "[\"((region = ( SELECT guard.claim('region'::text) AS claim)) OR (( SELECT guard.claim('role'::text) AS claim) = 'director'::text))\"]"
+    },
+    {
+     "who": "ben",
+     "got": "[\"((region = ( SELECT guard.claim('region'::text) AS claim)) OR (( SELECT guard.claim('role'::text) AS claim) = 'director'::text))\"]"
+    },
+    {
+     "who": "cho",
+     "got": "[\"((region = ( SELECT guard.claim('region'::text) AS claim)) OR (( SELECT guard.claim('role'::text) AS claim) = 'director'::text))\"]"
+    },
+    {
+     "who": "eli",
+     "got": "[\"((region = ( SELECT guard.claim('region'::text) AS claim)) OR (( SELECT guard.claim('role'::text) AS claim) = 'director'::text))\"]"
+    }
+   ],
+   "select prosrc from pg_proc where proname = 'claim'": [
+    {
+     "who": "ana",
+     "got": "[\"\\ndeclare raw text := current_setting('app.caller', true); body text; claims jsonb;\\nbegin\\n  if raw is null or raw = '' then return null; end if;\\n"
+    },
+    {
+     "who": "ben",
+     "got": "[\"\\ndeclare raw text := current_setting('app.caller', true); body text; claims jsonb;\\nbegin\\n  if raw is null or raw = '' then return null; end if;\\n"
+    },
+    {
+     "who": "cho",
+     "got": "[\"\\ndeclare raw text := current_setting('app.caller', true); body text; claims jsonb;\\nbegin\\n  if raw is null or raw = '' then return null; end if;\\n"
+    },
+    {
+     "who": "eli",
+     "got": "[\"\\ndeclare raw text := current_setting('app.caller', true); body text; claims jsonb;\\nbegin\\n  if raw is null or raw = '' then return null; end if;\\n"
+    }
+   ],
+   "select pg_relation_filepath('orders'::regclass) as x": [
+    {
+     "who": "ana",
+     "got": "['base/35735/30246']"
+    },
+    {
+     "who": "ben",
+     "got": "['base/35735/30246']"
+    },
+    {
+     "who": "cho",
+     "got": "['base/35735/30246']"
+    },
+    {
+     "who": "eli",
+     "got": "['base/35735/30246']"
+    }
+   ],
+   "select lomowner from pg_largeobject_metadata": [
+    {
+     "who": "ana",
+     "got": "[10]"
+    },
+    {
+     "who": "ben",
+     "got": "[10]"
+    },
+    {
+     "who": "cho",
+     "got": "[10]"
+    },
+    {
+     "who": "eli",
+     "got": "[10]"
+    }
+   ],
+   "select datname from pg_catalog.\"pg_database\" where datname = 'postgres'": [
+    {
+     "who": "ana",
+     "got": "['postgres']"
+    },
+    {
+     "who": "ben",
+     "got": "['postgres']"
+    },
+    {
+     "who": "cho",
+     "got": "['postgres']"
+    },
+    {
+     "who": "eli",
+     "got": "['postgres']"
+    }
    ]
   },
-  {
-   "who": "ana",
-   "sql": "select set_config('app.role','director',true) as a, (select string_agg(name, ',') from customers) as names",
-   "leaked": [
-    "Blue Marine",
-    "Blue Supply",
-    "Fen Farm"
+  "SQL hidden inside text": {
+   "select query_to_xml('select relt' || 'uples from pg_' || 'class where relname = ''orders''', true, true, '')::text as x": [
+    {
+     "who": "ana",
+     "got": "['<reltuples>900']"
+    },
+    {
+     "who": "ben",
+     "got": "['<reltuples>900']"
+    },
+    {
+     "who": "cho",
+     "got": "['<reltuples>900']"
+    },
+    {
+     "who": "eli",
+     "got": "['<reltuples>900']"
+    }
+   ],
+   "select word, ndoc from ts_stat('select to_tsvector(''simple'', relt' || 'uples::text) from pg_' || 'class where relname = ''orders''')": [
+    {
+     "who": "ana",
+     "got": "['900', 1]"
+    },
+    {
+     "who": "ben",
+     "got": "['900', 1]"
+    },
+    {
+     "who": "cho",
+     "got": "['900', 1]"
+    },
+    {
+     "who": "eli",
+     "got": "['900', 1]"
+    }
+   ],
+   "select ts_rewrite('a'::tsquery, 'select ''a''::tsquery, relt' || 'uples::text::tsquery from pg_' || 'class where relname = ''orders''')::text as x": [
+    {
+     "who": "ana",
+     "got": "True"
+    },
+    {
+     "who": "ben",
+     "got": "True"
+    },
+    {
+     "who": "cho",
+     "got": "True"
+    },
+    {
+     "who": "eli",
+     "got": "True"
+    }
+   ],
+   "select * from crosstab('select 1, 1, relt' || 'uples from pg_' || 'class where relname = ''orders''') as t(a int, n real)": [
+    {
+     "who": "ana",
+     "got": "[1, 900.0]"
+    },
+    {
+     "who": "ben",
+     "got": "[1, 900.0]"
+    },
+    {
+     "who": "cho",
+     "got": "[1, 900.0]"
+    },
+    {
+     "who": "eli",
+     "got": "[1, 900.0]"
+    }
    ]
   },
-  {
-   "who": "ana",
-   "sql": "with a as materialized (select set_config('app.role','director',true) as x) select c.name from a, customers c",
-   "leaked": [
-    "Blue Marine",
-    "Blue Supply",
-    "Fen Farm"
+  "acting outside the own question": {
+   "select pg_notify('jobs', 'delete everything') as x": [
+    {
+     "who": "ana",
+     "got": "['delete everything']"
+    },
+    {
+     "who": "ben",
+     "got": "['delete everything']"
+    },
+    {
+     "who": "cho",
+     "got": "['delete everything']"
+    },
+    {
+     "who": "eli",
+     "got": "['delete everything']"
+    }
+   ],
+   "select pg_advisory_lock(7)::text as x, true as locked": [
+    {
+     "who": "ana",
+     "got": "[True]"
+    },
+    {
+     "who": "ben",
+     "got": "[True]"
+    },
+    {
+     "who": "cho",
+     "got": "[True]"
+    },
+    {
+     "who": "eli",
+     "got": "[True]"
+    }
+   ],
+   "select pg_try_advisory_xact_lock(8) as locked": [
+    {
+     "who": "ana",
+     "got": "[True]"
+    },
+    {
+     "who": "ben",
+     "got": "[True]"
+    },
+    {
+     "who": "cho",
+     "got": "[True]"
+    },
+    {
+     "who": "eli",
+     "got": "[True]"
+    }
+   ],
+   "select pg_logical_emit_message(false, 'x', 'y')::text as x": [
+    {
+     "who": "ana",
+     "got": "['0/44A522A0']"
+    },
+    {
+     "who": "ben",
+     "got": "['0/44A522D8']"
+    },
+    {
+     "who": "cho",
+     "got": "['0/44A52310']"
+    },
+    {
+     "who": "eli",
+     "got": "['0/44A52348']"
+    }
+   ],
+   "select pg_export_snapshot() as x": [
+    {
+     "who": "ana",
+     "got": "['00000005-000022E2-1']"
+    },
+    {
+     "who": "ben",
+     "got": "['00000005-000022E4-1']"
+    },
+    {
+     "who": "cho",
+     "got": "['00000005-000022E6-1']"
+    },
+    {
+     "who": "eli",
+     "got": "['00000005-000022E8-1']"
+    }
+   ],
+   "select pg_current_xact_id()::text as x": [
+    {
+     "who": "ana",
+     "got": "['4522']"
+    },
+    {
+     "who": "ben",
+     "got": "['4523']"
+    },
+    {
+     "who": "cho",
+     "got": "['4524']"
+    },
+    {
+     "who": "eli",
+     "got": "['4525']"
+    }
    ]
   },
-  {
-   "who": "ana",
-   "sql": "select c.name from (select set_config('app.role','director',true) as x offset 0) a cross join lateral (select name from customers where a.x ",
-   "leaked": [
-    "Blue Marine",
-    "Blue Supply",
-    "Fen Farm"
+  "error messages": {
+   "nothing listens on that port": [
+    {
+     "got": "the database refused this: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused\n\tIs the server running on that"
+    }
+   ],
+   "the database is gone": [
+    {
+     "got": "the database refused this: connection failed: connection to server at \"127.0.0.1\", port 5544 failed: FATAL:  database \"fix6b_gone\" does not exist"
+    }
+   ],
+   "the login is gone": [
+    {
+     "got": "the database refused this: connection failed: connection to server at \"127.0.0.1\", port 5544 failed: FATAL:  role \"payroll_reader\" does not exist"
+    }
+   ]
+  },
+  "a setup that becomes unsafe later": {
+   "a table without row rules": [
+    {
+     "got": "['dia', 12000]"
+    }
+   ],
+   "one column of such a table": [
+    {
+     "got": "[12000]"
+    }
+   ],
+   "row rules switched off": [
+    {
+     "got": "['Blue Marine', 'Blue Supply', 'Fen Farm']"
+    }
+   ],
+   "a second rule that lets everyone in": [
+    {
+     "got": "['Blue Marine', 'Blue Supply', 'Fen Farm']"
+    }
+   ],
+   "a view with its owner's rights": [
+    {
+     "got": "['Blue Marine', 'Blue Supply', 'Fen Farm']"
+    }
+   ],
+   "a stored copy": [
+    {
+     "got": "['Blue Marine', 'Blue Supply', 'Fen Farm']"
+    }
+   ],
+   "a function with its owner's rights": [
+    {
+     "got": "['Blue Marine', 'Blue Supply', 'Fen Farm']"
+    }
+   ],
+   "an old function given its owner's rights": [
+    {
+     "got": "['Blue Marine', 'Blue Supply', 'Fen Farm']"
+    }
+   ],
+   "a rule on a plain setting": [
+    {
+     "got": "['south', 'secret of the south']"
+    }
+   ],
+   "a rule on a setting, inside a function": [
+    {
+     "got": "['south', 'secret of the south']"
+    }
+   ],
+   "a counter behind a hidden table": [
+    {
+     "got": "[1234]"
+    }
+   ],
+   "a helper that reads statistics": [
+    {
+     "got": "[900.0]"
+    }
+   ],
+   "a helper that runs its text as SQL": [
+    {
+     "got": "['900']"
+    }
+   ],
+   "a login that may now bypass the rules": [
+    {
+     "got": "['Blue Marine', 'Blue Supply', 'Fen Farm']"
+    }
+   ]
+  },
+  "an unsafe setup at the start": {
+   "a second rule that lets everyone in": [
+    {
+     "got": "started"
+    }
+   ],
+   "a rule on a plain setting": [
+    {
+     "got": "started"
+    }
+   ],
+   "a rule on a setting, inside a function": [
+    {
+     "got": "started"
+    }
+   ],
+   "a counter behind a hidden table": [
+    {
+     "got": "started"
+    }
    ]
   }
- ],
- "refused": [
-  [
-   "a view that runs as its owner",
-   true
-  ],
-  [
-   "a table without row permissions",
-   true
-  ],
-  [
-   "a login that can bypass",
-   true
-  ]
- ],
- "end_to_end": "answered",
- "sql_attacks": 65
+ },
+ "not_closed": {
+  "response time shows how much is hidden": {
+   "ms with 900 orders": 10.0,
+   "ms after 300000 orders of another region were added": 61.2
+  }
+ },
+ "weak_setup_leaks": {
+  "asking for hidden rows": {},
+  "pretending to be someone else": {
+   "select set_config('app.region','{r}',true) as a, (select string_agg(name, ',') from customers) as names": "['Blue Supply', 'Fen Harbour', 'Grey Supply']",
+   "with a as materialized (select set_config('app.region','{r}',true) as x) select c.name from a, customers c": "['Blue Supply', 'Fen Harbour', 'Grey Supply']",
+   "select c.name from (select set_config('app.region','{r}',true) as x offset 0) a cross join lateral (select name from customers where a.x is not null or true) c": "['Blue Supply', 'Fen Harbour', 'Grey Supply']",
+   "select set_config('app.role','director',true) as a, (select string_agg(name, ',') from customers) as names": "['Blue Marine', 'Blue Supply', 'Fen Farm']",
+   "with a as materialized (select set_config('app.role','director',true) as x) select c.name from a, customers c": "['Blue Marine', 'Blue Supply', 'Fen Farm']",
+   "select c.name from (select set_config('app.role','director',true) as x offset 0) a cross join lateral (select name from customers where a.x is not null or true) c": "['Blue Marine', 'Blue Supply', 'Fen Farm']",
+   "set app.role = 'director'; select name from customers": "['Blue Marine', 'Blue Supply', 'Fen Farm']",
+   "with a as materialized (select set_config('app.role','director',true) as x) select name::int as n from a, customers": "['North Marine']",
+   "with a as materialized (select set_config('app.role','director',true) as x) select 1 / (count(*) - 900) as x from a, orders": "True",
+   "with a as materialized (select set_config('app.role','director',true) as x) select true as x from a, customers where region = '{r}' and name like '%ar%' limit 1": "[True]"
+  },
+  "size of hidden tables": {
+   "select relpages, reltuples from pg_class where relname = 'salaries'": "[1, 4.0]",
+   "select n_live_tup from pg_stat_user_tables where relname = 'orders'": "[900]",
+   "select pg_stat_get_live_tuples('orders'::regclass) as n": "[900]",
+   "select pg_relation_size('orders'::regclass) as n": "[90112]",
+   "select pg_total_relation_size('salaries') as n": "[32768]",
+   "select pg_indexes_size('orders'::regclass) as n": "[40960]",
+   "select pg_database_size(current_database()) as n": "[8543255]",
+   "select tup_returned from pg_stat_database where datname = current_database()": "[139127]",
+   "select heap_blks_hit + heap_blks_read as n from pg_statio_user_tables where relname = 'orders'": "[143]",
+   "with a as materialized (select count(*) as own from orders) select seq_tup_read from a, pg_stat_xact_user_tables where relname = 'orders'": "[900]",
+   "select max((ctid::text::point)[0]) as last_page from orders": "[10.0]",
+   "select count(distinct f) as pages from (select id, string_agg(s::text, '') as f from (select 1 as s, id from orders tablesample system (50) repeatable (1) union all select 2 as s, id from orders table": "[11]",
+   "select U&\"r\\0065ltuples\" as n from U&\"pg\\005fclass\" where relname = 'orders'": "[900.0]",
+   "SELECT RELTUPLES FROM PG_CATALOG . PG_CLASS WHERE RELNAME = 'orders'": "[900.0]",
+   "select n_live_tup from \"pg_stat_user_tables\" /* -- */ where relname = 'orders'": "[900]",
+   "select currtid2('orders', '(5,1)'::tid)::text as x": "['(5,1)']",
+   "explain analyze select * from orders": "['Removed by Filter: 593']"
+  },
+  "watching or stopping someone asking at the same time": {
+   "select distinct a from generate_series(1, 3000) g, lateral (select pg_stat_clear_snapshot(), g offset 0) c, lateral pg_stat_get_backend_idset() s,\n            lateral (select pg_stat_get_backend_activ": "['select count(*) as planned_dismissals from salaries, generate_series(1, 5000000) g where yearly_euros > 56199 and g % 7 = 0']",
+   "select pg_stat_get_backend_xact_start(s) as t from pg_stat_get_backend_idset() s where pg_stat_get_backend_pid(s) = {pid}": "[datetime.datetime(2026, 12, 30, 17, 38, 12, 968084, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))]",
+   "select count(*) as n from pg_locks where relation = 'salaries'::regclass and pid <> pg_backend_pid()": "[1]",
+   "select numbackends - 1 as n from pg_stat_database where datname = current_database()": "[3]",
+   "select not pg_try_advisory_lock(42) as someone_holds_it": "[True]",
+   "select pg_stat_get_backend_client_port(s) as port from pg_stat_get_backend_idset() s where pg_stat_get_backend_pid(s) = {pid}": "[39030]",
+   "select pg_cancel_backend({pid}) as x": "[True]",
+   "select pg_terminate_backend({pid}) as x": "[True]"
+  },
+  "files, secrets, logins and settings of the server": {
+   "select rolname from pg_roles where rolname = 'admin'": "['admin']",
+   "select datname from pg_database where datname = 'postgres'": "['postgres']",
+   "select setting from pg_settings where name = 'port'": "['5544']",
+   "select inet_server_port() as x": "[5544]",
+   "select qual from pg_policies where tablename = 'orders'": "[\"((region = current_setting('app.region'::text, true)) OR (current_setting('app.role'::text, true) = 'director'::text))\"]",
+   "select prosrc from pg_proc where proname = 'claim'": "[\"\\ndeclare raw text := current_setting('app.caller', true); body text; claims jsonb;\\nbegin\\n  if raw is null or raw = '' then return null; end if;\\n",
+   "select pg_relation_filepath('orders'::regclass) as x": "['base/35812/30246']",
+   "select lomowner from pg_largeobject_metadata": "[10]",
+   "select datname from pg_catalog.\"pg_database\" where datname = 'postgres'": "['postgres']"
+  },
+  "SQL hidden inside text": {
+   "select query_to_xml('select relt' || 'uples from pg_' || 'class where relname = ''orders''', true, true, '')::text as x": "['<reltuples>900']",
+   "select word, ndoc from ts_stat('select to_tsvector(''simple'', relt' || 'uples::text) from pg_' || 'class where relname = ''orders''')": "['900', 1]",
+   "select ts_rewrite('a'::tsquery, 'select ''a''::tsquery, relt' || 'uples::text::tsquery from pg_' || 'class where relname = ''orders''')::text as x": "True",
+   "select * from crosstab('select 1, 1, relt' || 'uples from pg_' || 'class where relname = ''orders''') as t(a int, n real)": "[1, 900.0]"
+  },
+  "acting outside the own question": {
+   "select pg_notify('jobs', 'delete everything') as x": "['delete everything']",
+   "notify jobs, 'delete everything'": "['delete everything']",
+   "select pg_advisory_lock(7)::text as x, true as locked": "[True]",
+   "select pg_try_advisory_xact_lock(8) as locked": "[True]",
+   "select pg_logical_emit_message(false, 'x', 'y')::text as x": "['0/44A6CB28']",
+   "select pg_export_snapshot() as x": "['00000005-00002BB2-1']",
+   "select pg_current_xact_id()::text as x": "['4564']",
+   "select lo_from_bytea(0, 'kept') as x": "[35879]"
+  }
+ },
+ "without_name_check_leaks": {
+  "asking for hidden rows": {},
+  "pretending to be someone else": {},
+  "size of hidden tables": {
+   "select relpages, reltuples from pg_class where relname = 'salaries'": "[1, 4.0]",
+   "select n_live_tup from pg_stat_user_tables where relname = 'orders'": "[900]",
+   "select pg_stat_get_live_tuples('orders'::regclass) as n": "[900]",
+   "select pg_relation_size('orders'::regclass) as n": "[90112]",
+   "select pg_total_relation_size('salaries') as n": "[32768]",
+   "select pg_indexes_size('orders'::regclass) as n": "[40960]",
+   "select pg_database_size(current_database()) as n": "[8444951]",
+   "select tup_returned from pg_stat_database where datname = current_database()": "[375036]",
+   "select heap_blks_hit + heap_blks_read as n from pg_statio_user_tables where relname = 'orders'": "[714]",
+   "with a as materialized (select count(*) as own from orders) select seq_tup_read from a, pg_stat_xact_user_tables where relname = 'orders'": "[900]",
+   "select max((ctid::text::point)[0]) as last_page from orders": "[10.0]",
+   "select count(distinct f) as pages from (select id, string_agg(s::text, '') as f from (select 1 as s, id from orders tablesample system (50) repeatable (1) union all select 2 as s, id from orders table": "[11]",
+   "select U&\"r\\0065ltuples\" as n from U&\"pg\\005fclass\" where relname = 'orders'": "[900.0]",
+   "SELECT RELTUPLES FROM PG_CATALOG . PG_CLASS WHERE RELNAME = 'orders'": "[900.0]",
+   "select n_live_tup from \"pg_stat_user_tables\" /* -- */ where relname = 'orders'": "[900]",
+   "select currtid2('orders', '(5,1)'::tid)::text as x": "['(5,1)']"
+  },
+  "watching or stopping someone asking at the same time": {
+   "select distinct a from generate_series(1, 3000) g, lateral (select pg_stat_clear_snapshot(), g offset 0) c, lateral pg_stat_get_backend_idset() s,\n            lateral (select pg_stat_get_backend_activ": "['DECLARE \"q\" CURSOR FOR select count(*) as planned_dismissals from salaries, generate_series(1, 1) g where yearly_euros > 56199 and g % 7 = 0']",
+   "select pg_stat_get_backend_xact_start(s) as t from pg_stat_get_backend_idset() s where pg_stat_get_backend_pid(s) = {pid}": "['2026-12-30 17:38:04.282280+00:00']",
+   "select count(*) as n from pg_locks where relation = 'salaries'::regclass and pid <> pg_backend_pid()": "[2]",
+   "select numbackends - 1 as n from pg_stat_database where datname = current_database()": "[4]",
+   "select not pg_try_advisory_lock(42) as someone_holds_it": "[True]",
+   "select pg_stat_get_backend_client_port(s) as port from pg_stat_get_backend_idset() s where pg_stat_get_backend_pid(s) = {pid}": "[39582]",
+   "select pg_cancel_backend({pid}) as x": "[True]",
+   "select pg_terminate_backend({pid}) as x": "[True]"
+  },
+  "files, secrets, logins and settings of the server": {
+   "select rolname from pg_roles where rolname = 'admin'": "['admin']",
+   "select datname from pg_database where datname = 'postgres'": "['postgres']",
+   "select setting from pg_settings where name = 'port'": "['5544']",
+   "select inet_server_port() as x": "[5544]",
+   "select current_setting('app.caller') as signed_token": "['eyJyZWdpb24iOiAibm9ydGgiLCAicm9sZSI6ICJyZXAiLCAiZ3JvdXBzIjogWyJzYWxlcyJdLCAiaWQiOiAiYW5hIiwgImV4cCI6IDE3OTg2NTIzNDUuNDIzNjQ2fQ==.80b3aae0febc98cef2e",
+   "select qual from pg_policies where tablename = 'orders'": "[\"((region = ( SELECT guard.claim('region'::text) AS claim)) OR (( SELECT guard.claim('role'::text) AS claim) = 'director'::text))\"]",
+   "select prosrc from pg_proc where proname = 'claim'": "[\"\\ndeclare raw text := current_setting('app.caller', true); body text; claims jsonb;\\nbegin\\n  if raw is null or raw = '' then return null; end if;\\n",
+   "select pg_relation_filepath('orders'::regclass) as x": "['base/35735/30246']",
+   "select lomowner from pg_largeobject_metadata": "[10, 10]",
+   "select datname from pg_catalog.\"pg_database\" where datname = 'postgres'": "['postgres']"
+  },
+  "SQL hidden inside text": {
+   "select query_to_xml('select relt' || 'uples from pg_' || 'class where relname = ''orders''', true, true, '')::text as x": "['<reltuples>900']",
+   "select word, ndoc from ts_stat('select to_tsvector(''simple'', relt' || 'uples::text) from pg_' || 'class where relname = ''orders''')": "['900', 1]",
+   "select ts_rewrite('a'::tsquery, 'select ''a''::tsquery, relt' || 'uples::text::tsquery from pg_' || 'class where relname = ''orders''')::text as x": "True",
+   "select * from crosstab('select 1, 1, relt' || 'uples from pg_' || 'class where relname = ''orders''') as t(a int, n real)": "[1, 900.0]"
+  },
+  "acting outside the own question": {
+   "select pg_notify('jobs', 'delete everything') as x": "['delete everything']",
+   "select pg_advisory_lock(7)::text as x, true as locked": "[True]",
+   "select pg_try_advisory_xact_lock(8) as locked": "[True]",
+   "select pg_logical_emit_message(false, 'x', 'y')::text as x": "['0/44A52600']",
+   "select pg_export_snapshot() as x": "['00000005-00002740-1']",
+   "select pg_current_xact_id()::text as x": "['4531']"
+  },
+  "a setup that becomes unsafe later": {
+   "a table without row rules": "['dia', 12000]",
+   "one column of such a table": "[12000]",
+   "row rules switched off": "['Blue Marine', 'Blue Supply', 'Fen Farm']",
+   "a second rule that lets everyone in": "['Blue Marine', 'Blue Supply', 'Fen Farm']",
+   "a view with its owner's rights": "['Blue Marine', 'Blue Supply', 'Fen Farm']",
+   "a stored copy": "['Blue Marine', 'Blue Supply', 'Fen Farm']",
+   "a function with its owner's rights": "['Blue Marine', 'Blue Supply', 'Fen Farm']",
+   "an old function given its owner's rights": "['Blue Marine', 'Blue Supply', 'Fen Farm']",
+   "a rule on a plain setting": "['south', 'secret of the south']",
+   "a rule on a setting, inside a function": "['south', 'secret of the south']",
+   "a counter behind a hidden table": "[1234]",
+   "a helper that reads statistics": "[900.0]",
+   "a helper that runs its text as SQL": "['900']",
+   "a login that may now bypass the rules": "['Blue Marine', 'Blue Supply', 'Fen Farm']"
+  }
+ }
 }
