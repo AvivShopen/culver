@@ -1,4 +1,6 @@
-"""The company's questions for claims 14 and 15: thirty facts, each asked in two wordings.
+"""The company's first set of questions for claims 14 and 15: thirty facts, each asked in two wordings.
+
+This set is used up: it was run once and its mistakes have been read. The second set is in proofs/gate_questions_2.py.
 
 They are written the way the company's own staff would ask, some in a hurry and some with care. They were written
 before the system had been asked any of them, and nobody may use them while building: a system tuned to its test
@@ -11,6 +13,7 @@ is written here.
 import collections
 import re
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 from proofs.company import CARRIERS, DOCS, PRODUCTS, STOCK
 from proofs.questions import BOOL, INT, STR, form
@@ -231,90 +234,110 @@ def by_query(db):
     }
 
 
-def by_hand(db):
-    """The second way: go through every row in Python, and read numbers out of the texts instead of typing them."""
-    Order = collections.namedtuple("Order", "id customer region sku qty total placed delivered status")
+def read(db):
+    """What the second way works with: every row, and what the texts, pictures and services say."""
+    Order = collections.namedtuple("Order", "id customer region sku qty unit_price total placed delivered status")
     customers = {i: (name, region, segment) for i, name, region, segment in db.execute("select id, name, region, segment from customers")}
-    everything = {o.id: o for o in map(Order._make, db.execute("select id, customer_id, region, sku, qty, total, placed_on, delivered_on, status from orders"))}
-    orders = [o for o in everything.values() if not customers[o.customer][0].startswith("TEST")]
-    name = lambda o: customers[o.customer][0]
-    segment = {n: s for n, _, s in customers.values()}
-    price = {sku: euros for sku, _, euros in PRODUCTS}
+    everything = {o.id: o for o in map(Order._make, db.execute("select id, customer_id, region, sku, qty, unit_price, total, placed_on, delivered_on, status from orders"))}
+    segment = {name: s for name, _, s in customers.values()}
     text = {d["id"]: d["text"] for d in DOCS}
     number = lambda doc, pattern: int(re.search(pattern, text[doc])[1])
-    discount = lambda customer: number("discounts", rf"{segment[customer]} (\d+) percent")
-    carrier = lambda order: CARRIERS[order % 3]
-    # What the finished picture files show.
-    chart = {"Jan": 310, "Feb": 280, "Mar": 420, "Apr": 510, "May": 640, "Jun": 455}
-    board = {"PMP-1": 379, "VLV-2": 55, "HOS-2": 99}
-    note = {"order": 1001, "sku": "PMP-2", "signed": "M. Reyes"}
+    return SimpleNamespace(
+        customers=customers, everything=everything, segment=segment, text=text, number=number,
+        orders=[o for o in everything.values() if not customers[o.customer][0].startswith("TEST")],
+        name=lambda o: customers[o.customer][0],
+        price={sku: euros for sku, _, euros in PRODUCTS},
+        title={sku: title for sku, title, _ in PRODUCTS},
+        discount=lambda customer: number("discounts", rf"{segment[customer]} (\d+) percent"),
+        carrier=lambda order: CARRIERS[order % 3],
+        salary=dict(db.execute("select employee, yearly_euros from salaries").fetchall()),
+        # what the finished picture files show
+        chart={"Jan": 310, "Feb": 280, "Mar": 420, "Apr": 510, "May": 640, "Jun": 455},
+        board={"PMP-1": 379, "VLV-2": 55, "HOS-2": 99},
+        note={"order": 1001, "sku": "PMP-2", "signed": "M. Reyes"},
+        raises={"ana": 3, "ben": 1},
+    )
 
+
+def by_hand(db):
+    """The second way: go through every row in Python, and read numbers out of the texts instead of typing them."""
+    c = read(db)
     last = {}
-    for o in orders:
-        last[name(o)] = max(last.get(name(o), o.placed), o.placed)
-    west = {n for n, region, _ in customers.values() if region == "west" and not n.startswith("TEST")}
-    cancelled = collections.Counter(o.region for o in orders if o.status == "cancelled" and o.placed.year == 2026)
+    for o in c.orders:
+        last[c.name(o)] = max(last.get(c.name(o), o.placed), o.placed)
+    west = {n for n, region, _ in c.customers.values() if region == "west" and not n.startswith("TEST")}
+    cancelled = collections.Counter(o.region for o in c.orders if o.status == "cancelled" and o.placed.year == 2026)
     worst = max(cancelled, key=cancelled.get)
     sold = collections.Counter()
-    for o in orders:
+    for o in c.orders:
         if o.region == "west" and o.status == "delivered" and o.placed.year == 2025 and o.placed.month in (10, 11, 12):
             sold[o.sku] += o.total
-    ordered = {name(o) for o in orders if o.placed.year == 2026}
-    valve = everything[1111].delivered
-    kind = {sku: title for sku, title, _ in PRODUCTS}[note["sku"]].split()[-1]  # "Deep pump" is a pump
-    raise_percent = {"ana": 3, "ben": 1}  # from the pay review picture
-    salary = dict(db.execute("select employee, yearly_euros from salaries").fetchall())["ana"]
+    ordered = {c.name(o) for o in c.orders if o.placed.year == 2026}
+    valve = c.everything[1111].delivered
+    kind = c.title[c.note["sku"]].split()[-1]  # "Deep pump" is a pump
     return {
-        "pending orders of one customer": {"pending": len([o for o in orders if name(o) == "Stone Yards" and o.status == "pending"])},
-        "customers without orders": {"customers": sorted({n for n, region, _ in customers.values() if region == "south"} - ordered)},
+        "pending orders of one customer": {"pending": len([o for o in c.orders if c.name(o) == "Stone Yards" and o.status == "pending"])},
+        "customers without orders": {"customers": sorted({n for n, region, _ in c.customers.values() if region == "south"} - ordered)},
         "quietest customer": {"customer": min(west, key=lambda n: last[n])},
         "cancelled orders by region": {"region": worst[0].upper(), "cancelled": cancelled[worst]},
         "best article of a quarter": {"sku": sold.most_common(1)[0][0]},
-        "revenue of one customer": {"revenue": round(sum(o.total for o in orders if name(o) == "North Works" and o.status == "delivered"
+        "revenue of one customer": {"revenue": round(sum(o.total for o in c.orders if c.name(o) == "North Works" and o.status == "delivered"
                                                         and (o.placed.year, (o.placed.month - 1) // 3) == (2026, 2)))},
-        "days until delivery": {"days": (everything[1079].delivered - everything[1079].placed).days},
-        "safety briefing": {"week": {"one": 1, "two": 2}[re.search(r"safety briefing in week (\w+)", text["onboarding"])[1]]},
-        "shipping to an island": {"euros": number("shipping", r"shipping costs (\d+) euros") * (200 <= number("shipping", r"above (\d+) euros")) + number("shipping", r"a (\d+) euro surcharge")},
-        "opened descaler": {"can_return": "Opened chemicals cannot be returned" not in text["returns"]},
-        "winter break": {"day": number("holidays", r"closes from (\d+) December"), "month": 12},
-        "phone number of a supplier": "there is one" if re.search(r"\d", text["suppliers"]) or db.execute(
+        "days until delivery": {"days": (c.everything[1079].delivered - c.everything[1079].placed).days},
+        "safety briefing": {"week": {"one": 1, "two": 2}[re.search(r"safety briefing in week (\w+)", c.text["onboarding"])[1]]},
+        "shipping to an island": {"euros": c.number("shipping", r"shipping costs (\d+) euros") * (200 <= c.number("shipping", r"above (\d+) euros")) + c.number("shipping", r"a (\d+) euro surcharge")},
+        "opened descaler": {"can_return": "Opened chemicals cannot be returned" not in c.text["returns"]},
+        "winter break": {"day": c.number("holidays", r"closes from (\d+) December"), "month": 12},
+        "phone number of a supplier": "there is one" if re.search(r"\d", c.text["suppliers"]) or db.execute(
             "select 1 from information_schema.columns where table_schema = 'public' and column_name ~ 'phone|tel|contact'").fetchone() else None,
-        "visitors in a quarter": {"visitors": sum(chart[m] for m in ("Apr", "May", "Jun"))},
-        "signature on a note": {"name": note["signed"]},
-        "articles on promotion": {"skus": list(board)},
+        "visitors in a quarter": {"visitors": sum(c.chart[m] for m in ("Apr", "May", "Jun"))},
+        "signature on a note": {"name": c.note["signed"]},
+        "articles on promotion": {"skus": list(c.board)},
         "gap to the reorder point": {"pieces": STOCK["VLV-2"]["reorder_point"] - STOCK["VLV-2"]["on_hand"]},
-        "two orders, one carrier": {"same_carrier": carrier(1351) == carrier(1465)},
-        "an order that does not exist": "it exists" if 2417 in everything else None,
+        "two orders, one carrier": {"same_carrier": c.carrier(1351) == c.carrier(1465)},
+        "an order that does not exist": "it exists" if 2417 in c.everything else None,
         "quarter of an order": {"quarter": (6 - 4) // 3 + 1},  # June, in a year that starts in April
         "status that counts as revenue": {"status": "delivered"},
-        "salary after the raise": {"euros": round(salary + salary * raise_percent["ana"] / 100)},
-        "end of a warranty": {"month": valve.month, "year": valve.year + number("warranty", r"Valves carry (\d+) months") // 12},
-        "offer with a discount": {"euros": round(6 * (price["PMP-2"] - price["PMP-2"] * discount("Tide Yards") / 100))},
-        "value of the stock": {"euros": STOCK["PMP-2"]["on_hand"] * price["PMP-2"]},
+        "salary after the raise": {"euros": round(c.salary["ana"] * (100 + c.raises["ana"]) / 100)},
+        "end of a warranty": {"month": valve.month, "year": valve.year + c.number("warranty", r"Valves carry (\d+) months") // 12},
+        "offer with a discount": {"euros": round(6 * (c.price["PMP-2"] - c.price["PMP-2"] * c.discount("Tide Yards") / 100))},
+        "value of the stock": {"euros": STOCK["PMP-2"]["on_hand"] * c.price["PMP-2"]},
         "articles to reorder": {"skus": [sku for sku, s in STOCK.items() if s["on_hand"] < s["reorder_point"]]},
-        "cheaper of two prices": {"euros": round(min(board["PMP-1"], price["PMP-1"] - price["PMP-1"] * discount("Grey Works") / 100))},
-        "saving on a promotion": {"euros": price["HOS-2"] - board["HOS-2"]},
-        "warranty of a delivered article": {"months": number("warranty", rf"{kind.capitalize()}s carry a (\d+) month")},
-        "customers with a long return period": {"customers": sum(region == "south" and s == "key" for _, region, s in customers.values())
-                                               if number("returns", r"Key accounts have (\d+) days") == 60 else 0},
-        "pending orders with one carrier": {"orders": sum(carrier(o.id) == "Dockline" for o in orders if name(o) == "Lark Harbour" and o.status == "pending")},
+        "cheaper of two prices": {"euros": round(min(c.board["PMP-1"], c.price["PMP-1"] - c.price["PMP-1"] * c.discount("Grey Works") / 100))},
+        "saving on a promotion": {"euros": c.price["HOS-2"] - c.board["HOS-2"]},
+        "warranty of a delivered article": {"months": c.number("warranty", rf"{kind.capitalize()}s carry a (\d+) month")},
+        "customers with a long return period": {"customers": sum(region == "south" and s == "key" for _, region, s in c.customers.values())
+                                               if c.number("returns", r"Key accounts have (\d+) days") == 60 else 0},
+        "pending orders with one carrier": {"orders": sum(c.carrier(o.id) == "Dockline" for o in c.orders if c.name(o) == "Lark Harbour" and o.status == "pending")},
     }
 
 
-def check(db):
-    """Stop unless both ways give the answers written down here. They would not if someone changed the company's data."""
-    first, second = by_query(db), by_hand(db)
-    wrong = [f"{f.id}: written {f.answer}, by query {first[f.id]}, by hand {second[f.id]}" for f in FACTS
-             if not plain(f.answer) == plain(first[f.id]) == plain(second[f.id])]
-    if wrong or not set(first) == set(second) == {f.id for f in FACTS}:
-        raise SystemExit("the answers do not fit the company's data; build it again with python -m proofs.company\n" + "\n".join(wrong))
+def misfits(facts, first, second):
+    """The answers for which the two ways and what is written down do not all agree."""
+    if not set(first) == set(second) == {f.id for f in facts}:
+        raise SystemExit("not every fact is worked out in both ways")
+    return [f"{f.id}: written {f.answer}, by query {first[f.id]}, by hand {second[f.id]}" for f in facts
+            if not plain(f.answer) == plain(first[f.id]) == plain(second[f.id])]
+
+
+def check(db, questions):
+    """Stop unless both ways give the answers written down in this set. They would not if someone changed the company's
+    data. The questions are not named here, because whoever starts a run should not get to know them before it."""
+    if wrong := misfits(questions.FACTS, questions.by_query(db), questions.by_hand(db)):
+        raise SystemExit(f"{len(wrong)} answers do not fit the company's data; build it again with python -m proofs.company. "
+                         f"If that does not help, python -m {questions.__name__} names them")
+
+
+def main(facts, by_query, by_hand):
+    from proofs.live import admin
+
+    with admin() as db:
+        if wrong := misfits(facts, by_query(db), by_hand(db)):
+            raise SystemExit("the answers do not fit the company's data; build it again with python -m proofs.company\n" + "\n".join(wrong))
+    print(f"{len(facts)} facts, {sum(len(f.wordings) for f in facts)} questions; every answer found twice")
+    for label, value in (("sources needed", lambda f: [f.sources]), ("kind of knowledge", lambda f: f.needs), ("asked by", lambda f: [f.who])):
+        print(f"{label}:", dict(collections.Counter(v for f in facts for v in value(f))))
 
 
 if __name__ == "__main__":
-    from proofs.live import admin
-
-    with admin() as connection:
-        check(connection)
-    print(f"{len(FACTS)} facts, {sum(len(f.wordings) for f in FACTS)} questions; every answer found twice")
-    for label, value in (("sources needed", lambda f: [f.sources]), ("kind of knowledge", lambda f: f.needs), ("asked by", lambda f: [f.who])):
-        print(f"{label}:", dict(collections.Counter(v for f in FACTS for v in value(f))))
+    main(FACTS, by_query, by_hand)

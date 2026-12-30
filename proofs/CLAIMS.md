@@ -55,6 +55,19 @@ Known when these marks were fixed, from the runs of claims 9 and 10 through the 
 1 to 2 of 20 questions that changed between right and wrong. The command itself adds about 1 s to each call to
 the AI, and there are usually two calls. Our own code and the sources took about 0.01 s.
 
+### First run of claim 15, 2026-12-30: failed
+
+Four of the five marks were met: 96.3% right on the company's questions (worst round 95.0%), 95.0% on the public
+ones, and 95.8% of the questions with the same verdict in every round. The fifth was not: 12 of 480 answers, 2.5%,
+were wrong but given as right, and 2% is the limit. Nine of the twelve are public questions. The public set brings
+its own judge, which stays as it is although it is strict: it counts a right monthly average as wrong if the month
+is given as a date without a time.
+
+The mistakes were read, so these questions are used up. A second set was written before the system was asked any of
+it: 60 other questions about the company, with the same mix, and 60 public ones that were not drawn before. Whoever
+works on the system does not read them. The marks stay the same. The first run stays failed, and because this is a
+second try, a pass is weaker evidence than a pass at the first try would have been.
+
 ## Known limits of these tests
 
 - The company in claims 2, 3, 4 and 10 is invented, and the questions were written by the
