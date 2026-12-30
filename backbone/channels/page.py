@@ -5,6 +5,6 @@ PAGE = """<!doctype html><meta charset="utf-8"><title>Ask</title><meta name="vie
 pre{white-space:pre-wrap;background:#8881;padding:1rem;border-radius:.5rem}</style>
 <h1>Ask</h1><label>Access key<input id="k" type="password"></label><label>Question<textarea id="q" rows="3"></textarea></label>
 <button id="go">Ask</button><pre id="a" aria-live="polite"></pre>
-<script>go.onclick=async()=>{a.textContent='Working...';const r=await fetch('ask',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k.value},
+<script>go.onclick=async()=>{a.textContent='Working...';try{const r=await fetch('ask',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k.value},
 body:JSON.stringify({question:q.value})});const d=await r.json();a.dataset.raw=JSON.stringify(d);
-a.textContent=d.status==='answered'?(typeof d.output==='string'?d.output:JSON.stringify(d.output,null,2))+'\\n\\nEvidence: '+d.evidence.map(e=>e.ref).join('; '):d.status+': '+(d.reason||d.error||'')}</script>"""
+a.textContent=d.status==='answered'?(typeof d.output==='string'?d.output:JSON.stringify(d.output,null,2))+'\\n\\nEvidence: '+d.evidence.map(e=>e.ref).join('; '):d.status+': '+(d.reason||d.error||'')}catch(e){a.textContent='error: the server could not be asked'}}</script>"""
