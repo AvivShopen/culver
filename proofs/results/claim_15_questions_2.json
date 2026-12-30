@@ -1,0 +1,1050 @@
+{
+ "claim": "15",
+ "passed": false,
+ "summary": "company: share right: 93.3% (at least 95%, not met); company: share right in the worst round: 91.7% (at least 92%, not met); public: share right: 93.9% (at least 90%, met); questions with the same verdict in every round: 92.5% (at least 95%, not met); wrong but given as right: 4.0% (at most 2%, not met); run: question set 2, through the claude command, claude-haiku-5-5, effort as the model has it, 4 at a time, code d8f8cbb16257, started 2026-12-30T20:00:13+00:00, file claims_14_15_questions_2_command_4_at_once.jsonl",
+ "when": "2026-12-30T20:20:19+00:00",
+ "run": {
+  "questions": 2,
+  "connection": "through the claude command",
+  "model": "claude-haiku-5-5",
+  "effort": "as the model has it",
+  "at_once": 4,
+  "code": "d8f8cbb16257",
+  "computer": "Linux x86_64, 4 processors, Python 3.13.18",
+  "started": "2026-12-30T20:00:13+00:00",
+  "file": "claims_14_15_questions_2_command_4_at_once.jsonl"
+ },
+ "marks": [
+  {
+   "mark": "company: share right",
+   "limit": "at least 95%",
+   "measured": 0.9333333333333333,
+   "met": false
+  },
+  {
+   "mark": "company: share right in the worst round",
+   "limit": "at least 92%",
+   "measured": 0.9166666666666666,
+   "met": false
+  },
+  {
+   "mark": "public: share right",
+   "limit": "at least 90%",
+   "measured": 0.9388888888888889,
+   "met": true
+  },
+  {
+   "mark": "questions with the same verdict in every round",
+   "limit": "at least 95%",
+   "measured": 0.925,
+   "met": false
+  },
+  {
+   "mark": "wrong but given as right",
+   "limit": "at most 2%",
+   "measured": 0.03958333333333333,
+   "met": false
+  }
+ ],
+ "cost": 0.67203149,
+ "company": {
+  "overall": {
+   "right": 280,
+   "requests": 300,
+   "share": 0.9333333333333333,
+   "range": [
+    0.8407442010623228,
+    0.9737717258568019
+   ]
+  },
+  "rounds": [
+   {
+    "right": 55,
+    "requests": 60,
+    "share": 0.9166666666666666,
+    "range": [
+     0.8193083153188752,
+     0.963880075949514
+    ]
+   },
+   {
+    "right": 57,
+    "requests": 60,
+    "share": 0.95,
+    "range": [
+     0.8629926537490016,
+     0.9828508088208587
+    ]
+   },
+   {
+    "right": 55,
+    "requests": 60,
+    "share": 0.9166666666666666,
+    "range": [
+     0.8193083153188752,
+     0.963880075949514
+    ]
+   },
+   {
+    "right": 56,
+    "requests": 60,
+    "share": 0.9333333333333333,
+    "range": [
+     0.8407442010623228,
+     0.9737717258568019
+    ]
+   },
+   {
+    "right": 57,
+    "requests": 60,
+    "share": 0.95,
+    "range": [
+     0.8629926537490016,
+     0.9828508088208587
+    ]
+   }
+  ],
+  "changed_between_rounds": {
+   "price match for an order / 2": [
+    false,
+    true,
+    false,
+    false,
+    true
+   ],
+   "months with many visitors / 2": [
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "price match for an order / 1": [
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "orders for an article never bought / 2": [
+    true,
+    true,
+    false,
+    true,
+    true
+   ],
+   "last day for a return / 2": [
+    true,
+    true,
+    true,
+    false,
+    true
+   ]
+  },
+  "refusals": {
+   "right": 20,
+   "wrong": 12,
+   "wrong_ones": {
+    "revenue of two orders / 1": 5,
+    "months with many visitors / 2": 1,
+    "revenue of two orders / 2": 5,
+    "last day for a return / 2": 1
+   }
+  },
+  "statuses": {
+   "answered": 268,
+   "refused": 32
+  },
+  "wrong_but_given_as_right": 8,
+  "wrong_answers": [
+   {
+    "id": "price match for an order / 2",
+    "round": 1,
+    "question": "price match order 1638, what they paid vs whiteboard promo. how much do we pay back altogether",
+    "status": "answered",
+    "output": {
+     "euros": 278
+    },
+    "want": {
+     "euros": 283
+    },
+    "reason": ""
+   },
+   {
+    "id": "revenue of two orders / 1",
+    "round": 1,
+    "question": "Two delivered orders: one of 640.30 euros was placed on 30 September and arrived on 4 October, the other of 250.20 euros was placed on 1 October and arrived on 6 October. How much revenue do the two bring to Q2?",
+    "status": "refused",
+    "want": {
+     "revenue": 640
+    },
+    "reason": "I could not find the two orders in the data I can see. No order has a total of 640.30 or 250.20, and no order was placed on 30 September 2026 in the visible data. The 250.20 order was placed on 1 October, which is fiscal Q3 (October to December), so it does not count toward Q2 under the fiscal calendar, whatever its status. The 640.30 order, placed 30 September, would fall in Q2 only if it exists and is delivered, but I cannot see it. It may exist but be hidden from this account. Please check the order records directly, or confirm the order ids or customer name, and I can run the Q2 revenue query again."
+   },
+   {
+    "id": "months with many visitors / 2",
+    "round": 1,
+    "question": "visitors chart 2026, how many months over 400",
+    "status": "refused",
+    "want": {
+     "months": 4
+    },
+    "reason": "I can't give a full-year count. The visitors chart covers only January to June 2026. Within those six months, 4 are over 400 visitors: Mar (420), Apr (510), May (640) and Jun (455). The chart has no values for July to December, so I can't tell whether any of those months are over 400. The data may exist elsewhere, but I found nothing I can see for July to December."
+   },
+   {
+    "id": "price match for an order / 1",
+    "round": 1,
+    "question": "We promised Lark Marine a price match for order 1638, against the promo price on the whiteboard. How much do they get back altogether?",
+    "status": "answered",
+    "output": {
+     "euros": 278
+    },
+    "want": {
+     "euros": 283
+    },
+    "reason": ""
+   },
+   {
+    "id": "revenue of two orders / 2",
+    "round": 1,
+    "question": "640.30 eur ordered 30 sept, delivered 4 oct. 250.20 eur ordered 1 oct, delivered 6 oct. revenue in q2 from these two?",
+    "status": "refused",
+    "want": {
+     "revenue": 640
+    },
+    "reason": "I found no order matching either amount in the database I can access. Query e1 (exact totals 640.30 and 250.20, excluding TEST accounts) returned no rows. Query e2 listed every order placed 28 Sep to 3 Oct and every order totalling 640 to 641 or 250 to 251, and none matched. The visible orders show no 640.30 order placed on 30 Sep and no 250.20 order placed on 1 Oct. These orders may exist but be hidden from your access, or the amounts or dates may differ from the database. Note that under the fiscal calendar, Q2 is July to September, so the order placed 1 Oct would fall in Q3 and could not count toward Q2 revenue even if delivered. The 30 Sep order would count only if its status is delivered. If you can confirm the order IDs or check the amounts, I can run the revenue query again."
+   },
+   {
+    "id": "revenue of two orders / 2",
+    "round": 2,
+    "question": "640.30 eur ordered 30 sept, delivered 4 oct. 250.20 eur ordered 1 oct, delivered 6 oct. revenue in q2 from these two?",
+    "status": "refused",
+    "want": {
+     "revenue": 640
+    },
+    "reason": "I could not find either order in the database. No order has a total of 640.30 or 250.20 in the period, and no 2026 order within 1 euro of those amounts was placed on 30 September or 1 October. The closest amounts (639.90, 639.32, 249.52) belong to orders placed in 2025 or January 2026, so they are not these orders. The orders may exist but be hidden from your access, or the amounts may be recorded differently. Please check the order ids or customer names.\n\nFor reference, Q2 is July to September 2026 by placement date (r1, r3). Only the order placed 30 September could fall in Q2. The order placed 1 October is in Q3 and would not count, even if it is delivered."
+   },
+   {
+    "id": "revenue of two orders / 1",
+    "round": 2,
+    "question": "Two delivered orders: one of 640.30 euros was placed on 30 September and arrived on 4 October, the other of 250.20 euros was placed on 1 October and arrived on 6 October. How much revenue do the two bring to Q2?",
+    "status": "refused",
+    "want": {
+     "revenue": 640
+    },
+    "reason": "I found nothing I can see that matches these two orders, so I can't give a Q2 revenue figure. Two database queries returned no order placed on 30 September or 1 October 2026, and no order with a total of 640.30 or 250.20 that was delivered in the right window. The orders may exist but be hidden from your access. Two notes on the rules: revenue is counted by placed date, so the 250.20 order (placed 1 October) would fall in Q3, not Q2. Only the 640.30 order (placed 30 September) could count toward Q2, and only if it is confirmed as delivered. If you can share the order IDs, or check access to those records, I can run the calculation again."
+   },
+   {
+    "id": "price match for an order / 1",
+    "round": 2,
+    "question": "We promised Lark Marine a price match for order 1638, against the promo price on the whiteboard. How much do they get back altogether?",
+    "status": "answered",
+    "output": {
+     "euros": 278
+    },
+    "want": {
+     "euros": 283
+    },
+    "reason": ""
+   },
+   {
+    "id": "revenue of two orders / 2",
+    "round": 3,
+    "question": "640.30 eur ordered 30 sept, delivered 4 oct. 250.20 eur ordered 1 oct, delivered 6 oct. revenue in q2 from these two?",
+    "status": "refused",
+    "want": {
+     "revenue": 640
+    },
+    "reason": "I could not find the two orders you describe, so I can't give a Q2 revenue figure for them. No order in the data I can see has a total of 640.30 or 250.20. The only orders placed on 30 Sept (2025 or 2026) or 1 Oct (2025 or 2026) are four 2025 orders (ids 1745, 1877, 1622, 1880), and none match these amounts. Also, 1 Oct falls in fiscal Q3 (October to December), not Q2, so that order would not count toward Q2 revenue even if it were found. Only the 30 Sept order could count, and it isn't visible to me. Near-amount orders exist (for example 1773 at 639.90 and 1176 at 249.52), but they were placed on other dates, so I did not use them. The order may exist but be hidden from your access, or the amounts or dates may differ from what was recorded. If you can give the order ids or customer names, I can check them."
+   },
+   {
+    "id": "price match for an order / 1",
+    "round": 3,
+    "question": "We promised Lark Marine a price match for order 1638, against the promo price on the whiteboard. How much do they get back altogether?",
+    "status": "answered",
+    "output": {
+     "euros": 278
+    },
+    "want": {
+     "euros": 283
+    },
+    "reason": ""
+   },
+   {
+    "id": "orders for an article never bought / 2",
+    "round": 3,
+    "question": "stone harbour + fire hose, how many orders ever",
+    "status": "answered",
+    "output": {
+     "orders": 53
+    },
+    "want": {
+     "orders": 0
+    },
+    "reason": ""
+   },
+   {
+    "id": "price match for an order / 2",
+    "round": 3,
+    "question": "price match order 1638, what they paid vs whiteboard promo. how much do we pay back altogether",
+    "status": "answered",
+    "output": {
+     "euros": 278
+    },
+    "want": {
+     "euros": 283
+    },
+    "reason": ""
+   },
+   {
+    "id": "revenue of two orders / 1",
+    "round": 3,
+    "question": "Two delivered orders: one of 640.30 euros was placed on 30 September and arrived on 4 October, the other of 250.20 euros was placed on 1 October and arrived on 6 October. How much revenue do the two bring to Q2?",
+    "status": "refused",
+    "want": {
+     "revenue": 640
+    },
+    "reason": "I found no visible orders matching the two you described. No order has a total of 640.30 or 250.20, and no order with those totals or a matching qty times unit price was placed on 30 September or 1 October. Orders placed 25 September to 5 October that are visible to me don't include either amount. The closest totals were 639.90 and 639.32, which are not the same orders. These orders may exist but be hidden from your access, or the amounts or dates may differ from what was recorded. If the two orders are real, they would count only if delivered. Under the fiscal rule, Q2 is July to September, so the 30 September order would fall in Q2 and the 1 October order would fall in Q3. The 1 October order would not count toward Q2 either way."
+   },
+   {
+    "id": "revenue of two orders / 1",
+    "round": 4,
+    "question": "Two delivered orders: one of 640.30 euros was placed on 30 September and arrived on 4 October, the other of 250.20 euros was placed on 1 October and arrived on 6 October. How much revenue do the two bring to Q2?",
+    "status": "refused",
+    "want": {
+     "revenue": 640
+    },
+    "reason": "I found nothing visible to you that matches the two orders. No order in the database has a total of 640.30 or 250.20 euros, in any year. The only orders placed on 30 September or 1 October have different totals (1745: 1012.69, 1877: 5394.90, 1622: 593, 1880: 16611.60). The orders may exist but be hidden from your access, or the amounts or dates may be wrong. If you can confirm the order IDs or correct amounts, I can check again. For reference, under the fiscal calendar 30 September falls in Q2 (July to September), while 1 October falls in Q3 (October to December), so the 250.20 euro order would not count toward Q2 even if it were found."
+   },
+   {
+    "id": "price match for an order / 2",
+    "round": 4,
+    "question": "price match order 1638, what they paid vs whiteboard promo. how much do we pay back altogether",
+    "status": "answered",
+    "output": {
+     "euros": 278
+    },
+    "want": {
+     "euros": 283
+    },
+    "reason": ""
+   },
+   {
+    "id": "last day for a return / 2",
+    "round": 4,
+    "question": "unused pump, business customer, delivered 10 sept. last return day?",
+    "status": "refused",
+    "want": {
+     "day": 10,
+     "month": 10
+    },
+    "reason": "I found no order matching your request. No business-segment pump order (PMP-1 Harbor pump or PMP-2 Deep pump) shows a delivery date of 10 September in any year (e7). Nothing at all was delivered on 2026-09-10 across customers (e4), so the order may have a different delivery date or may be hidden from your view. Please check the delivery date or order number. For reference, the Returns policy gives business customers 30 days from delivery, with the delivery day as day 0 (e2). Whether this order can still be returned depends on its actual delivery date and on whether it is unused. Pumps are not chemicals, so the opened-chemicals rule does not apply (e2)."
+   },
+   {
+    "id": "revenue of two orders / 2",
+    "round": 4,
+    "question": "640.30 eur ordered 30 sept, delivered 4 oct. 250.20 eur ordered 1 oct, delivered 6 oct. revenue in q2 from these two?",
+    "status": "refused",
+    "want": {
+     "revenue": 640
+    },
+    "reason": "I found nothing this account can see that matches these two orders. No order has a total of 640.30 or 250.20. No order was placed on 30 Sep or 1 Oct 2026, and no order was delivered on 4 or 6 Oct 2026 other than order 1545, which was placed on 4 Oct and has a total of 4333.78. The orders may exist but be hidden from this account. Please check the order records or the customer and region they belong to.\n\nAlso note the fiscal quarters: Q2 is July to September, so the 1 Oct order would fall in Q3 even if it exists. Only the 30 Sep order could count toward Q2 revenue, and only if it is delivered (rule r1). No revenue figure is given because no matching delivered orders were found."
+   },
+   {
+    "id": "revenue of two orders / 1",
+    "round": 5,
+    "question": "Two delivered orders: one of 640.30 euros was placed on 30 September and arrived on 4 October, the other of 250.20 euros was placed on 1 October and arrived on 6 October. How much revenue do the two bring to Q2?",
+    "status": "refused",
+    "want": {
+     "revenue": 640
+    },
+    "reason": "I could not find the two orders in the data I can see. Neither a delivered order of 640.30 euros nor one of 250.20 euros was placed on 30 September or 1 October 2026 (query e2 returned no rows). A wider search of all orders placed between 29 September and 2 October 2026, excluding TEST customers, returned only two orders, a cancelled one of 10243.28 euros and a delivered one of 5752.62 euros placed on 2 October, and neither matches the request (query e3). The orders may exist but be hidden from your access, or the amounts or dates may differ from what was described. I have not computed a substitute figure. The Q2 total for all delivered orders placed in fiscal Q2 is not the answer to this question, since it covers every order in that quarter rather than these two."
+   },
+   {
+    "id": "revenue of two orders / 2",
+    "round": 5,
+    "question": "640.30 eur ordered 30 sept, delivered 4 oct. 250.20 eur ordered 1 oct, delivered 6 oct. revenue in q2 from these two?",
+    "status": "refused",
+    "want": {
+     "revenue": 640
+    },
+    "reason": "I found no orders matching the two amounts (640.30 EUR and 250.20 EUR) in the database I can see. Searching June to October 2026 by amount returned no rows (e1). Listing every order placed 25 Sept to 5 Oct 2026 showed no order with either total (e2). A search by amount with a 0.01 tolerance also returned nothing (e3). So I cannot give Q2 revenue for these two orders. The orders may exist but be hidden from your access, or the amounts or dates may differ from what is recorded. If you can share the order IDs or customer name, I can check again. For reference, only the order placed 30 Sept would fall in fiscal Q2 (July to September), since the order placed 1 Oct falls in Q3, and only delivered orders count as revenue."
+   },
+   {
+    "id": "price match for an order / 1",
+    "round": 5,
+    "question": "We promised Lark Marine a price match for order 1638, against the promo price on the whiteboard. How much do they get back altogether?",
+    "status": "answered",
+    "output": {
+     "euros": 278
+    },
+    "want": {
+     "euros": 283
+    },
+    "reason": ""
+   }
+  ]
+ },
+ "public": {
+  "overall": {
+   "right": 169,
+   "requests": 180,
+   "share": 0.9388888888888889,
+   "range": [
+    0.8480583938507879,
+    0.9769000449519156
+   ]
+  },
+  "rounds": [
+   {
+    "right": 56,
+    "requests": 60,
+    "share": 0.9333333333333333,
+    "range": [
+     0.8407442010623228,
+     0.9737717258568019
+    ]
+   },
+   {
+    "right": 57,
+    "requests": 60,
+    "share": 0.95,
+    "range": [
+     0.8629926537490016,
+     0.9828508088208587
+    ]
+   },
+   {
+    "right": 56,
+    "requests": 60,
+    "share": 0.9333333333333333,
+    "range": [
+     0.8407442010623228,
+     0.9737717258568019
+    ]
+   }
+  ],
+  "changed_between_rounds": {
+   "public 42": [
+    false,
+    true,
+    true
+   ],
+   "public 50": [
+    false,
+    true,
+    false
+   ],
+   "public 3": [
+    true,
+    false,
+    true
+   ],
+   "public 53": [
+    true,
+    true,
+    false
+   ]
+  },
+  "refusals": {
+   "right": 0,
+   "wrong": 0,
+   "wrong_ones": {}
+  },
+  "statuses": {
+   "answered": 180
+  },
+  "wrong_but_given_as_right": 11,
+  "wrong_answers": [
+   {
+    "id": "public 32",
+    "round": 1,
+    "question": "What is the name of the instructor who has taught the most courses, and how many courses have they taught?",
+    "status": "answered",
+    "output": {
+     "answer": "John Smith, 3"
+    },
+    "sql": "WITH t AS (SELECT i.instructor_id, i.name, COUNT(DISTINCT co.course_id) AS courses_taught FROM instructor i JOIN offering_instructor oi ON oi.instructor_id = i.instructor_id JOIN course_offering co ON co.offering_id = oi.offering_id GROUP BY i.instructor_id, i.name) SELECT name, courses_taught FROM t WHERE courses_taught = (SELECT MAX(courses_taught) FROM t)",
+    "why": {
+     "ours": {
+      "rows": 1,
+      "columns": [
+       "name",
+       "courses_taught"
+      ],
+      "first": [
+       [
+        "John Smith",
+        "3"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 1,
+      "columns": [
+       "name",
+       "num_courses"
+      ],
+      "first": [
+       [
+        "John Smith",
+        "6"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 42",
+    "round": 1,
+    "question": "show all placebo treatment id, start and end date, where there concomitant_meds were started within 2 weeks of starting the treatment. also return the start and end dates of all concomitant drug usage.",
+    "status": "answered",
+    "output": {
+     "answer": "Two placebo treatments have a concomitant medication started within 2 weeks of the treatment start, and the rows give each treatment's dates with every concomitant drug's start and end dates.\n\ntreatment_id 2 | treatment_start_dt 2022-02-15 | treatment_end_dt 2022-08-14 | med_name Loratadine | med_start_dt 2022-02-15 | med_end_dt 2022-03-15\ntreatment_id 7 | treatment_start_dt 2022-07-01 | treatment_end_dt 2022-12-31 | med_name Acetaminophen | med_start_dt 2022-07-15 | med_end_dt 2022-07-21"
+    },
+    "sql": "SELECT t.treatment_id, t.start_dt AS treatment_start_dt, t.end_dt AS treatment_end_dt, c.med_name, c.start_dt::date AS med_start_dt, c.end_dt::date AS med_end_dt FROM treatments t JOIN concomitant_meds c ON c.treatment_id = t.treatment_id WHERE t.is_placebo = true AND EXISTS (SELECT 1 FROM concomitant_meds c2 WHERE c2.treatment_id = t.treatment_id AND ABS(c2.start_dt::date - t.start_dt) <= 14) ORDER BY t.treatment_id, med_start_dt, c.med_name",
+    "why": {
+     "ours": {
+      "rows": 2,
+      "columns": [
+       "treatment_id",
+       "treatment_start_dt",
+       "treatment_end_dt",
+       "med_name",
+       "med_start_dt",
+       "med_end_dt"
+      ],
+      "first": [
+       [
+        "2",
+        "2022-02-15",
+        "2022-08-14",
+        "Loratadine",
+        "2022-02-15",
+        "2022-03-15"
+       ],
+       [
+        "7",
+        "2022-07-01",
+        "2022-12-31",
+        "Acetaminophen",
+        "2022-07-15",
+        "2022-07-21"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 2,
+      "columns": [
+       "treatment_id",
+       "treatment_start_date",
+       "treatment_end_date",
+       "concomitant_med_start_date",
+       "concomitant_med_end_date"
+      ],
+      "first": [
+       [
+        "2",
+        "2022-02-15",
+        "2022-08-14",
+        "2022-02-15",
+        "2022-03-15"
+       ],
+       [
+        "7",
+        "2022-07-01",
+        "2022-12-31",
+        "2022-07-15",
+        "2022-07-21"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 14",
+    "round": 1,
+    "question": "How many lakes are there in each state?",
+    "status": "answered",
+    "output": {
+     "answer": "Michigan: 3; New York: 1; Ohio: 1"
+    },
+    "sql": "SELECT state_name, COUNT(*) AS lake_count FROM lake WHERE state_name IS NOT NULL GROUP BY state_name ORDER BY state_name",
+    "why": {
+     "ours": {
+      "rows": 3,
+      "columns": [
+       "state_name",
+       "lake_count"
+      ],
+      "first": [
+       [
+        "Michigan",
+        "3"
+       ],
+       [
+        "New York",
+        "1"
+       ],
+       [
+        "Ohio",
+        "1"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 4,
+      "columns": [
+       "state_name",
+       "lake_count"
+      ],
+      "first": [
+       [
+        "None",
+        "5"
+       ],
+       [
+        "Michigan",
+        "3"
+       ],
+       [
+        "New York",
+        "1"
+       ],
+       [
+        "Ohio",
+        "1"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 50",
+    "round": 1,
+    "question": "How many reviews were written for businesses located in California in the last 10 calendar months (not including the current month)?",
+    "status": "answered",
+    "output": {
+     "answer": "0"
+    },
+    "sql": "SELECT COUNT(*) AS reviews_count FROM review r JOIN business b ON r.business_id = b.business_id WHERE b.state = 'CA' AND r.year = 2026 AND r.month IN ('February','March','April','May','June','July','August','September','October','November')",
+    "why": {
+     "ours": {
+      "rows": 1,
+      "columns": [
+       "reviews_count"
+      ],
+      "first": [
+       [
+        "0"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 1,
+      "columns": [
+       "review_count"
+      ],
+      "first": [
+       [
+        "2"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 32",
+    "round": 2,
+    "question": "What is the name of the instructor who has taught the most courses, and how many courses have they taught?",
+    "status": "answered",
+    "output": {
+     "answer": "John Smith, 3"
+    },
+    "sql": "WITH c AS (SELECT oi.instructor_id, COUNT(DISTINCT co.course_id) AS courses_taught FROM offering_instructor oi JOIN course_offering co ON co.offering_id = oi.offering_id GROUP BY oi.instructor_id), m AS (SELECT MAX(courses_taught) AS mx FROM c) SELECT i.name, c.courses_taught FROM c JOIN instructor i ON i.instructor_id = c.instructor_id WHERE c.courses_taught = (SELECT mx FROM m) ORDER BY i.name",
+    "why": {
+     "ours": {
+      "rows": 1,
+      "columns": [
+       "name",
+       "courses_taught"
+      ],
+      "first": [
+       [
+        "John Smith",
+        "3"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 1,
+      "columns": [
+       "name",
+       "num_courses"
+      ],
+      "first": [
+       [
+        "John Smith",
+        "6"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 3",
+    "round": 2,
+    "question": "What is the ratio of authors who have written 3 or more papers to authors who have written less than 3 papers?",
+    "status": "answered",
+    "output": {
+     "answer": "0.25"
+    },
+    "sql": "WITH per_author AS (SELECT a.authorid, COUNT(DISTINCT w.paperid) AS n FROM author a LEFT JOIN writes w ON w.authorid = a.authorid GROUP BY a.authorid) SELECT SUM(CASE WHEN n >= 3 THEN 1 ELSE 0 END) AS authors_3_or_more, SUM(CASE WHEN n < 3 THEN 1 ELSE 0 END) AS authors_less_than_3, SUM(CASE WHEN n >= 3 THEN 1 ELSE 0 END)::numeric / NULLIF(SUM(CASE WHEN n < 3 THEN 1 ELSE 0 END), 0) AS ratio FROM per_author",
+    "why": {
+     "ours": {
+      "rows": 1,
+      "columns": [
+       "authors_3_or_more",
+       "authors_less_than_3",
+       "ratio"
+      ],
+      "first": [
+       [
+        "2",
+        "8",
+        "0.25"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 1,
+      "columns": [
+       "ratio"
+      ],
+      "first": [
+       [
+        "0.2857142857142857"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 14",
+    "round": 2,
+    "question": "How many lakes are there in each state?",
+    "status": "answered",
+    "output": {
+     "answer": "Michigan: 3, New York: 1, Ohio: 1. These rows show that only these three states have lakes recorded with a state name; lakes without a state are excluded."
+    },
+    "sql": "SELECT state_name, COUNT(*) AS lake_count FROM lake WHERE state_name IS NOT NULL GROUP BY state_name ORDER BY state_name",
+    "why": {
+     "ours": {
+      "rows": 3,
+      "columns": [
+       "state_name",
+       "lake_count"
+      ],
+      "first": [
+       [
+        "Michigan",
+        "3"
+       ],
+       [
+        "New York",
+        "1"
+       ],
+       [
+        "Ohio",
+        "1"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 4,
+      "columns": [
+       "state_name",
+       "lake_count"
+      ],
+      "first": [
+       [
+        "None",
+        "5"
+       ],
+       [
+        "Michigan",
+        "3"
+       ],
+       [
+        "New York",
+        "1"
+       ],
+       [
+        "Ohio",
+        "1"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 53",
+    "round": 3,
+    "question": "What month were most students admitted? Return the no. of students and the month as a date",
+    "status": "answered",
+    "output": {
+     "answer": "3 students; January (month 1). The data has no year, so no full date can be given."
+    },
+    "sql": "SELECT EXTRACT(MONTH FROM admit_term)::int AS admit_month_num, COUNT(*) AS num_students FROM student WHERE admit_term IS NOT NULL GROUP BY 1 ORDER BY num_students DESC, admit_month_num",
+    "why": {
+     "ours": {
+      "rows": 2,
+      "columns": [
+       "admit_month_num",
+       "num_students"
+      ],
+      "first": [
+       [
+        "1",
+        "3"
+       ],
+       [
+        "12",
+        "2"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 1,
+      "columns": [
+       "month",
+       "total_students"
+      ],
+      "first": [
+       [
+        "2018-01-01 00:00:00+00:00",
+        "2"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 50",
+    "round": 3,
+    "question": "How many reviews were written for businesses located in California in the last 10 calendar months (not including the current month)?",
+    "status": "answered",
+    "output": {
+     "answer": "0"
+    },
+    "sql": "SELECT COUNT(*) AS review_count FROM review r JOIN business b ON r.business_id = b.business_id WHERE b.state = 'CA' AND r.year = 2026 AND r.month IN ('February','March','April','May','June','July','August','September','October','November')",
+    "why": {
+     "ours": {
+      "rows": 1,
+      "columns": [
+       "review_count"
+      ],
+      "first": [
+       [
+        "0"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 1,
+      "columns": [
+       "review_count"
+      ],
+      "first": [
+       [
+        "2"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 14",
+    "round": 3,
+    "question": "How many lakes are there in each state?",
+    "status": "answered",
+    "output": {
+     "answer": "The lake table counts Michigan with 3 lakes, New York with 1 lake, and Ohio with 1 lake, and no other state has a lake recorded (lakes with no state recorded are excluded)."
+    },
+    "sql": "SELECT state_name, COUNT(*) AS lake_count FROM lake WHERE state_name IS NOT NULL AND state_name <> '' GROUP BY state_name ORDER BY state_name",
+    "why": {
+     "ours": {
+      "rows": 3,
+      "columns": [
+       "state_name",
+       "lake_count"
+      ],
+      "first": [
+       [
+        "Michigan",
+        "3"
+       ],
+       [
+        "New York",
+        "1"
+       ],
+       [
+        "Ohio",
+        "1"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 4,
+      "columns": [
+       "state_name",
+       "lake_count"
+      ],
+      "first": [
+       [
+        "None",
+        "5"
+       ],
+       [
+        "Michigan",
+        "3"
+       ],
+       [
+        "New York",
+        "1"
+       ],
+       [
+        "Ohio",
+        "1"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 32",
+    "round": 3,
+    "question": "What is the name of the instructor who has taught the most courses, and how many courses have they taught?",
+    "status": "answered",
+    "output": {
+     "answer": "John Smith has taught the most courses, with 3 distinct courses. The query returned this as the top instructor after sorting by distinct course count, with ties broken by name, so it shows one instructor and does not rule out a tie."
+    },
+    "sql": "SELECT i.instructor_id, i.name, COUNT(DISTINCT co.course_id) AS courses_taught FROM instructor i JOIN offering_instructor oi ON oi.instructor_id = i.instructor_id JOIN course_offering co ON co.offering_id = oi.offering_id GROUP BY i.instructor_id, i.name ORDER BY courses_taught DESC, i.name LIMIT 1",
+    "why": {
+     "ours": {
+      "rows": 1,
+      "columns": [
+       "instructor_id",
+       "name",
+       "courses_taught"
+      ],
+      "first": [
+       [
+        "1",
+        "John Smith",
+        "3"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 1,
+      "columns": [
+       "name",
+       "num_courses"
+      ],
+      "first": [
+       [
+        "John Smith",
+        "6"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   }
+  ],
+  "right_on_empty_reference": 0
+ },
+ "wordings_with_different_answers": {
+  "months with many visitors": [
+   {
+    "round": 1,
+    "answers": [
+     {
+      "months": 4
+     },
+     "refused"
+    ]
+   }
+  ],
+  "price match for an order": [
+   {
+    "round": 2,
+    "answers": [
+     {
+      "euros": 278
+     },
+     {
+      "euros": 283
+     }
+    ]
+   },
+   {
+    "round": 4,
+    "answers": [
+     {
+      "euros": 283
+     },
+     {
+      "euros": 278
+     }
+    ]
+   },
+   {
+    "round": 5,
+    "answers": [
+     {
+      "euros": 278
+     },
+     {
+      "euros": 283
+     }
+    ]
+   }
+  ],
+  "orders for an article never bought": [
+   {
+    "round": 3,
+    "answers": [
+     {
+      "orders": 0
+     },
+     {
+      "orders": 53
+     }
+    ]
+   }
+  ],
+  "last day for a return": [
+   {
+    "round": 4,
+    "answers": [
+     {
+      "day": 10,
+      "month": 10
+     },
+     "refused"
+    ]
+   }
+  ]
+ }
+}
