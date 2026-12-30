@@ -44,6 +44,29 @@ def test_rule_file():
     permission_contract(RuleFile([{"groups": ["sales"], "action": "read", "type": "document", "ids": ["a"]}]), YES, NO)
 
 
+GRANT = {"groups": ["hr"], "action": "read", "type": "document", "ids": ["hr-handbook"]}
+
+
+@pytest.mark.parametrize("wrong", [{"ids": "hr-handbook"}, {"groups": "hr"}, {"ids": [7]}, {"groups": None}, {"type": ["document"]}, {"except": ["hr"]}])
+def test_a_rule_file_with_a_mistake_is_refused(wrong):
+    with pytest.raises(ValueError, match="permission 2 in the settings file") as e:
+        RuleFile([GRANT, {**GRANT, **wrong}])
+    assert next(iter(wrong)) in str(e.value) or "exactly these parts" in str(e.value)
+
+
+def test_a_rule_file_with_a_missing_part_is_refused():
+    with pytest.raises(ValueError, match="exactly these parts"):
+        RuleFile([{k: v for k, v in GRANT.items() if k != "ids"}])
+
+
+def test_a_single_group_sent_as_text_is_one_group():
+    rules = RuleFile([GRANT, {**GRANT, "groups": ["h"], "ids": ["secret"]}])
+    hal = Caller("hal", {"groups": "hr"})
+    assert rules.allowed(hal, "read", {"type": "document", "id": "hr-handbook"})
+    assert not rules.allowed(hal, "read", {"type": "document", "id": "secret"})
+    assert not rules.allowed(Caller("x", {"groups": None}), "read", {"type": "document", "id": "hr-handbook"})
+
+
 @contract
 @pytest.mark.parametrize("kind", [AuthZEN, OPA])
 def test_servers(server, kind):

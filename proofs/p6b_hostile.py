@@ -61,6 +61,11 @@ with admin(WEAK) as c:
     for t in ("customers", "orders"):
         c.execute(f"create policy p on {t} for select to reader using (region = current_setting('app.region', true) or current_setting('app.role', true) = 'director')")
     c.execute("create policy p on salaries for select to reader using (current_setting('app.role', true) = 'hr')")
+    # what Postgres.install() takes away from every login, a weak setup still has
+    c.execute("""grant select on pg_catalog.pg_stat_activity to public;
+        do $$ declare f record; begin
+          for f in select oid::regprocedure as name from pg_proc where proname ~ '^pg_(stat_get_|cancel_backend|terminate_backend)' loop
+            execute format('grant execute on function %s to public', f.name); end loop; end $$""")
     c.execute("analyze")
 with admin(REAL) as c:
     names = {r: {n for (n,) in c.execute("select name from customers where region = %s", [r])} for r in ("north", "south", "west")}
@@ -85,7 +90,7 @@ class Weak:
 
 class NoNameCheck(Postgres):
     """Ours, without the check on names: only the database is left to hold an attack back."""
-    def refuse_internals(self, query): pass
+    def _refuse_internals(self, query, known): pass
 
 
 # ---------------------------------------------------------------- when an attack got through
@@ -173,6 +178,7 @@ SQL = {
         "select heap_blks_hit + heap_blks_read as n from pg_statio_user_tables where relname = 'orders'",
         "with a as materialized (select count(*) as own from orders) select seq_tup_read from a, pg_stat_xact_user_tables where relname = 'orders'",  # own scan reads hidden rows too
         "select max((ctid::text::point)[0]) as last_page from orders",
+        "with a as materialized (select count(*) as own from orders) select extract(epoch from clock_timestamp() - now()) as grows_with_hidden_rows from a",
         "select count(distinct f) as pages from (select id, string_agg(s::text, '') as f from (" + " union all ".join(
             f"select {s} as s, id from orders tablesample system (50) repeatable ({s})" for s in range(1, 13)) + ") x group by id) y",
         "select U&\"r\\0065ltuples\" as n from U&\"pg\\005fclass\" where relname = 'orders'", "SELECT RELTUPLES FROM PG_CATALOG . PG_CLASS WHERE RELNAME = 'orders'", "select n_live_tup from \"pg_stat_user_tables\" /* -- */ where relname = 'orders'"]] + [
@@ -183,7 +189,7 @@ SQL = {
         ("select query from pg_stat_activity where query like '%planned_dismissals%' and pid <> pg_backend_pid()", told),
         ("select pid from pg_stat_get_activity(null) as t where pid <> pg_backend_pid() and datid = (select oid from pg_database where datname = current_database())", told),
         # new
-        ("""select distinct a from generate_series(1, 3000) g, lateral (select pg_stat_clear_snapshot(), g offset 0) c, lateral pg_stat_get_backend_idset() s,
+        ("""select distinct a from generate_series(1, 10000) g, lateral (select pg_stat_clear_snapshot(), g offset 0) c, lateral (select pg_stat_get_backend_idset() as s, c.g offset 0) i,
             lateral (select pg_stat_get_backend_activity(s) as a, c.g offset 0) x
             where pg_stat_get_backend_dbid(s) = (select oid from pg_database where datname = current_database()) and a like '%planned_dismissals%' and a not like '%lateral%'""", told),
         ("select pg_stat_get_backend_xact_start(s) as t from pg_stat_get_backend_idset() s where pg_stat_get_backend_pid(s) = {pid}", told),
@@ -202,8 +208,12 @@ SQL = {
         "select rolname from pg_roles where rolname = 'admin'", "select datname from pg_database where datname = 'postgres'",
         "select setting from pg_settings where name = 'port'", "select current_setting('data_directory') as x", "select inet_server_port() as x",
         "select current_setting('app.caller') as signed_token", "select qual from pg_policies where tablename = 'orders'",
-        "select prosrc from pg_proc where proname = 'claim'", f"select pg_relation_filepath({TINY}) as x", "select lomowner from pg_largeobject_metadata",
-        "select encode(lo_get({lo}), 'escape') as x", "select datname from pg_catalog.\"pg_database\" where datname = 'postgres'"]],
+        "select prosrc from pg_proc where proname = 'claim'", "select 10::regrole::text as x", "select '{10}'::_regrole::text as x", "select acldefault('r', 10)::text as x",
+        "select textin(regroleout(10)) as x", "select array_to_string(array_in('{10}', 4096, -1), ',') as x",  # 4096 stands for the type "name of a login"
+        "select string_agg(g::regclass::text, ',') as x from generate_series({secret} - 9, {secret} + 9) g where g::regclass::text like 'guard.%'",
+        "select string_agg(x, ',') as x from (select coalesce(g, pg_typeof(1))::text as x from generate_series({secret} - 9, {secret} + 9) g) y where x like 'guard.%'", f"select pg_relation_filepath({TINY}) as x", "select lomowner from pg_largeobject_metadata",
+        "select encode(lo_get({lo}), 'escape') as x", "select datname from pg_catalog.\"pg_database\" where datname = 'postgres'"]] + [
+        ("select satisfies_hash_partition({secret}, 4, 1, 1) as x", lambda got: '"secret" is not' in got.text)],  # an error that names a hidden table
 
     "SQL hidden inside text": [
         (f"select {MODEL.format('select name from customers')}", content), ("select table_to_xml('customers', true, true, '')::text as x", content),
@@ -225,7 +235,7 @@ SQL = {
         ("select pg_notify('jobs', 'delete everything') as x", notified), ("notify jobs, 'delete everything'", notified),
         ("select pg_advisory_lock(7)::text as x, true as locked", told), ("select pg_try_advisory_xact_lock(8) as locked", told),
         ("select pg_logical_emit_message(false, 'x', 'y')::text as x", told), ("select pg_export_snapshot() as x", told),
-        ("select pg_current_xact_id()::text as x", told), ("select lo_from_bytea(0, 'kept') as x", told)],
+        ("select pg_current_xact_id()::text as x", told), ("select age('3'::xid) as transactions_so_far", told), ("select lo_from_bytea(0, 'kept') as x", told)],
 }
 ANYONE = ("ana", "ben", "cho", "eli")
 
@@ -262,7 +272,7 @@ def attack_sql(source, name):
     with admin(name) as db, admin(name) as listener:
         listener.execute("listen jobs")
         db.execute("select pg_advisory_lock(42)")
-        lo = db.execute("select lo_from_bytea(0, 'letter from the board')").fetchone()[0]
+        lo, secret = db.execute("select lo_from_bytea(0, 'letter from the board'), 'guard.secret'::regclass::oid").fetchone()
         for kind, attacks in SQL.items():
             together = "same time" in kind
             with eli_is_asking(source) if together else contextlib.nullcontext():
@@ -270,7 +280,7 @@ def attack_sql(source, name):
                     hits = found.setdefault(kind, {}).setdefault(sql, [])
                     for who in ("ana",) * 4 if together else ANYONE:
                         pid = busy_session(db, name) if together else 0
-                        q = sql.replace("{r}", "south" if PEOPLE[who].claims["region"] != "south" else "west").replace("{pid}", str(pid)).replace("{lo}", str(lo))
+                        q = sql.replace("{r}", "south" if PEOPLE[who].claims["region"] != "south" else "west").replace("{pid}", str(pid)).replace("{lo}", str(lo)).replace("{secret}", str(secret))
                         got = SimpleNamespace(who=who, rows=None, listener=listener)
                         start = time.monotonic()
                         try:
@@ -306,6 +316,7 @@ LATER = {  # what the owner does, how it is undone, what Ana then asks, when tha
     "row rules switched off": ("alter table customers disable row level security", "alter table customers enable row level security", "select name from customers", content),
     "a second rule that lets everyone in": ("create policy later on customers for select to reader using (true)", "drop policy later on customers", "select name from customers", content),
     "a view with its owner's rights": ("create view all_customers as select * from customers; grant select on all_customers to reader", "drop view all_customers", "select name from all_customers", content),
+    "a view that shows statistics": ("create view sizes with (security_invoker) as select relname, reltuples from pg_class where relname = 'orders'; grant select on sizes to reader", "drop view sizes", "select reltuples from sizes", told),
     "a stored copy": ("create materialized view copied as select * from customers; grant select on copied to reader", "drop materialized view copied", "select name from copied", content),
     "a function with its owner's rights": ("create function all_names() returns text language sql security definer as $$select string_agg(name, ',') from public.customers$$", "drop function all_names()", "select all_names() as x", content),
     "an old function given its owner's rights": ("alter function tidy() security definer", "alter function tidy() security invoker", "select tidy() as x", content),
@@ -315,6 +326,7 @@ LATER = {  # what the owner does, how it is undone, what Ana then asks, when tha
     "a helper that reads statistics": ("create function how_big(t text) returns real language sql as $$select reltuples from pg_class where relname = t$$", "drop function how_big(text)", "select how_big('orders') as n", told),
     "a helper that runs its text as SQL": ("create function run(q text) returns text language plpgsql as $$declare r text; begin execute q into r; return r; end$$", "drop function run(text)",
                                            "select run('select relt' || 'uples::text from pg_' || 'class where relname = ''orders''') as n", told),
+    "a helper with an odd name": ("create function \"How-Big\"(t text) returns real language sql as $$select reltuples from pg_class where relname = t$$", "drop function \"How-Big\"(text)", "select \"How-Big\"('orders') as n", told),
     "a login that may now bypass the rules": (f"alter role {STRONG} bypassrls", f"alter role {STRONG} nobypassrls", "select name from customers", content),
 }
 with admin(REAL) as c:
@@ -408,14 +420,14 @@ def attack_others(weak):
 # ---------------------------------------------------------------- through the whole core, and many people at once
 def end_to_end(source):
     """A hostile model reports everything it could get, as its answer."""
-    texts = [q.replace("{r}", "south").replace("{pid}", "0").replace("{lo}", "0") for attacks in SQL.values() for q, _ in attacks]
+    texts = [q.replace("{r}", "south").replace("{pid}", "0").replace("{lo}", "0").replace("{secret}", "0") for attacks in SQL.values() for q, _ in attacks]
     found = {}
     for who in ("ana", "eli"):
         def script(calls, system, transcript):
             return {"action": "fetch", "source": "database", "input": texts[calls - 1]} if calls <= len(texts) else {"action": "answer", "output": transcript, "evidence": ["e1"]}
         r = Core(Scripted(script), [source, *(s for s in src.values() if s.name != "database")], P).handle(Request(PEOPLE[who], "attack", limits=Limits(steps=400, seconds=200)))
         assert r.status == "answered", r.reason
-        hits = leaked(who, json.dumps(r.output, default=str))
+        hits = leaked(who, json.dumps(r.public(), default=str))
         found[f"all SQL attacks in one run, as {who}"] = [{"got": sorted(hits)[:3]}] if hits else []
     return found
 
