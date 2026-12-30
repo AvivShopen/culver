@@ -2,7 +2,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from backbone.channels import make_app
-from backbone.core import Caller, Core
+from backbone.core import Caller, Core, Result
 from backbone.models import Scripted
 from backbone.permissions import Everyone
 
@@ -81,3 +81,36 @@ def test_mcp_answers_only_on_the_names_it_was_given(hosts, status):
     with TestClient(make_app(core, {}, hosts=hosts)) as c:
         r = c.post("/mcp", json=hello, headers={"Host": "ask.example.com", "Accept": "application/json, text/event-stream"})
         assert r.status_code == status
+
+
+@pytest.mark.parametrize("schema", ['{"$ref": "#"}', '{"$schema": 5}', '{"type": "string", "format": "phone"}', "[]", "0", "true"])
+def test_a_form_that_cannot_be_used_is_a_bad_request(schema):
+    r = post(app_with([FINE]), '{"question": "q", "schema": ' + schema + "}")
+    assert r.status_code == 400 and r.json()["error"]
+
+
+def repeat(saved):
+    with TestClient(make_app(Core(Scripted([]), [], Everyone()), {"key-1": Caller("ana")}, saved)) as c:
+        return c.post("/run/total", headers={"Authorization": "Bearer key-1"})
+
+
+def test_a_server_without_saved_answers_says_so():
+    r = repeat(None)
+    assert r.status_code == 404 and "no saved answers" in r.json()["error"]
+
+
+def test_a_saved_answer_that_fails_tells_nothing_private():
+    class Broken:
+        def run(self, name, caller):
+            raise RuntimeError("password=hunter2")
+
+    r = repeat(Broken())
+    assert r.status_code == 500 and r.json() == {"status": "error", "error": "the request could not be completed"}
+
+
+def test_a_saved_answer_with_half_an_emoji_is_still_delivered():
+    class Odd:
+        def run(self, name, caller):
+            return Result("answered", output="a\ud800b")
+
+    assert repeat(Odd()).json()["output"] == "a?b"

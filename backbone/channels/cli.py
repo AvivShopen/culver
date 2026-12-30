@@ -68,7 +68,8 @@ def main(argv=None):
         print(json.dumps(data))  # plain ASCII, so it survives any terminal or pipe
     elif answered:
         output = data["output"] if isinstance(data["output"], str) else json.dumps(data["output"], indent=2, ensure_ascii=False)
-        print(printable(output) + "\n\nEvidence: " + printable("; ".join(e["ref"] for e in data["evidence"])))
+        evidence = "; ".join(e["ref"] + (f": {e['text']}" if "text" in e else "") for e in data["evidence"])
+        print(printable(f"{output}\n\nEvidence: {evidence}"))
     else:
         print(printable(f"{data['status']}: {data.get('reason') or data.get('error') or ''}"), file=sys.stderr)
     return 0 if answered else 1

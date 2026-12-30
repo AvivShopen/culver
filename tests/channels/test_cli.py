@@ -38,7 +38,7 @@ def run(url, monkeypatch, capsys):
 
 def test_plain_text_cannot_control_the_terminal(run):
     code, out, _ = run("colour?")
-    assert code == 0 and out == "Grün [31m<script>\n\nEvidence: rule\n"
+    assert code == 0 and out == "Grün [31m<script>\n\nEvidence: rule: Be brief.\n"
 
 
 def test_json_is_the_whole_reply(run):
