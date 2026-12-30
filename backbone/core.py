@@ -309,6 +309,19 @@ class Run:
                 stop = stop or e
         if stop:
             raise stop
+        if act.get("final") is True and len(jobs) == 1:
+            self.hand_out_row(self.steps[-1])
+
+    def hand_out_row(self, step):
+        """The model said beforehand that this one row will be the answer. That saves a call, and no number can be copied
+        wrongly. With any doubt the model looks at the result as usual: nothing found, or a zero, can also mean that a
+        name was spelled differently or that rows are hidden from this person."""
+        items = step.get("items", ())
+        if len(items) != 1 or items[0]["cut"] or len(items[0]["rows"] or ()) != 1 or not all(items[0]["rows"][0].values()):
+            return
+        row, cited = items[0]["rows"][0], f"e{self.items}"
+        if not self.judge({"output": row, "evidence": [cited]})[1]:
+            self.finish("answered", output=row, evidence=[self.known[cited]])
 
     def fetch(self, name, text):
         """Look into a source. Returns a step to remember, together with what its outcome rests on."""

@@ -29,6 +29,10 @@ REPEATABLE = ("This answer will be saved and rerun, also by other people. Make y
               "own current date in the fetch, never a typed date.")
 
 
+FINAL = ("If one fetch can return the whole answer as a single row, with exactly the field names of the requested form and every "
+         "rule already applied, set \"final\" to true with it. The row is then handed out as it is, which is faster.")
+
+
 def system_text(sources, rules):
     """sources: name -> description. rules: id -> text."""
     listed = "\n\n".join(f"## {name}\n{about}" for name, about in sources.items())
@@ -41,7 +45,7 @@ def opening(req, today):
     """The first entries of the transcript."""
     about = ", ".join(f"{k}: {v}" for k, v in req.caller.claims.items() if v)
     return [f"REQUEST from {req.caller.id}" + (f" ({about})" if about else "") + f":\n{req.question}", f"TODAY is {today}.",
-            *([REPEATABLE] if req.repeatable else [])]
+            *([FINAL] if req.schema else []), *([REPEATABLE] if req.repeatable else [])]
 
 
 def shown(item, room):
@@ -71,6 +75,7 @@ def action_schema(output_schema):
             "action": {"type": "string", "enum": ["fetch", "answer", "refuse"]},
             "fetches": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["source", "input"],
                                                    "properties": {"source": {"type": "string"}, "input": {"type": "string"}}}},
+            "final": {"type": "boolean"},
             "output": form,
             "evidence": {"type": "array", "items": {"type": "string"}},
             "reason": {"type": "string"},

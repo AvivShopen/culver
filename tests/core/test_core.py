@@ -230,3 +230,29 @@ def test_fetches_side_by_side_count_as_steps():
 def test_a_list_of_fetches_that_makes_no_sense_is_a_problem_not_a_crash(fetches):
     r = run([{"action": "fetch", "fetches": fetches}, {"action": "refuse", "reason": "no"}])
     assert r.status == "refused" and "no source called" in r.steps[0]["problem"]
+
+
+def run_final(rows, cut=False, fetches=("x",), **options):
+    """The model says that the row it asks for is the answer. If it is not handed out, the model is asked again."""
+    class Rows(Facts):
+        def fetch(self, caller, text, allow):
+            return [Item(f"facts: {text}", str(rows), rows=rows, cut=cut)]
+
+    core = Core(Scripted([{**several(*fetches), "final": True}, {"action": "refuse", "reason": "looked"}]), [Rows()], Everyone())
+    return core.handle(Request(Caller("ana"), "q", TOTAL, **options))
+
+
+def test_a_row_that_is_the_answer_is_handed_out_without_another_call():
+    r = run_final([{"total": 4}])
+    assert (r.status, r.output, r.model_calls) == ("answered", {"total": 4}, 1)
+    assert [e["ref"] for e in r.evidence] == ["facts: x"] and len(r.steps) == 1
+
+
+@pytest.mark.parametrize("rows, options", [
+    ([{"total": 0}], {}), ([{"total": None}], {}), ([], {}), (None, {}), ([{"total": 4}, {"total": 5}], {}), ([{"total": "4"}], {}),
+    ([{"sum": 4}], {}), ([{"total": 4}], {"cut": True}), ([{"total": 4}], {"fetches": ("x", "y")}),
+    ([{"total": 4}], {"checks": (lambda output: "too small",)}),
+])
+def test_with_any_doubt_the_model_looks_at_the_row_first(rows, options):
+    r = run_final(rows, **options)
+    assert (r.status, r.reason, r.model_calls) == ("refused", "looked", 2)
