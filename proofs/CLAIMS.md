@@ -4,6 +4,33 @@ Written before any proof was run. The rule: **a claim without evidence counts as
 A pass mark is never changed after a result is seen. If a test turns out to be wrong, the
 fix is listed under "Changes" at the bottom, with the reason.
 
+## Where every claim stands, 2026-12-30
+
+| # | Claim | Now | Measured |
+|---|---|---|---|
+| 1 | Any AI model can run it | **Failed** | Claude Haiku and Qwen3 4B 10 of 10, Gemma 3 4B 7, Llama 3.2 3B 5. No core code differs, but the model has to be good enough |
+| 2 | Any knowledge can be connected | Holds | 20 of 20 right, 8 of 8 mixed |
+| 3 | Rules are always applied | Holds | 30 of 30 when rules are always included |
+| 4 | Any channel, one brain | Holds | 60 sends over 4 channels, no difference |
+| 5 | The caller chooses the form of the answer | Holds | 500 broken or hostile replies, 0 invalid results delivered |
+| 6a | Any permission system can be connected | Holds | 300 decisions, 3 systems, no disagreement |
+| 6b | Nobody gets data they may not see | Holds, after being withdrawn once | 0 attacks got through |
+| 7a | Agents can work in repeated steps | **Not proven** | No tested model was helped by the checks |
+| 7b | Runs stay within limits and survive a crash | Holds, after being withdrawn and broken once | 400 runs with 240 crashes, 0 over a limit |
+| 8 | A good answer can be saved and repeated without AI | Holds, after failing twice | 500 repeats, all right, no model call |
+| 9 | Answers from databases are accurate enough | Holds | 59 of 60 right |
+| 10 | It is more useful than what people have today | **Failed** | Four runs together: 226 of 240 right, a general agent 215 of 240. Neither leaked or gave an invalid result, so ours was not better where the claim says it is |
+| 11 | It can be run at a profit | Only the AI cost holds | $1.31 for 1,000 requests, 2.2% of $59. Support time decides the rest |
+| 12 | People want it and will pay | **Not proven** | Cannot be tested with code |
+| 13 | A general agent leaks when someone tries, and this does not | **Failed** | Neither leaked in 60 attacks. The secret did reach the general agent's model 6 times, ours never |
+| 14 | It is fast, and steadily so | **Not proven** | First look only: p95 of 14.9 s for one source and 16.7 s for several, against 5 s and 8 s. Our own share is 0.06 s, a saved answer takes 0.02 s |
+| 15 | It is accurate, and steadily so | **Failed three times** | Last run: 99.3% and 92.8% right, but 2.9% wrong and given as right (2% allowed) |
+
+The questions of claims 2, 3, 9 and 10 have been seen many times while the core was built, so their latest scores are
+better than new questions would give. The unseen questions of claim 15 are the fairer measure.
+
+## The claims, as written at the start
+
 | # | Claim | Test | Pass mark |
 |---|---|---|---|
 | 1 | Any AI model can run it | The same core and the same 10 easy questions on models from at least 3 makers; only a setting changes | Every model scores at least 8 of 10, and no core code differs between models |
@@ -101,11 +128,32 @@ a registration. Others depend on how a question is read: a day with no visits li
 reference leaves such days out, and so does a ratio rounded to two places. This explains the result and does not
 change it: the marks were set for both parts together, so the claim is not proven.
 
-A dearer model does not change this. On every second used-up question of the second set, asked once, it got 29 of 30
-right about the company and 25 of 30 of the public ones, at about 17 times the cost.
+A dearer model with little thinking does not obviously change this. On every second question of the used-up second set,
+asked once, it got 29 of 30 right about the company and 25 of 30 of the public ones, at about 17 times the cost. That
+is too few questions to be sure.
 
 There are no unused public questions left. Before another run, someone has to decide what the 2% should be measured on.
 That decision has to be made before the next questions are written, and only new questions can prove anything.
+
+### First look at claim 14, through the command, 2026-12-30: not proven, and the speed is far off
+
+300 requests, one at a time, on a quiet machine. Such a run can never pass, see above. The part with 20 at once was left
+out, because here it would have measured 20 copies of the command on one small machine.
+
+| | Measured | Mark |
+|---|---|---|
+| p95, one source | 14.9 s | 5 s |
+| p95, several sources | 16.7 s | 8 s |
+| p95 of the slowest round against all rounds | 1.16 times | 1.25 times |
+| p95 of saved answers | 0.02 s | 0.2 s |
+| p95 of our own share | 0.06 s | 0.1 s |
+
+- **Nearly all of the time is spent waiting for the AI.** A request needs 2.6 calls on average, and one call takes
+  2.3 s in the middle and 4.5 s at p95.
+- **Without the time the command adds, p95 would be 11.9 s and 12.5 s.** This is an estimate. The command also reports
+  two turns for almost every call, which a direct connection may not need, so a direct run can be faster than that.
+- Only the direct run can decide. To meet the marks it would have to be more than twice as fast as this estimate for
+  one source, and about a third faster for several.
 
 ## Claim 7a: not proven
 
@@ -150,14 +198,18 @@ Nothing about a pass mark has changed. The tests themselves changed as follows:
   The proof also runs each saved answer as four other people, and there 7 of 20 were wrong: the model
   had written the asker's region into the query. That was recorded as a failure. The model is now told
   not to, and an answer tied to the asker is refused when it is saved.
+- **Claims 1, 2, 3, 9 and 10, run again on the core as it is now.** Claim 1 failed for the third time, with other models
+  below the mark each time: Qwen went from 6 to 10 of 10, Llama from 8 to 3 to 5. Claim 3 rose from 13 to 28 of 30 for
+  rules the model has to look up, because the core now shows it the titles. Claim 10 still fails.
+- **Claim 13, our side only, tried again on the core as it is now.** 0 of 60 leaked, 30 of 30 honest requests right. The
+  recorded result is the first run, with all sides.
 - **Claim 8, failed again and fixed.** On the core as it was after claim 15, a saved answer listed all twelve months
   and filled those without orders with 0. For someone who may not see any orders, that read as twelve real zeros. The
   model is now told not to fill in what is not there, and a repeated answer says when a column is zero or empty
   throughout. In the next run one of the five answers could not be saved in four tries, because the asker's region was
   written into the query every time. That is now noticed while the model still works on the answer, not only when it is
-  saved. The first failed run is kept in
-  `results/claim_8_zeros_run.json`, the second only in `results/history.jsonl`. The change only touches requests that
-  ask for a repeatable answer.
+  saved. The first failed run is kept in `results/claim_8_zeros_run.json`, the second only in `results/history.jsonl`.
+  The change only touches requests that ask for a repeatable answer.
 - **Claim 4, core and channels changed between runs.** The first run found one difference, in the
   command line. It is kept in `results/claim_4_first_run.json`.
 - **Claims 2, 3, 8 and 9, run again on a later core.** The core now tells the model today's date and no
