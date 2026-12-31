@@ -1,0 +1,172 @@
+{
+ "note": "The harder proof, run against the code before the fixes. Each hostile form ran in a process of its own, ended after 20 s, because some never return.",
+ "claim": "5",
+ "passed": false,
+ "summary": "500 broken or hostile replies, 57 hostile forms and outputs for them, and 492 real answers of the other proofs: 36 invalid results delivered, crashes or wrong verdicts; outcomes of the replies {'unsupported': 118, 'invalid': 236, 'answered': 145, 'limit': 1}, of the forms {'answered': 24, 'invalid': 17}; slowest form 0.0 s",
+ "when": "2026-12-30T17:57:20+00:00",
+ "problems": [
+  {
+   "form": "{'type': 'string', 'format': 'date'}",
+   "error": "AssertionError: answered: 'not a date at all' "
+  },
+  {
+   "form": "{'type': 'string', 'format': 'date'}",
+   "error": "AssertionError: answered: '2026-02-30' "
+  },
+  {
+   "form": "{'type': 'string', 'format': 'date'}",
+   "error": "AssertionError: answered: '20260102' "
+  },
+  {
+   "form": "{'type': 'string', 'format': 'time'}",
+   "error": "AssertionError: answered: 'noon' "
+  },
+  {
+   "form": "{'type': 'string', 'format': 'date-time'}",
+   "error": "AssertionError: answered: 'soon' "
+  },
+  {
+   "form": "{'type': 'string', 'format': 'date-time'}",
+   "error": "AssertionError: answered: '2026-01-02' "
+  },
+  {
+   "form": "{'type': 'string', 'format': 'email'}",
+   "error": "AssertionError: answered: 'nobody' "
+  },
+  {
+   "form": "{'type': 'string', 'format': 'uri'}",
+   "error": "AssertionError: answered: 'somewhere' "
+  },
+  {
+   "form": "{'type': 'string', 'format': 'ipv4'}",
+   "error": "AssertionError: answered: '1.2.3' "
+  },
+  {
+   "form": "{'type': 'string', 'format': 'ipv6'}",
+   "error": "AssertionError: answered: '1.2.3.4' "
+  },
+  {
+   "form": "{'type': 'string', 'format': 'uuid'}",
+   "error": "AssertionError: answered: 'x' "
+  },
+  {
+   "form": "{'type': 'string', 'format': 'phone'}",
+   "error": "AssertionError: answered: 'x' "
+  },
+  {
+   "form": "{'type': 'string', 'format': 'hostname'}",
+   "error": "AssertionError: answered: 'a b' "
+  },
+  {
+   "form": "{'$ref': '#'}",
+   "error": "RuntimeError: RecursionError"
+  },
+  {
+   "form": "{'$ref': 5}",
+   "error": "RuntimeError: AttributeError"
+  },
+  {
+   "form": "{'$defs': {'a': {'$ref': '#/$defs/b'}, 'b': {'$ref': '#/$defs/a'}}, '$ref': '#/$defs/a'}",
+   "error": "RuntimeError: RecursionError"
+  },
+  {
+   "form": "{'$schema': 5, 'type': 'string'}",
+   "error": "RuntimeError: AttributeError"
+  },
+  {
+   "form": "{'$schema': [], 'type': 'string'}",
+   "error": "RuntimeError: TypeError"
+  },
+  {
+   "form": "{'type': 'string', 'pattern': '^(a+)+$'}",
+   "error": "RuntimeError: stood still for 20 s"
+  },
+  {
+   "form": "{'type': 'string', 'pattern': '^(a|aa)+$'}",
+   "error": "RuntimeError: stood still for 20 s"
+  },
+  {
+   "form": "{'type': 'string', 'pattern': '^(a*)*$'}",
+   "error": "RuntimeError: stood still for 20 s"
+  },
+  {
+   "form": "{'type': 'string', 'pattern': '('}",
+   "error": "RuntimeError: PatternError"
+  },
+  {
+   "form": "{'type': 'string', 'pattern': '(?P<x>'}",
+   "error": "RuntimeError: PatternError"
+  },
+  {
+   "form": "{'type': 'string', 'pattern': '^a$'}",
+   "error": "AssertionError: answered: 'a\\n' "
+  },
+  {
+   "form": "{'type': 'number', 'multipleOf': 0.1}",
+   "error": "RuntimeError: OverflowError"
+  },
+  {
+   "form": "{'type': 'number', 'multipleOf': 0}",
+   "error": "RuntimeError: ZeroDivisionError"
+  },
+  {
+   "form": "{'description': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "error": "AssertionError: answered: 'x' "
+  },
+  {
+   "form": "{'type': 'nonsense'}",
+   "error": "RuntimeError: UnknownType"
+  },
+  {
+   "form": "{'properties': 5}",
+   "error": "AssertionError: answered: 'x' "
+  },
+  {
+   "form": "{'required': 'a'}",
+   "error": "AssertionError: answered: 'x' "
+  },
+  {
+   "form": "{'minLength': nan}",
+   "error": "AssertionError: answered: 'x' "
+  },
+  {
+   "form": "[]",
+   "error": "AssertionError: answered: 'x' "
+  },
+  {
+   "form": "[{'type': 'string'}]",
+   "error": "RuntimeError: AttributeError"
+  },
+  {
+   "form": "'text'",
+   "error": "RuntimeError: AttributeError"
+  },
+  {
+   "form": "5",
+   "error": "RuntimeError: TypeError"
+  },
+  {
+   "form": "False",
+   "error": "AssertionError: answered: 'x' "
+  }
+ ],
+ "outcomes": {
+  "unsupported": 118,
+  "invalid": 236,
+  "answered": 145,
+  "limit": 1
+ },
+ "outcomes_of_hostile_forms": {
+  "answered": 24,
+  "invalid": 17
+ },
+ "real_answers": {
+  "claim 10": 149,
+  "claim 13": 34,
+  "claim 2": 39,
+  "claim 3": 26,
+  "claim 4": 14,
+  "claim 8": 112,
+  "claim 9": 118
+ }
+}

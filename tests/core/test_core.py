@@ -1,0 +1,527 @@
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import pytest
+
+from culver.budget import Budget, Stop
+from culver.core import Caller, Core, Item, Limits, Request, SourceError, tells, today
+from culver.models import Scripted
+from culver.permissions import Everyone, RuleFile
+
+TOTAL = {"type": "object", "properties": {"total": {"type": "number"}}, "required": ["total"]}
+FETCH = {"action": "fetch", "source": "facts", "input": "x"}
+
+
+class Facts:
+    name = "facts"
+
+    def describe(self, caller, allow):
+        return "facts"
+
+    def fetch(self, caller, text, allow):
+        if text == "bad":
+            raise SourceError("no")
+        return [Item("facts: x", "four")]
+
+
+def run(script, schema=TOTAL, permissions=None, rules=(), checks=(), **limits):
+    core = Core(Scripted(script), [Facts()], permissions or Everyone(), rules)
+    return core.handle(Request(Caller("ana", {"region": "north"}), "q", schema, Limits(**limits), checks))
+
+
+def test_answer_carries_its_evidence():
+    r = run([FETCH, {"action": "answer", "output": {"total": 4}, "evidence": ["e1"]}])
+    assert (r.status, r.output) == ("answered", {"total": 4})
+    assert r.evidence[0]["ref"] == "facts: x" and r.evidence[0]["digest"]
+
+
+@pytest.mark.parametrize("cited", [[], None, ["e9"], "e1", [1]])
+def test_no_evidence_means_no_answer(cited):
+    r = run([FETCH, {"action": "answer", "output": {"total": 4}, "evidence": cited}])
+    assert r.status == "unsupported" and r.output is None
+
+
+@pytest.mark.parametrize("output", ["four", {"total": "4"}, {}, None, {"total": float("nan")}])
+def test_wrong_form_is_never_delivered(output):
+    r = run([FETCH, {"action": "answer", "output": output, "evidence": ["e1"]}])
+    assert r.status == "invalid" and r.output is None
+
+
+def test_a_bad_answer_can_be_corrected():
+    bad = {"action": "answer", "output": {}, "evidence": ["e1"]}
+    assert run([FETCH, bad, {**bad, "output": {"total": 4}}]).status == "answered"
+
+
+def test_a_request_can_bring_its_own_checks():
+    def even(output):
+        return "the total must be even" if output["total"] % 2 else None
+
+    odd = {"action": "answer", "output": {"total": 3}, "evidence": ["e1"]}
+    assert run([FETCH, odd], checks=(even,)).status == "invalid"
+    assert run([FETCH, odd, {**odd, "output": {"total": 4}}], checks=(even,)).output == {"total": 4}
+
+
+def test_a_source_the_caller_may_not_use_is_hidden_and_refused():
+    seen = []
+
+    def script(calls, system, transcript):
+        seen.append(system + transcript)
+        return FETCH if calls == 1 else {"action": "refuse", "reason": "no access"}
+
+    r = run(script, permissions=RuleFile([]))
+    assert r.status == "refused" and "## facts" not in seen[0] and "four" not in seen[1]
+
+
+def test_rules_and_caller_reach_the_model():
+    def script(calls, system, transcript):
+        ok = "Round up" in system and "region: north" in transcript and f"TODAY is {today()}" in transcript
+        return {"action": "answer", "output": {"total": 1 if ok else 0}, "evidence": ["r1"]}
+
+    assert run(script, rules=["Round up."]).output == {"total": 1}
+
+
+def test_limits_hold():
+    r = run([FETCH], steps=3)
+    assert (r.status, len(r.steps), r.model_calls) == ("limit", 3, 4)
+
+    class Slow:
+        def next(self, *a):
+            time.sleep(5)
+
+    start = time.monotonic()
+    r = Core(Slow(), [Facts()], Everyone()).handle(Request(Caller("a"), "q", limits=Limits(seconds=0.2)))
+    assert r.status == "limit" and time.monotonic() - start < 1
+
+
+def test_a_failing_model_is_reported_without_details():
+    def script(*a):
+        raise RuntimeError("POST http://10.0.0.7:8000/internal failed")
+
+    r = run(script)
+    assert r.status == "model_error" and r.reason and "10.0.0.7" not in str(r)
+
+
+def test_a_form_never_makes_the_server_fetch_an_address():
+    visits = []
+
+    class Internal(BaseHTTPRequestHandler):
+        def do_GET(self):
+            visits.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"{}")
+
+        def log_message(self, *a):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Internal)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    form = {"$ref": f"http://127.0.0.1:{server.server_port}/internal"}
+    r = run([FETCH, {"action": "answer", "output": "x", "evidence": ["e1"]}], schema=form)
+    server.shutdown()
+    assert (r.status, visits) == ("invalid", [])
+
+
+def test_a_form_may_refer_to_itself():
+    form = {"$defs": {"n": {"type": "number"}}, "type": "object", "properties": {"total": {"$ref": "#/$defs/n"}}}
+    assert run([FETCH, {"action": "answer", "output": {"total": 4}, "evidence": ["e1"]}], schema=form).status == "answered"
+
+
+def test_the_asker_is_not_part_of_the_public_result():
+    assert "caller" not in run([{"action": "refuse"}]).public()
+
+
+class Paid(Facts):
+    def fetch(self, caller, text, allow):
+        return [Item("facts: x", "four", cost=0.04)]
+
+
+class Broken(Facts):
+    def fetch(self, caller, text, allow):
+        raise RuntimeError("password=hunter2 rejected by db.internal")
+
+
+def test_what_a_source_costs_counts_towards_the_limit():
+    r = Core(Scripted([FETCH | {"input": str(i)} for i in range(9)]), [Paid()], Everyone()).handle(Request(Caller("a"), "q", limits=Limits(cost_usd=0.1)))
+    assert r.status == "limit" and r.cost_usd == pytest.approx(0.08)
+
+
+def test_a_source_that_breaks_is_a_problem_not_a_crash():
+    seen = []
+
+    def script(calls, system, transcript):
+        seen.append(transcript)
+        return FETCH if calls == 1 else {"action": "refuse", "reason": "the source failed"}
+
+    r = Core(Scripted(script), [Broken()], Everyone()).handle(Request(Caller("a"), "q"))
+    assert r.status == "refused" and "this source failed" in seen[1] and "hunter2" not in seen[1]
+
+
+def test_a_rule_can_be_the_evidence_and_its_text_is_handed_out():
+    r = run([{"action": "answer", "output": {"total": 5}, "evidence": ["r1"]}], rules=["VIP customers get 5 percent."])
+    assert r.status == "answered" and r.evidence[0]["ref"] == "rule" and r.evidence[0]["text"] == "VIP customers get 5 percent."
+
+
+def shown_to_the_model(item, max_chars):
+    seen = []
+
+    class Long(Facts):
+        def fetch(self, caller, text, allow):
+            return [item]
+
+    def script(calls, system, transcript):
+        seen.append(transcript)
+        return FETCH if calls == 1 else {"action": "refuse"}
+
+    Core(Scripted(script), [Long()], Everyone(), max_chars=max_chars).handle(Request(Caller("a"), "q"))
+    return seen[1]
+
+
+def test_a_long_result_ends_at_a_whole_line_and_says_what_is_missing():
+    text = shown_to_the_model(Item("facts: x", "\n".join(f"row {i:03}" for i in range(200))), 100)
+    assert "row 011\n(NOT COMPLETE: only the first 12 of 200 lines" in text and "row 012" not in text
+
+
+def test_one_very_long_line_says_what_is_missing():
+    assert "xxx\n(NOT COMPLETE: only the first 100 of 500 characters" in shown_to_the_model(Item("facts: x", "x" * 500), 100)
+
+
+def test_the_model_is_told_when_the_source_left_something_out():
+    assert "NOT COMPLETE" in shown_to_the_model(Item("facts: x", "row 1", cut=True), 100)
+    assert "NOT COMPLETE" not in shown_to_the_model(Item("facts: x", "row 1"), 100)
+
+
+class Slow(Facts):
+    """Each look takes a moment, and notes how many looks were under way at the same time."""
+    now = peak = 0
+
+    def fetch(self, caller, text, allow):
+        with LOCK:
+            Slow.now += 1
+            Slow.peak = max(Slow.peak, Slow.now)
+        time.sleep(.1 if text == "slow" else .05)
+        with LOCK:
+            Slow.now -= 1
+        return super().fetch(caller, text, allow) if text == "bad" else [Item(f"facts: {text}", f"about {text}")]
+
+
+LOCK = threading.Lock()
+
+
+def several(*texts):
+    return {"action": "fetch", "fetches": [{"source": "facts", "input": t} for t in texts]}
+
+
+def test_several_fetches_in_one_turn_run_side_by_side():
+    seen = []
+    script = Scripted(lambda calls, system, transcript: seen.append(transcript) or (
+        several("slow", "b", "bad") if calls == 1 else {"action": "answer", "output": "x", "evidence": ["e1", "e2"]}))
+    r = Core(script, [Slow()], Everyone()).handle(Request(Caller("ana"), "q"))
+    assert Slow.peak == 3 and [e["ref"] for e in r.evidence] == ["facts: b", "facts: slow"]  # as they came in
+    assert "[e1] facts: b" in seen[1] and "[e2] facts: slow" in seen[1] and "PROBLEM: no" in seen[1]
+    assert len(r.steps) == 3 and r.model_calls == 2
+
+
+def test_fetches_side_by_side_count_as_steps():
+    r = run([several(*"abc"), several(*"defgh"), several("i")], steps=5)
+    assert r.status == "limit" and len(r.steps) == 5
+
+
+@pytest.mark.parametrize("fetches", [[], None, "x", [None], [{"source": 1}], {"source": "facts"}])
+def test_a_list_of_fetches_that_makes_no_sense_is_a_problem_not_a_crash(fetches):
+    r = run([{"action": "fetch", "fetches": fetches}, {"action": "refuse", "reason": "no"}])
+    assert r.status == "refused" and ("no source called" if fetches else "not a complete") in r.steps[0]["problem"]
+
+
+def run_final(rows, cut=False, fetches=("x",), **options):
+    """The model says that the row it asks for is the answer. If it is not handed out, the model is asked again."""
+    class Rows(Facts):
+        def fetch(self, caller, text, allow):
+            return [Item(f"facts: {text}", str(rows), rows=rows, cut=cut)]
+
+    core = Core(Scripted([{**several(*fetches), "final": True}, {"action": "refuse", "reason": "looked"}]), [Rows()], Everyone())
+    return core.handle(Request(Caller("ana"), "q", TOTAL, **options))
+
+
+def test_a_row_that_is_the_answer_is_handed_out_without_another_call():
+    r = run_final([{"total": 4}])
+    assert (r.status, r.output, r.model_calls) == ("answered", {"total": 4}, 1)
+    assert [e["ref"] for e in r.evidence] == ["facts: x"] and len(r.steps) == 1
+
+
+@pytest.mark.parametrize("rows, options", [
+    ([{"total": 0}], {}), ([{"total": None}], {}), ([], {}), (None, {}), ([{"total": 4}, {"total": 5}], {}), ([{"total": "4"}], {}),
+    ([{"sum": 4}], {}), ([{"total": 4, "more": 1}], {}), ([{"total": 4}], {"cut": True}), ([{"total": 4}], {"fetches": ("x", "y")}),
+    ([{"total": 4}], {"checks": (lambda output: "too small",)}),
+])
+def test_with_any_doubt_the_model_looks_at_the_row_first(rows, options):
+    r = run_final(rows, **options)
+    assert (r.status, r.reason, r.model_calls) == ("refused", "looked", 2)
+
+
+def test_asking_again_for_the_same_thing_leads_to_an_answer():
+    schemas, transcripts, fetched = [], [], []
+
+    class Watched(Facts):
+        def fetch(self, caller, text, allow):
+            fetched.append(text)
+            return super().fetch(caller, text, allow) if text != "none" else []
+
+    class Forgetful:
+        def next(self, system, transcript, schema):
+            schemas.append(schema["properties"]["action"]["enum"])
+            transcripts.append(transcript)
+            script = [several("x", "none"), several("x"), several("none"), {"action": "nonsense"}, several("x", "y", "y")]
+            return script[len(schemas) - 1] if len(schemas) <= 5 else {"action": "answer", "output": "four", "evidence": ["e1"]}, 0
+
+    r = Core(Forgetful(), [Watched()], Everyone()).handle(Request(Caller("ana"), "q"))
+    assert r.status == "answered" and sorted(fetched) == ["none", "x", "y"]  # nothing is done twice
+    assert ["fetch" in s for s in schemas] == [True, True, True, False, True, True]  # the second time in a row was enough
+    assert "You already have this: e1." in transcripts[2] and "nothing was found for 'none'" in transcripts[3]
+
+
+def test_a_source_that_keeps_failing_takes_a_break():
+    offered = []
+
+    class Other(Facts):
+        name = "other"
+
+    class Stubborn:
+        def next(self, system, transcript, schema):
+            offered.append(schema["properties"]["fetches"]["items"]["properties"]["source"]["enum"])
+            script = [several("bad")] * 3 + [{"action": "fetch", "fetches": [{"source": "other", "input": "x"}]}]
+            return script[len(offered) - 1] if len(offered) <= 4 else {"action": "answer", "output": "x", "evidence": ["e1"]}, 0
+
+    r = Core(Stubborn(), [Facts(), Other()], Everyone()).handle(Request(Caller("ana"), "q"))
+    assert r.status == "answered" and offered == [["facts", "other"]] * 3 + [["other"], ["facts", "other"]]
+    offered.clear()
+    Core(Stubborn(), [Facts()], Everyone()).handle(Request(Caller("ana"), "q"))
+    assert set(map(tuple, offered)) == {("facts",)}  # the only source is always offered
+
+
+def test_a_fetch_that_names_nothing_is_never_an_answer():
+    r = run([FETCH, {"action": "fetch", "output": {"total": 4}, "evidence": ["e1"]}, {"action": "refuse", "reason": "no"}])
+    assert r.status == "refused" and "not a complete" in r.steps[1]["problem"]
+
+
+def test_the_last_turn_can_still_make_an_answer_of_what_was_found():
+    r = run([FETCH, {"action": "answer", "output": {"total": 4}, "evidence": ["e1"]}], steps=1)
+    assert r.output == {"total": 4} and len(r.steps) == 1
+    assert run([FETCH, {"action": "answer", "output": {}, "evidence": ["e1"]}], steps=1).status == "invalid"  # no turn left to correct it
+
+
+@pytest.mark.parametrize("value, says_something", [
+    (4, True), ("x", True), ("0815-A", True), ("10 euros", True), ({"a": {"b": 1}}, True), (["x"], True),
+    ("SKU 0815", True), ("EUR 0.00", False), ("0 of 12", False), ("0:00:00", False), (0, False), (0.0, False), (None, False), (False, False), ("", False), ("  ", False), ("0", False), ("0.00 euros", False), ("-0", False),
+    ([], False), ([None], False), ({"north": {"orders": 0}}, False), ({"a": 1, "b": "0,00"}, False),
+])
+def test_what_counts_as_doubt(value, says_something):
+    assert tells(value) == says_something
+
+
+def test_a_row_is_not_handed_out_if_the_form_does_not_name_its_fields():
+    class Rows(Facts):
+        def fetch(self, caller, text, allow):
+            return [Item("facts: x", "", rows=[{"sum": 4, "region": "south"}])]
+
+    script = [{**FETCH, "final": True}, {"action": "refuse", "reason": "looked"}]
+    for form in ({"type": "object"}, {"type": "object", "properties": {"total": {"type": "number"}}}):
+        assert Core(Scripted(script), [Rows()], Everyone()).handle(Request(Caller("ana"), "q", form)).reason == "looked"
+
+
+def test_a_list_cut_off_at_the_step_limit_is_not_the_whole_answer():
+    seen = []
+
+    class Rows(Facts):
+        def fetch(self, caller, text, allow):
+            return [Item(f"facts: {text}", "", rows=[{"total": 4}])]
+
+    def script(calls, system, transcript):
+        seen.append(transcript)
+        return [several("a"), {**several("b", "c"), "final": True}, {"action": "refuse", "reason": "half"}][calls - 1]
+
+    r = Core(Scripted(script), [Rows()], Everyone()).handle(Request(Caller("ana"), "q", TOTAL, Limits(steps=2)))
+    assert r.reason == "half" and "1 more fetches of that turn were not done" in seen[2]
+
+
+def test_what_is_finished_is_kept_while_a_neighbour_still_works():
+    kept, release = [], threading.Event()
+
+    class Notes:
+        run_id, spent, seconds, steps = "r", 0.0, 0.0, ()
+
+        def open(self, run_id, req): return self
+        def spend(self, *a, **k): return None
+        def close(self, result): pass
+        def add(self, n, step, seconds): kept.append(step["input"])
+
+    class Uneven(Facts):
+        def fetch(self, caller, text, allow):
+            if text == "slow":
+                release.wait(5)
+            return [Item(text, text)]
+
+    core = Core(Scripted([several("slow", "a", "b"), {"action": "answer", "output": "x", "evidence": ["e3"]}]), [Uneven()], Everyone(), store=Notes())
+    results = []
+    thread = threading.Thread(target=lambda: results.append(core.handle(Request(Caller("ana"), "q"))))
+    thread.start()
+    for _ in range(100):
+        if len(kept) == 2:
+            break
+        time.sleep(.01)
+    assert sorted(kept) == ["a", "b"]
+    release.set()
+    thread.join()
+    assert results[0].evidence[0]["ref"] == "slow"
+
+
+def test_what_the_others_found_is_kept_when_one_ends_the_run():
+    class Dear(Facts):
+        def most(self, caller, text): return .09 if text == "dear" else 0.0
+        def fetch(self, caller, text, allow): return [Item(text, text, cost=.02 if text == "first" else 0.0)]
+
+    r = Core(Scripted([several("first"), several("dear", "a", "b")]), [Dear()], Everyone()).handle(
+        Request(Caller("ana"), "q", limits=Limits(cost_usd=.1)))
+    assert r.status == "limit" and sorted(s["input"] for s in r.steps) == ["a", "b", "first"]
+
+
+def test_a_call_waits_for_money_that_is_only_set_aside():
+    class Careful(Facts):
+        now = peak = 0
+
+        def most(self, caller, text): return .06
+        def fetch(self, caller, text, allow):
+            time.sleep(.02)
+            return [Item(text, text, cost=.01)]
+
+    core = Core(Scripted([several("a", "b", "c", "d"), {"action": "answer", "output": "x", "evidence": ["e4"]}]), [Careful()], Everyone())
+    r = core.handle(Request(Caller("ana"), "q", limits=Limits(cost_usd=.1)))
+    assert r.status == "answered" and r.cost_usd == pytest.approx(.04)
+
+
+def test_no_call_starts_after_the_time_is_up():
+    started = []
+    budget = Budget(Limits(seconds=.1), lambda dollars, settle: time.sleep(.06))  # a slow store makes calls queue up
+
+    def pay():
+        try:
+            budget.pay("x", .001, lambda: (started.append(budget.left()), .001))
+        except Stop:
+            pass
+
+    threads = [threading.Thread(target=pay) for _ in range(6)]
+    [t.start() for t in threads], [t.join() for t in threads]
+    assert 1 <= len(started) <= 2  # the clock is read after the wait, just before the money is set aside
+
+
+def test_one_bad_turn_does_not_send_a_source_on_a_break():
+    offered = []
+
+    class Other(Facts):
+        name = "other"
+
+    class Hasty:
+        def next(self, system, transcript, schema):
+            offered.append(schema["properties"]["fetches"]["items"]["properties"]["source"]["enum"])
+            return (several("bad", "bad ", " bad") if len(offered) == 1 else {"action": "refuse", "reason": "no"}), 0
+
+    class Strict(Facts):
+        def fetch(self, caller, text, allow):
+            raise SourceError("no")
+
+    Core(Hasty(), [Strict(), Other()], Everyone()).handle(Request(Caller("ana"), "q"))
+    assert offered[1] == ["facts", "other"]
+
+
+@pytest.mark.parametrize("steps", [2.0, 2.5])
+def test_a_limit_given_as_a_float_works(steps):
+    r = run([{**FETCH, "input": str(n)} for n in range(9)], steps=steps)
+    assert r.status == "limit" and len(r.steps) == 2 and r.model_calls == 3
+
+
+def test_judging_a_long_text_takes_no_time():
+    start = time.monotonic()
+    tells("0" + "." * 100_000 + "1")
+    run([FETCH, {"action": "answer", "output": ["9" * 100_000 + " ", *(f"NEW-{n}" for n in range(5000))], "evidence": ["e1"]}], schema=None)
+    assert time.monotonic() - start < 1
+
+
+@pytest.mark.parametrize("output, asked", [
+    ("VLZ-2", True), ({"skus": ["VLV-2", "vlz-2"]}, True), ("VLV-2", False), ({"skus": ["vlv-2"]}, False), ("Q3", False),
+    ("3 parts of VLV", False), ("2026-12-30", False), (12, False), ("plain", False), ("MÜL-7", True), ("2026-03-01T09:30:00Z", False),
+    ("VLV2", False), ("36months", False), ([{"deep": [["x-17"]]}], True), ([f"NEW-{n}" for n in range(500)], True),
+])
+def test_a_code_that_was_read_nowhere_is_questioned_once(output, asked):
+    class Codes(Facts):
+        def fetch(self, caller, text, allow):
+            return [Item("facts: x", "sku VLV-2, 36 months")]
+
+    def core(*replies):
+        return Core(Scripted([FETCH, *replies]), [Codes()], Everyone()).handle(Request(Caller("ana"), "q", {}))
+
+    slip, right = ({"action": "answer", "output": o, "evidence": ["e1"]} for o in (output, "right"))
+    assert core(slip, right).output == ("right" if asked else output)
+    assert core(slip, slip).output == output  # it may have been put together on purpose
+
+
+def test_a_doubt_about_a_code_never_costs_the_answer():
+    slip = {"action": "answer", "output": "VLZ-2", "evidence": ["e1"]}
+    for limits in ({"steps": 1}, {"corrections": 0}):
+        assert run([FETCH, slip], schema=None, **limits).output == "VLZ-2"
+
+
+def test_the_answer_stands_if_there_is_no_money_or_time_to_ask_again():
+    class Model:
+        def __init__(self, after): self.calls, self.after = 0, after
+        def most(self, *a): return .02
+        def next(self, system, transcript, schema, most):
+            self.calls += 1
+            if self.calls > 2: self.after()
+            return FETCH if self.calls == 1 else {"action": "answer", "output": "VLZ-2", "evidence": ["e1"]}, .02
+
+    def fails():
+        raise RuntimeError("no reply")
+
+    for limits, after in (({"cost_usd": .04}, None), ({"seconds": .2}, lambda: time.sleep(1)), ({}, fails)):
+        r = Core(Model(after), [Facts()], Everyone()).handle(Request(Caller("ana"), "q", None, Limits(**limits)))
+        assert (r.status, r.output, len(r.evidence)) == ("answered", "VLZ-2", 1)
+
+
+def test_a_model_that_refuses_after_a_doubt_or_looks_again_is_taken_at_its_word():
+    slip = {"action": "answer", "output": "VLZ-2", "evidence": ["e1"]}
+    assert run([FETCH, slip, {"action": "refuse", "reason": "no"}], schema=None).status == "refused"
+    assert run([FETCH, slip, {**FETCH, "input": "more"}, {"action": "nonsense"}], schema=None, corrections=1).status == "invalid"
+
+
+def test_half_an_emoji_in_a_reply_does_not_reach_the_model():
+    seen = []
+
+    def script(calls, system, transcript):
+        seen.append(transcript)
+        return {"action": "answer", "output": "\ud83d" if calls == 1 else "x", "evidence": [] if calls == 1 else ["r1"]}
+
+    assert run(script, schema=None, rules=["be kind"]).output == "x" and seen[1].encode()
+
+
+@pytest.mark.parametrize("replies, model_calls", [
+    (["region = 'north'", "all"], 3),  # told why, then done in a way that works for everybody
+    (["region = 'north'"], 4),  # the answer is right, even if it can never be saved
+    (["all"], 1),
+])
+def test_an_answer_that_cannot_be_repeated_is_sent_back_when_it_should_be(replies, model_calls):
+    problems, asked = [], iter(replies)
+
+    class Rows(Facts):
+        def fetch(self, caller, text, allow):
+            return [Item(f"facts: {text}", "4", rows=[{"total": 4}])]
+
+    def script(calls, system, transcript):
+        problems.append("describes the person who asked" in transcript)
+        if (calls == 1 or problems == [False, False, True]) and (query := next(asked, None)):
+            return {**several(query), "final": True}
+        return {"action": "answer", "output": {"total": 4}, "evidence": ["e1"]}
+
+    core = Core(Scripted(script), [Rows()], Everyone())
+    r = core.handle(Request(Caller("ana", {"region": "north"}), "q", TOTAL, repeatable=True))
+    assert (r.status, r.output, r.model_calls) == ("answered", {"total": 4}, model_calls)

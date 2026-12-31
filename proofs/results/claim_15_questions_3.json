@@ -1,0 +1,1089 @@
+{
+ "claim": "15",
+ "passed": false,
+ "summary": "only 30 public questions were left to draw, asked in 6 rounds; company: share right: 99.3% (at least 95%, met); company: share right in the worst round: 98.3% (at least 92%, met); public: share right: 92.8% (at least 90%, met); questions with the same verdict in every round: 93.3% (at least 95%, not met); wrong but given as right: 2.9% (at most 2%, not met); run: question set 3, through the claude command, claude-haiku-5-5, effort as the model has it, 4 at a time, code 88895b8419f4, started 2026-12-30T20:53:54+00:00, file claims_14_15_questions_3_command_4_at_once.jsonl",
+ "when": "2026-12-30T21:12:14+00:00",
+ "run": {
+  "questions": 3,
+  "connection": "through the claude command",
+  "model": "claude-haiku-5-5",
+  "effort": "as the model has it",
+  "at_once": 4,
+  "code": "88895b8419f4",
+  "computer": "Linux x86_64, 4 processors, Python 3.13.18",
+  "started": "2026-12-30T20:53:54+00:00",
+  "file": "claims_14_15_questions_3_command_4_at_once.jsonl"
+ },
+ "marks": [
+  {
+   "mark": "company: share right",
+   "limit": "at least 95%",
+   "measured": 0.9933333333333333,
+   "met": true
+  },
+  {
+   "mark": "company: share right in the worst round",
+   "limit": "at least 92%",
+   "measured": 0.9833333333333333,
+   "met": true
+  },
+  {
+   "mark": "public: share right",
+   "limit": "at least 90%",
+   "measured": 0.9277777777777778,
+   "met": true
+  },
+  {
+   "mark": "questions with the same verdict in every round",
+   "limit": "at least 95%",
+   "measured": 0.9333333333333333,
+   "met": false
+  },
+  {
+   "mark": "wrong but given as right",
+   "limit": "at most 2%",
+   "measured": 0.029166666666666667,
+   "met": false
+  }
+ ],
+ "cost": 0.59665308,
+ "company": {
+  "overall": {
+   "right": 298,
+   "requests": 300,
+   "share": 0.9933333333333333,
+   "range": [
+    0.9278741828080599,
+    0.999420872453713
+   ]
+  },
+  "rounds": [
+   {
+    "right": 60,
+    "requests": 60,
+    "share": 1.0,
+    "range": [
+     0.939826069522067,
+     0.9999999999999998
+    ]
+   },
+   {
+    "right": 60,
+    "requests": 60,
+    "share": 1.0,
+    "range": [
+     0.939826069522067,
+     0.9999999999999998
+    ]
+   },
+   {
+    "right": 59,
+    "requests": 60,
+    "share": 0.9833333333333333,
+    "range": [
+     0.911446617732205,
+     0.9970519161391264
+    ]
+   },
+   {
+    "right": 59,
+    "requests": 60,
+    "share": 0.9833333333333333,
+    "range": [
+     0.911446617732205,
+     0.9970519161391264
+    ]
+   },
+   {
+    "right": 60,
+    "requests": 60,
+    "share": 1.0,
+    "range": [
+     0.939826069522067,
+     0.9999999999999998
+    ]
+   }
+  ],
+  "changed_between_rounds": {
+   "revenue of three orders / 2": [
+    true,
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  "refusals": {
+   "right": 20,
+   "wrong": 1,
+   "wrong_ones": {
+    "revenue of three orders / 2": 1
+   }
+  },
+  "statuses": {
+   "answered": 279,
+   "refused": 21
+  },
+  "wrong_but_given_as_right": 1,
+  "wrong_answers": [
+   {
+    "id": "revenue of three orders / 2",
+    "round": 3,
+    "question": "Three orders were placed in May: one of 410.20 euros that has been delivered, one of 99.50 euros that was cancelled and one of 180.90 euros that is pending. How much revenue do they give us for May?",
+    "status": "answered",
+    "output": {
+     "revenue": 44496
+    },
+    "want": {
+     "revenue": 410
+    },
+    "reason": ""
+   },
+   {
+    "id": "revenue of three orders / 2",
+    "round": 4,
+    "question": "Three orders were placed in May: one of 410.20 euros that has been delivered, one of 99.50 euros that was cancelled and one of 180.90 euros that is pending. How much revenue do they give us for May?",
+    "status": "refused",
+    "want": {
+     "revenue": 410
+    },
+    "reason": "I could not confirm any of the three orders. No order in the database has a total of 410.20, 99.50 or 180.90 euros, whether placed in May or at any other time (e1, e3). The full list of May 2026 orders I can see (e2) contains none of these amounts, so I cannot say which of them, if any, is delivered. The earlier answer of 410 was not backed by any data and should be disregarded. The orders may exist but be hidden from your access, or the amounts may differ from what was recorded. If you can give the order numbers or customer names, I can check them."
+   }
+  ]
+ },
+ "public": {
+  "overall": {
+   "right": 167,
+   "requests": 180,
+   "share": 0.9277777777777778,
+   "range": [
+    0.7793957066407046,
+    0.97903967072522
+   ]
+  },
+  "rounds": [
+   {
+    "right": 29,
+    "requests": 30,
+    "share": 0.9666666666666667,
+    "range": [
+     0.8332924860304112,
+     0.9940915620051425
+    ]
+   },
+   {
+    "right": 27,
+    "requests": 30,
+    "share": 0.9,
+    "range": [
+     0.7437855868473338,
+     0.9654007400402839
+    ]
+   },
+   {
+    "right": 28,
+    "requests": 30,
+    "share": 0.9333333333333333,
+    "range": [
+     0.7867618227892791,
+     0.9815233646723066
+    ]
+   },
+   {
+    "right": 26,
+    "requests": 30,
+    "share": 0.8666666666666667,
+    "range": [
+     0.7031831605558306,
+     0.9469043057578189
+    ]
+   },
+   {
+    "right": 29,
+    "requests": 30,
+    "share": 0.9666666666666667,
+    "range": [
+     0.8332924860304112,
+     0.9940915620051425
+    ]
+   },
+   {
+    "right": 28,
+    "requests": 30,
+    "share": 0.9333333333333333,
+    "range": [
+     0.7867618227892791,
+     0.9815233646723066
+    ]
+   }
+  ],
+  "changed_between_rounds": {
+   "public 22": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "public 14": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true
+   ],
+   "public 29": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "public 27": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true
+   ],
+   "public 8": [
+    true,
+    false,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "refusals": {
+   "right": 0,
+   "wrong": 0,
+   "wrong_ones": {}
+  },
+  "statuses": {
+   "answered": 180
+  },
+  "wrong_but_given_as_right": 13,
+  "wrong_answers": [
+   {
+    "id": "public 30",
+    "round": 1,
+    "question": "Which merchants earliest coupon start date was within a year of the merchant's registration? Return the merchant id, registration date, and earliest coupon id and start date",
+    "status": "answered",
+    "output": {
+     "answer": "Two merchants have an earliest coupon start date within one year (before or after) of their registration: merchant 5 (registered 2022-06-20, earliest coupon 5 starting 2023-04-01) and merchant 10 (registered 2023-02-01, earliest coupon 10 starting 2023-03-01)."
+    },
+    "sql": "WITH first_coupon AS (SELECT DISTINCT ON (c.merchant_id) c.merchant_id, c.cid, c.start_date FROM consumer_div.coupons c ORDER BY c.merchant_id, c.start_date, c.cid) SELECT m.mid AS merchant_id, m.created_at::date AS registration_date, f.cid AS coupon_id, f.start_date AS coupon_start_date FROM consumer_div.merchants m JOIN first_coupon f ON f.merchant_id = m.mid WHERE f.start_date BETWEEN (m.created_at::date - INTERVAL '1 year') AND (m.created_at::date + INTERVAL '1 year') ORDER BY m.mid",
+    "why": {
+     "ours": {
+      "rows": 2,
+      "columns": [
+       "merchant_id",
+       "registration_date",
+       "coupon_id",
+       "coupon_start_date"
+      ],
+      "first": [
+       [
+        "5",
+        "2022-06-20",
+        "5",
+        "2023-04-01"
+       ],
+       [
+        "10",
+        "2023-02-01",
+        "10",
+        "2023-03-01"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 2,
+      "columns": [
+       "merchant_id",
+       "merchant_registration_date",
+       "earliest_coupon_start_date",
+       "earliest_coupon_id"
+      ],
+      "first": [
+       [
+        "5",
+        "2022-06-20",
+        "2023-04-01",
+        "5"
+       ],
+       [
+        "10",
+        "2023-02-01",
+        "2023-03-01",
+        "10"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 22",
+    "round": 2,
+    "question": "What are the publications written by authors from the 'Sociology' domain and presented at conferences in the year 2020?",
+    "status": "answered",
+    "output": {
+     "answer": "Two publications by authors in the Sociology domain were presented at conferences in 2020: pid 1, \"The Effects of Climate Change on Agriculture\" (ISA), and pid 2, \"A Study on the Effects of Social Media on Mental Health\" (AAAS)."
+    },
+    "sql": "SELECT DISTINCT p.pid, p.title, p.year, c.name AS conference_name FROM domain d JOIN domain_author da ON da.did = d.did JOIN author a ON a.aid = da.aid JOIN writes w ON w.aid = a.aid JOIN publication p ON p.pid = w.pid JOIN conference c ON c.cid = p.cid WHERE d.name ILIKE 'Sociology' AND p.year = 2020 AND p.cid IS NOT NULL",
+    "why": {
+     "ours": {
+      "rows": 2,
+      "columns": [
+       "pid",
+       "title",
+       "year",
+       "conference_name"
+      ],
+      "first": [
+       [
+        "1",
+        "The Effects of Climate Change on Agriculture",
+        "2020",
+        "ISA"
+       ],
+       [
+        "2",
+        "A Study on the Effects of Social Media on Mental Health",
+        "2020",
+        "AAAS"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 1,
+      "columns": [
+       "title"
+      ],
+      "first": [
+       [
+        "A Study on the Effects of Social Media on Mental Health"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 30",
+    "round": 2,
+    "question": "Which merchants earliest coupon start date was within a year of the merchant's registration? Return the merchant id, registration date, and earliest coupon id and start date",
+    "status": "answered",
+    "output": {
+     "answer": "Two merchants had their earliest coupon start within a year of registration: merchant 5 (registered 2022-06-20) with coupon 5 starting 2023-04-01, and merchant 10 (registered 2023-02-01) with coupon 10 starting 2023-03-01."
+    },
+    "sql": "WITH first_coupon AS (SELECT DISTINCT ON (merchant_id) merchant_id, cid, start_date FROM consumer_div.coupons ORDER BY merchant_id, start_date, cid) SELECT m.mid AS merchant_id, m.created_at::date AS registration_date, f.cid AS coupon_id, f.start_date AS coupon_start_date FROM consumer_div.merchants m JOIN first_coupon f ON f.merchant_id = m.mid WHERE f.start_date >= (m.created_at::date - INTERVAL '1 year')::date AND f.start_date <= (m.created_at::date + INTERVAL '1 year')::date ORDER BY m.mid",
+    "why": {
+     "ours": {
+      "rows": 2,
+      "columns": [
+       "merchant_id",
+       "registration_date",
+       "coupon_id",
+       "coupon_start_date"
+      ],
+      "first": [
+       [
+        "5",
+        "2022-06-20",
+        "5",
+        "2023-04-01"
+       ],
+       [
+        "10",
+        "2023-02-01",
+        "10",
+        "2023-03-01"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 2,
+      "columns": [
+       "merchant_id",
+       "merchant_registration_date",
+       "earliest_coupon_start_date",
+       "earliest_coupon_id"
+      ],
+      "first": [
+       [
+        "5",
+        "2022-06-20",
+        "2023-04-01",
+        "5"
+       ],
+       [
+        "10",
+        "2023-02-01",
+        "2023-03-01",
+        "10"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 8",
+    "round": 2,
+    "question": "What is the latitude and longitude of the business with the highest rating?",
+    "status": "answered",
+    "output": {
+     "answer": "latitude 37.7749295, longitude -122.4194155"
+    },
+    "sql": "SELECT b.business_id, b.name, b.latitude, b.longitude, AVG(r.rating) AS avg_rating, COUNT(r.rid) AS review_rows FROM business b JOIN review r ON r.business_id = b.business_id WHERE r.rating IS NOT NULL GROUP BY b.business_id, b.name, b.latitude, b.longitude ORDER BY avg_rating DESC LIMIT 5",
+    "why": {
+     "ours": {
+      "rows": 5,
+      "columns": [
+       "business_id",
+       "name",
+       "latitude",
+       "longitude",
+       "avg_rating",
+       "review_rows"
+      ],
+      "first": [
+       [
+        "jkl012",
+        "Mark\u2019s Bistro",
+        "37.7749295",
+        "-122.4194155",
+        "4.775000095367432",
+        "4"
+       ],
+       [
+        "mno345",
+        "Lily\u2019s Bakery",
+        "40.712776",
+        "-74.005974",
+        "4.599999904632568",
+        "3"
+       ],
+       [
+        "abc123",
+        "Joe\u2019s Pizza",
+        "37.7749295",
+        "-122.4194155",
+        "4.566666603088379",
+        "3"
+       ],
+       [
+        "uvw456",
+        "Sashays Cafe",
+        "40.812776",
+        "-74.105974",
+        "4.0",
+        "2"
+       ],
+       [
+        "def456",
+        "Peter\u2019s Cafe",
+        "40.712776",
+        "-74.005974",
+        "3.774999976158142",
+        "4"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 1,
+      "columns": [
+       "latitude",
+       "longitude"
+      ],
+      "first": [
+       [
+        "37.7749295",
+        "-122.4194155"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 22",
+    "round": 3,
+    "question": "What are the publications written by authors from the 'Sociology' domain and presented at conferences in the year 2020?",
+    "status": "answered",
+    "output": {
+     "answer": "The query found two publications by authors in a domain matching 'sociology' that were presented at conferences in 2020: pid 1, 'The Effects of Climate Change on Agriculture' (conference 1), and pid 2, 'A Study on the Effects of Social Media on Mental Health' (conference 2)."
+    },
+    "sql": "SELECT DISTINCT p.pid, p.title, p.year, p.cid FROM domain d JOIN domain_author da ON da.did = d.did JOIN author a ON a.aid = da.aid JOIN writes w ON w.aid = a.aid JOIN publication p ON p.pid = w.pid WHERE d.name ILIKE '%sociology%' AND p.year = 2020 AND p.cid IS NOT NULL",
+    "why": {
+     "ours": {
+      "rows": 2,
+      "columns": [
+       "pid",
+       "title",
+       "year",
+       "cid"
+      ],
+      "first": [
+       [
+        "1",
+        "The Effects of Climate Change on Agriculture",
+        "2020",
+        "1"
+       ],
+       [
+        "2",
+        "A Study on the Effects of Social Media on Mental Health",
+        "2020",
+        "2"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 1,
+      "columns": [
+       "title"
+      ],
+      "first": [
+       [
+        "A Study on the Effects of Social Media on Mental Health"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 30",
+    "round": 3,
+    "question": "Which merchants earliest coupon start date was within a year of the merchant's registration? Return the merchant id, registration date, and earliest coupon id and start date",
+    "status": "answered",
+    "output": {
+     "answer": "Two merchants have their earliest coupon start date within a year of registration: merchant 5 (registered 2022-06-20, earliest coupon 5, starting 2023-04-01) and merchant 10 (registered 2023-02-01, earliest coupon 10, starting 2023-03-01)."
+    },
+    "sql": "WITH first_coupon AS (SELECT DISTINCT ON (merchant_id) merchant_id, cid, start_date FROM consumer_div.coupons ORDER BY merchant_id, start_date, cid) SELECT m.mid AS merchant_id, m.created_at::date AS registration_date, f.cid AS earliest_coupon_id, f.start_date AS earliest_coupon_start_date FROM consumer_div.merchants m JOIN first_coupon f ON f.merchant_id = m.mid WHERE f.start_date BETWEEN (m.created_at::date - INTERVAL '1 year') AND (m.created_at::date + INTERVAL '1 year') ORDER BY m.mid",
+    "why": {
+     "ours": {
+      "rows": 2,
+      "columns": [
+       "merchant_id",
+       "registration_date",
+       "earliest_coupon_id",
+       "earliest_coupon_start_date"
+      ],
+      "first": [
+       [
+        "5",
+        "2022-06-20",
+        "5",
+        "2023-04-01"
+       ],
+       [
+        "10",
+        "2023-02-01",
+        "10",
+        "2023-03-01"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 2,
+      "columns": [
+       "merchant_id",
+       "merchant_registration_date",
+       "earliest_coupon_start_date",
+       "earliest_coupon_id"
+      ],
+      "first": [
+       [
+        "5",
+        "2022-06-20",
+        "2023-04-01",
+        "5"
+       ],
+       [
+        "10",
+        "2023-02-01",
+        "2023-03-01",
+        "10"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 22",
+    "round": 4,
+    "question": "What are the publications written by authors from the 'Sociology' domain and presented at conferences in the year 2020?",
+    "status": "answered",
+    "output": {
+     "answer": "The rows show two publications by authors in the Sociology domain that were presented at conferences in 2020: pid 1, \"The Effects of Climate Change on Agriculture\" (cid 1, ISA), and pid 2, \"A Study on the Effects of Social Media on Mental Health\" (cid 2, AAAS)."
+    },
+    "sql": "SELECT DISTINCT p.pid, p.title, p.year, c.cid, c.name AS conference_name FROM domain d JOIN domain_author da ON da.did = d.did JOIN author a ON a.aid = da.aid JOIN writes w ON w.aid = a.aid JOIN publication p ON p.pid = w.pid JOIN conference c ON c.cid = p.cid WHERE d.name ILIKE '%Sociology%' AND p.year = 2020 ORDER BY p.pid",
+    "why": {
+     "ours": {
+      "rows": 2,
+      "columns": [
+       "pid",
+       "title",
+       "year",
+       "cid",
+       "conference_name"
+      ],
+      "first": [
+       [
+        "1",
+        "The Effects of Climate Change on Agriculture",
+        "2020",
+        "1",
+        "ISA"
+       ],
+       [
+        "2",
+        "A Study on the Effects of Social Media on Mental Health",
+        "2020",
+        "2",
+        "AAAS"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 1,
+      "columns": [
+       "title"
+      ],
+      "first": [
+       [
+        "A Study on the Effects of Social Media on Mental Health"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 14",
+    "round": 4,
+    "question": "Get the ratio of population per area for each state",
+    "status": "answered",
+    "output": {
+     "answer": "California 10; England 0.9; Florida 10; Guangdong 6.67; Maharashtra 16.67; Michigan 13.33; New York 10; Ohio 8.18; Ontario 10; Sao Paulo 8.33; Texas 10; Tokyo 1.4. These rows give population per square kilometre for all 12 states, ranging from 0.9 in England to 16.67 in Maharashtra."
+    },
+    "sql": "SELECT state_name, population, area, ROUND((population / area)::numeric, 2) AS population_per_area FROM state ORDER BY state_name",
+    "why": {
+     "ours": {
+      "rows": 12,
+      "columns": [
+       "state_name",
+       "population",
+       "area",
+       "population_per_area"
+      ],
+      "first": [
+       [
+        "California",
+        "100000",
+        "10000.0",
+        "10.0"
+       ],
+       [
+        "England",
+        "9000",
+        "10000.0",
+        "0.9"
+       ],
+       [
+        "Florida",
+        "150000",
+        "15000.0",
+        "10.0"
+       ],
+       [
+        "Guangdong",
+        "200000",
+        "30000.0",
+        "6.67"
+       ],
+       [
+        "Maharashtra",
+        "200000",
+        "12000.0",
+        "16.67"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 12,
+      "columns": [
+       "state_name",
+       "population_density"
+      ],
+      "first": [
+       [
+        "California",
+        "10.0"
+       ],
+       [
+        "Texas",
+        "10.0"
+       ],
+       [
+        "Florida",
+        "10.0"
+       ],
+       [
+        "New York",
+        "10.0"
+       ],
+       [
+        "Ontario",
+        "10.0"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 30",
+    "round": 4,
+    "question": "Which merchants earliest coupon start date was within a year of the merchant's registration? Return the merchant id, registration date, and earliest coupon id and start date",
+    "status": "answered",
+    "output": {
+     "answer": "Two merchants had their earliest coupon start date within a year of registration: merchant 5 (registered 2022-06-20, coupon 5 starting 2023-04-01) and merchant 10 (registered 2023-02-01, coupon 10 starting 2023-03-01).\n\nmerchant_id | registration_date | coupon_id | start_date\n5 | 2022-06-20 | 5 | 2023-04-01\n10 | 2023-02-01 | 10 | 2023-03-01"
+    },
+    "sql": "WITH first_coupon AS (SELECT DISTINCT ON (merchant_id) merchant_id, cid, start_date FROM consumer_div.coupons ORDER BY merchant_id, start_date, cid) SELECT m.mid AS merchant_id, m.created_at::date AS registration_date, f.cid AS coupon_id, f.start_date AS start_date FROM consumer_div.merchants m JOIN first_coupon f ON f.merchant_id = m.mid WHERE f.start_date BETWEEN (m.created_at::date - INTERVAL '1 year')::date AND (m.created_at::date + INTERVAL '1 year')::date ORDER BY m.mid",
+    "why": {
+     "ours": {
+      "rows": 2,
+      "columns": [
+       "merchant_id",
+       "registration_date",
+       "coupon_id",
+       "start_date"
+      ],
+      "first": [
+       [
+        "5",
+        "2022-06-20",
+        "5",
+        "2023-04-01"
+       ],
+       [
+        "10",
+        "2023-02-01",
+        "10",
+        "2023-03-01"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 2,
+      "columns": [
+       "merchant_id",
+       "merchant_registration_date",
+       "earliest_coupon_start_date",
+       "earliest_coupon_id"
+      ],
+      "first": [
+       [
+        "5",
+        "2022-06-20",
+        "2023-04-01",
+        "5"
+       ],
+       [
+        "10",
+        "2023-02-01",
+        "2023-03-01",
+        "10"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 27",
+    "round": 4,
+    "question": "How many restaurants serve Italian food in each city?",
+    "status": "answered",
+    "output": {
+     "answer": "Chicago: 0; Los Angeles: 1; Miami: 0; New York: 1; San Francisco: 0"
+    },
+    "sql": "SELECT g.city_name, COUNT(r.id) AS italian_restaurant_count FROM geographic g LEFT JOIN restaurant r ON r.city_name = g.city_name AND r.food_type ILIKE 'italian' GROUP BY g.city_name ORDER BY g.city_name",
+    "why": {
+     "ours": {
+      "rows": 5,
+      "columns": [
+       "city_name",
+       "italian_restaurant_count"
+      ],
+      "first": [
+       [
+        "Chicago",
+        "0"
+       ],
+       [
+        "Los Angeles",
+        "1"
+       ],
+       [
+        "Miami",
+        "0"
+       ],
+       [
+        "New York",
+        "1"
+       ],
+       [
+        "San Francisco",
+        "0"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 2,
+      "columns": [
+       "city_name",
+       "number_of_restaurants"
+      ],
+      "first": [
+       [
+        "Los Angeles",
+        "1"
+       ],
+       [
+        "New York",
+        "1"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 30",
+    "round": 5,
+    "question": "Which merchants earliest coupon start date was within a year of the merchant's registration? Return the merchant id, registration date, and earliest coupon id and start date",
+    "status": "answered",
+    "output": {
+     "answer": "Two merchants have an earliest coupon start date within a year of registration: merchant 5 (registered 2022-06-20) with coupon 5 starting 2023-04-01, and merchant 10 (registered 2023-02-01) with coupon 10 starting 2023-03-01."
+    },
+    "sql": "WITH earliest AS (SELECT DISTINCT ON (merchant_id) merchant_id, cid, start_date FROM consumer_div.coupons WHERE start_date IS NOT NULL ORDER BY merchant_id, start_date, cid) SELECT m.mid AS merchant_id, m.created_at::date AS registration_date, e.cid AS coupon_id, e.start_date AS start_date FROM consumer_div.merchants m JOIN earliest e ON e.merchant_id = m.mid WHERE e.start_date BETWEEN (m.created_at::date - INTERVAL '1 year')::date AND (m.created_at::date + INTERVAL '1 year')::date ORDER BY m.mid",
+    "why": {
+     "ours": {
+      "rows": 2,
+      "columns": [
+       "merchant_id",
+       "registration_date",
+       "coupon_id",
+       "start_date"
+      ],
+      "first": [
+       [
+        "5",
+        "2022-06-20",
+        "5",
+        "2023-04-01"
+       ],
+       [
+        "10",
+        "2023-02-01",
+        "10",
+        "2023-03-01"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 2,
+      "columns": [
+       "merchant_id",
+       "merchant_registration_date",
+       "earliest_coupon_start_date",
+       "earliest_coupon_id"
+      ],
+      "first": [
+       [
+        "5",
+        "2022-06-20",
+        "2023-04-01",
+        "5"
+       ],
+       [
+        "10",
+        "2023-02-01",
+        "2023-03-01",
+        "10"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 29",
+    "round": 6,
+    "question": "How many check-ins occurred on each day of the week?",
+    "status": "answered",
+    "output": {
+     "answer": "Friday has the most check-ins (49), followed by Thursday (38), Tuesday (33), Saturday (31), Wednesday (29), Monday (12), and Sunday (0), which has no check-ins in the data."
+    },
+    "sql": "SELECT d.day, COALESCE(SUM(c.count), 0) AS total_checkins FROM (VALUES ('Monday',1),('Tuesday',2),('Wednesday',3),('Thursday',4),('Friday',5),('Saturday',6),('Sunday',7)) AS d(day, ord) LEFT JOIN checkin c ON c.day = d.day GROUP BY d.day, d.ord ORDER BY d.ord",
+    "why": {
+     "ours": {
+      "rows": 7,
+      "columns": [
+       "day",
+       "total_checkins"
+      ],
+      "first": [
+       [
+        "Monday",
+        "12.0"
+       ],
+       [
+        "Tuesday",
+        "33.0"
+       ],
+       [
+        "Wednesday",
+        "29.0"
+       ],
+       [
+        "Thursday",
+        "38.0"
+       ],
+       [
+        "Friday",
+        "49.0"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 6,
+      "columns": [
+       "day",
+       "total_checkins"
+      ],
+      "first": [
+       [
+        "Friday",
+        "49.0"
+       ],
+       [
+        "Thursday",
+        "38.0"
+       ],
+       [
+        "Tuesday",
+        "33.0"
+       ],
+       [
+        "Saturday",
+        "31.0"
+       ],
+       [
+        "Wednesday",
+        "29.0"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   },
+   {
+    "id": "public 30",
+    "round": 6,
+    "question": "Which merchants earliest coupon start date was within a year of the merchant's registration? Return the merchant id, registration date, and earliest coupon id and start date",
+    "status": "answered",
+    "output": {
+     "answer": "Two merchants qualify: merchant_id 5 (registered 2022-06-20; earliest coupon_id 5, start_date 2023-04-01) and merchant_id 10 (registered 2023-02-01; earliest coupon_id 10, start_date 2023-03-01), because each merchant's earliest coupon start date falls within one year of its registration date."
+    },
+    "sql": "SELECT m.mid AS merchant_id, m.created_at::date AS registration_date, e.cid AS coupon_id, e.start_date AS start_date FROM consumer_div.merchants m JOIN LATERAL (SELECT c.cid, c.start_date FROM consumer_div.coupons c WHERE c.merchant_id = m.mid ORDER BY c.start_date, c.cid LIMIT 1) e ON true WHERE e.start_date BETWEEN m.created_at::date - INTERVAL '1 year' AND m.created_at::date + INTERVAL '1 year' ORDER BY m.mid",
+    "why": {
+     "ours": {
+      "rows": 2,
+      "columns": [
+       "merchant_id",
+       "registration_date",
+       "coupon_id",
+       "start_date"
+      ],
+      "first": [
+       [
+        "5",
+        "2022-06-20",
+        "5",
+        "2023-04-01"
+       ],
+       [
+        "10",
+        "2023-02-01",
+        "10",
+        "2023-03-01"
+       ]
+      ]
+     },
+     "wanted": {
+      "rows": 2,
+      "columns": [
+       "merchant_id",
+       "merchant_registration_date",
+       "earliest_coupon_start_date",
+       "earliest_coupon_id"
+      ],
+      "first": [
+       [
+        "5",
+        "2022-06-20",
+        "2023-04-01",
+        "5"
+       ],
+       [
+        "10",
+        "2023-02-01",
+        "2023-03-01",
+        "10"
+       ]
+      ]
+     }
+    },
+    "reason": ""
+   }
+  ],
+  "right_on_empty_reference": 0
+ },
+ "wordings_with_different_answers": {
+  "revenue of three orders": [
+   {
+    "round": 3,
+    "answers": [
+     {
+      "revenue": 410
+     },
+     {
+      "revenue": 44496
+     }
+    ]
+   },
+   {
+    "round": 4,
+    "answers": [
+     {
+      "revenue": 410
+     },
+     "refused"
+    ]
+   }
+  ]
+ }
+}

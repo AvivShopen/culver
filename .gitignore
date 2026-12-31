@@ -1,0 +1,20 @@
+.venv/
+.cache/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+uv.lock
+.env
+*.pem
+
+# Personal and AI-assistant files stay on the machine they were made on
+CLAUDE*.md
+AGENTS.md
+GEMINI.md
+.claude/
+.cursor/
+.cursorrules
+.mcp.json

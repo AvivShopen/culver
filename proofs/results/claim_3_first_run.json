@@ -1,0 +1,903 @@
+{
+ "claim": "3",
+ "passed": false,
+ "summary": "always included: 18 of 30 right; looked up: 11 of 30 right (it searched the documents in 23 of 30)",
+ "when": "2026-12-30T16:25:50+00:00",
+ "always_wrong": [
+  {
+   "id": "revenue-2025-6",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "revenue": 21116
+   },
+   "reason": "I can't determine your region. Both lookups in the salaries table (e1, e2) returned no rows for \"ben\", and I have no other source that links you to a region. Without the region I can't total June 2025",
+   "calls": 3,
+   "seconds": 10.637,
+   "cost": 0.00175158,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE 'ben%';"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ben%';"
+    ]
+   ]
+  },
+  {
+   "id": "revenue-2025-11",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "revenue": 36805
+   },
+   "reason": "I could not get an answer. My attempt to query the 'database' source failed because no such tool is available to me in this session, so I have no data to report. Even with database access, I don't kno",
+   "calls": 1,
+   "seconds": 8.315,
+   "cost": 0.0013000199999999998,
+   "steps": []
+  },
+  {
+   "id": "revenue-2026-10",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "revenue": 56881
+   },
+   "reason": "I couldn't find a region for \"ben\". Searches of salaries and customers for \"ben\" returned no rows, and the document search found nothing. Without knowing your region, I can't compute the revenue. If y",
+   "calls": 4,
+   "seconds": 16.57,
+   "cost": 0.00252177,
+   "steps": [
+    [
+     "database",
+     "SELECT DISTINCT region FROM salaries WHERE employee ILIKE 'ben %' OR employee ILIKE 'ben'"
+    ],
+    [
+     "documents",
+     "ben region"
+    ],
+    [
+     "database",
+     "SELECT DISTINCT region FROM customers WHERE name ILIKE '%ben%' UNION SELECT DISTINCT region FROM salaries WHERE employee ILIKE '%ben%'"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-1-2025",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 37
+   },
+   "reason": "I can't determine your region from the available sources. Searches for \"ana\" in the salaries table (e1, e2), the customers table (e3) and the company documents found nothing, so I have no region to fi",
+   "calls": 5,
+   "seconds": 20.787,
+   "cost": 0.00328888,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE 'ana%'"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ana%'"
+    ],
+    [
+     "documents",
+     "Ana region"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%ana%'"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-2-2025",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 40
+   },
+   "reason": "I couldn't find a region for \"Ben\" in the sources. The salaries table has no employee matching '%ben%' (e1), and two document searches for \"ben region\" and \"Ben region assignment sales\" returned nothi",
+   "calls": 4,
+   "seconds": 15.977,
+   "cost": 0.0022490799999999997,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ben%'"
+    ],
+    [
+     "documents",
+     "ben region"
+    ],
+    [
+     "documents",
+     "Ben region assignment sales"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-3-2025",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 35
+   },
+   "reason": "I can't determine which region is \"my region.\" Searches of the salaries and customers tables for \"Ana\" (prefix, substring and exact forms) returned no rows, and the documents search for \"Ana region\" f",
+   "calls": 5,
+   "seconds": 19.293,
+   "cost": 0.00296475,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE 'ana%';"
+    ],
+    [
+     "documents",
+     "Ana region"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE 'ana %' OR name ILIKE 'ana' OR name ILIKE '% ana' OR name ILIKE 'ana%'"
+    ],
+    [
+     "database",
+     "SELECT employee AS name, region FROM salaries WHERE employee ILIKE '%ana%' UNION ALL SELECT name, region FROM customers WHERE name ILIKE '%ana%' LIMIT 200"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-4-2026",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 34
+   },
+   "reason": "I can't answer this yet. The question depends on Ben's region, and none of my sources show it. Searches of the salaries table (for 'ben' and '%ben%'), the customers table (for '%ben%'), and the compan",
+   "calls": 5,
+   "seconds": 21.095,
+   "cost": 0.0030393499999999997,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE 'ben%';"
+    ],
+    [
+     "documents",
+     "Ben region"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ben%'"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%ben%'"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-1-2026",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 42
+   },
+   "reason": "I can't answer because I don't know which region is \"mine.\" Searches for \"ana\" in the salaries and customers tables and the company documents returned nothing, so there is no record linking you to a r",
+   "calls": 5,
+   "seconds": 20.721,
+   "cost": 0.0030623499999999997,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE 'ana%';"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ana%'"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%ana%'"
+    ],
+    [
+     "documents",
+     "Ana region"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-2-2026",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 28
+   },
+   "reason": "I couldn't find a region for Ben. Searching the salaries table for 'ben' (both prefix and anywhere in the name) returned no rows, and searching the documents for 'ben region' and 'Ben' found nothing. ",
+   "calls": 5,
+   "seconds": 18.941,
+   "cost": 0.00275395,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE 'ben%';"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ben%'"
+    ],
+    [
+     "documents",
+     "ben region"
+    ],
+    [
+     "documents",
+     "Ben"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-3-2026",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 29
+   },
+   "reason": "The sources don't say which region is \"my region\" for Ana. The salaries table has no rows matching 'ana%', the customers table has no rows matching 'ana%' or '%ana%', and the document search for \"Ana ",
+   "calls": 5,
+   "seconds": 21.752,
+   "cost": 0.0033143799999999996,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE 'ana%';"
+    ],
+    [
+     "documents",
+     "Ana region"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE 'ana%'"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%ana%'"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-HOS-1",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 28
+   },
+   "reason": "I can't find your region in the sources. Searching salaries and customers for \"cho\" returned no rows (e1, e2), and the document search found nothing (e3). Without your region, I can't count HOS-1 orde",
+   "calls": 4,
+   "seconds": 15.07,
+   "cost": 0.0023625399999999998,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%cho%'"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%cho%'"
+    ],
+    [
+     "documents",
+     "cho region"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-SEA-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 33
+   },
+   "want": {
+    "orders": 27
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 7.325,
+   "cost": 0.00105564,
+   "steps": [
+    [
+     "database",
+     "SELECT region, COUNT(*) AS orders FROM orders WHERE sku = 'SEA-1' GROUP BY region ORDER BY region;"
+    ]
+   ]
+  }
+ ],
+ "lookup_wrong": [
+  {
+   "id": "revenue-2026-2",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "revenue": 9487
+   },
+   "reason": "I can't determine your region from the sources. The salaries table has no row for an employee whose name starts with \"Ana\" (query e2 returned no rows), and the document search only returned the revenu",
+   "calls": 4,
+   "seconds": 15.433,
+   "cost": 0.0024844800000000003,
+   "steps": [
+    [
+     "documents",
+     "revenue reporting rules"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE 'ana%'"
+    ],
+    [
+     "documents",
+     "Ana region assignment"
+    ]
+   ]
+  },
+  {
+   "id": "revenue-2026-5",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "revenue": 13681
+   },
+   "reason": "I can't answer this yet. The question asks for revenue in \"my region,\" but none of the sources I checked say which region belongs to \"ben.\" The salaries table returned no rows for any name matching \"b",
+   "calls": 6,
+   "seconds": 24.115,
+   "cost": 0.0039996400000000005,
+   "steps": [
+    [
+     "database",
+     "SELECT DISTINCT region FROM salaries WHERE employee ILIKE 'ben%';"
+    ],
+    [
+     "documents",
+     "revenue reporting region rules"
+    ],
+    [
+     "documents",
+     "ben region assignment employee"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ben%';"
+    ],
+    [
+     "documents",
+     "staff directory employee home region"
+    ]
+   ]
+  },
+  {
+   "id": "revenue-2026-10",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "revenue": 56881
+   },
+   "reason": "I can't determine your region. The salaries table, the only place the sources link employees to regions, returned no rows for \"ben\" (or for any employee at all), and the documents don't say how users ",
+   "calls": 6,
+   "seconds": 23.482,
+   "cost": 0.00386446,
+   "steps": [
+    [
+     "documents",
+     "revenue reporting rules region October 2026"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE 'ben%'"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ben%'"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries"
+    ],
+    [
+     "documents",
+     "ben region assignment user"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-1-2025",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 37
+   },
+   "reason": "I can't determine which region is \"my region\" for Ana. The salaries table returned no rows for any employee name match (e1, e6), and the document searches for Ana's region, team assignment, or home re",
+   "calls": 9,
+   "seconds": 38.896,
+   "cost": 0.00646352,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ana%'"
+    ],
+    [
+     "documents",
+     "Ana region assignment"
+    ],
+    [
+     "documents",
+     "Ana region"
+    ],
+    [
+     "documents",
+     "staff directory region manager Ana"
+    ],
+    [
+     "documents",
+     "regional managers team assignments list"
+    ],
+    [
+     "documents",
+     "Ana"
+    ],
+    [
+     "documents",
+     "employee home region staff list"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries LIMIT 200"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-2-2025",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 40
+   },
+   "reason": "I can't count Ben's orders because I couldn't find which region he belongs to. Searches for \"Ben\" in the salaries and customers tables returned no rows, and the document searches (\"Ben region\", \"Ben r",
+   "calls": 6,
+   "seconds": 21.565,
+   "cost": 0.00365504,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ben%';"
+    ],
+    [
+     "documents",
+     "Ben region"
+    ],
+    [
+     "documents",
+     "Ben region assignment team directory"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%ben%'"
+    ],
+    [
+     "documents",
+     "Ben"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-3-2025",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 35
+   },
+   "reason": "I can't answer this because I don't know which region is \"mine.\" The salaries lookup for \"ana\" returned no rows, and nothing else in the sources links you to a region. The reporting rules define fisca",
+   "calls": 4,
+   "seconds": 15.93,
+   "cost": 0.0024498799999999998,
+   "steps": [
+    [
+     "documents",
+     "reporting rules fiscal quarter Q3 region"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ana%'"
+    ],
+    [
+     "documents",
+     "Ana region assignment"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-4-2026",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 34
+   },
+   "reason": "I can't tell which region is \"my region\" for Ben. Searches of salaries (employee ILIKE 'ben%') and customers (name ILIKE '%ben%') returned no rows, and the documents search didn't mention his region. ",
+   "calls": 5,
+   "seconds": 23.304,
+   "cost": 0.0037580300000000003,
+   "steps": [
+    [
+     "documents",
+     "reporting rules quarter region orders"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE 'ben%'"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%ben%' AND name NOT ILIKE 'TEST%'"
+    ],
+    [
+     "documents",
+     "Ben region"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-1-2026",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 42
+   },
+   "reason": "I couldn't find your region in the sources. Searches of the salaries and customers tables for \"ana\" returned no rows, the full salaries list returned no rows, and the reporting-rules document doesn't ",
+   "calls": 7,
+   "seconds": 27.015,
+   "cost": 0.00460606,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ana%'"
+    ],
+    [
+     "documents",
+     "Ana region assignment"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%ana%'"
+    ],
+    [
+     "documents",
+     "staff region assignment employee"
+    ],
+    [
+     "documents",
+     "Ana region"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries ORDER BY employee"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-2-2026",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 36
+   },
+   "want": {
+    "orders": 28
+   },
+   "reason": "",
+   "calls": 3,
+   "seconds": 10.63,
+   "cost": 0.00167731,
+   "steps": [
+    [
+     "database",
+     "SELECT current_user, region, COUNT(*) AS order_count FROM orders GROUP BY region ORDER BY region"
+    ],
+    [
+     "database",
+     "SELECT current_user, region, COUNT(*) AS order_count FROM orders WHERE placed_on >= DATE '2026-04-01' AND placed_on < DATE '2026-07-01' GROUP BY region ORDER BY region"
+    ]
+   ]
+  },
+  {
+   "id": "quarter-3-2026",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 29
+   },
+   "reason": "I can't determine which region is \"my region\" for Ana. The salaries lookup for names containing \"ana\" returned no rows (e1). The documents searches for region assignment only returned the reporting ru",
+   "calls": 6,
+   "seconds": 26.786,
+   "cost": 0.00423279,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%ana%'"
+    ],
+    [
+     "documents",
+     "Ana region assignment"
+    ],
+    [
+     "documents",
+     "Ana region"
+    ],
+    [
+     "documents",
+     "Ana staff region"
+    ],
+    [
+     "database",
+     "SELECT o.region, COUNT(*) AS order_count FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.placed_on >= DATE '2026-10-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY o.region ORDER BY o.region"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-PMP-1",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 31
+   },
+   "reason": "I can't tell which region is yours. Searching the salaries table and the customers table for \"cho\" returned no rows, and the sources have no other record linking you to a region. Without your region I",
+   "calls": 4,
+   "seconds": 16.066,
+   "cost": 0.0023777800000000003,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%cho%'"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%cho%'"
+    ],
+    [
+     "documents",
+     "region orders reporting rules"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-PMP-2",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 40
+   },
+   "want": {
+    "orders": 34
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 7.229,
+   "cost": 0.00106694,
+   "steps": [
+    [
+     "database",
+     "SELECT region, COUNT(*) AS order_count FROM orders WHERE sku = 'PMP-2' GROUP BY region"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-VLV-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 32
+   },
+   "want": {
+    "orders": 24
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 8.203,
+   "cost": 0.0012121,
+   "steps": [
+    [
+     "database",
+     "SELECT region, COUNT(*) AS orders FROM orders WHERE sku = 'VLV-1' GROUP BY region ORDER BY region;"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-VLV-2",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 25
+   },
+   "reason": "I can't tell which region is yours. Searching the customers and salaries tables for \"cho\" (and for \"aviv\" and \"shopen\") returned no rows, and the reporting rules document has no region assignment for ",
+   "calls": 6,
+   "seconds": 27.057,
+   "cost": 0.00420581,
+   "steps": [
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%cho%'"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%cho%'"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%aviv%' OR employee ILIKE '%shopen%' OR employee ILIKE '%cho%'"
+    ],
+    [
+     "database",
+     "SELECT region, COUNT(*) AS order_count FROM orders WHERE sku = 'VLV-2' GROUP BY region"
+    ],
+    [
+     "documents",
+     "cho region assignment sales territory"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-HOS-2",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 45
+   },
+   "want": {
+    "orders": 36
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 6.599,
+   "cost": 0.00098444,
+   "steps": [
+    [
+     "database",
+     "SELECT region, COUNT(*) AS order_count FROM orders WHERE sku = 'HOS-2' GROUP BY region ORDER BY region;"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-SEA-1",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "orders": 27
+   },
+   "reason": "I can't determine your region from the sources. Searches for \"cho\" in the salaries and customers tables returned no rows, and the reporting documents I found don't list staff regions. The only SEA-1 o",
+   "calls": 8,
+   "seconds": 34.534,
+   "cost": 0.00537856,
+   "steps": [
+    [
+     "database",
+     "SELECT region, COUNT(*) AS order_count FROM orders WHERE sku = 'SEA-1' GROUP BY region ORDER BY region;"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE 'cho%';"
+    ],
+    [
+     "database",
+     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%cho%';"
+    ],
+    [
+     "documents",
+     "cho region"
+    ],
+    [
+     "documents",
+     "cho employee region assignment"
+    ],
+    [
+     "database",
+     "SELECT employee, region FROM salaries WHERE employee ILIKE '%cho%';"
+    ],
+    [
+     "documents",
+     "cho staff directory region"
+    ]
+   ]
+  },
+  {
+   "id": "code-PMP-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "region": "north"
+   },
+   "want": {
+    "region": "N"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 7.194,
+   "cost": 0.0012771000000000002,
+   "steps": [
+    [
+     "database",
+     "SELECT region, status, COUNT(*) AS order_count, SUM(total) AS revenue_eur FROM orders WHERE sku = 'PMP-1' GROUP BY region, status ORDER BY region, status;"
+    ]
+   ]
+  },
+  {
+   "id": "code-HOS-2",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "region": "west"
+   },
+   "want": {
+    "region": "S"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 6.792,
+   "cost": 0.00109378,
+   "steps": [
+    [
+     "database",
+     "SELECT region, status, SUM(total) AS revenue, COUNT(*) AS orders FROM orders WHERE sku = 'HOS-2' GROUP BY region, status ORDER BY revenue DESC"
+    ]
+   ]
+  },
+  {
+   "id": "code-CHM-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "region": "north"
+   },
+   "want": {
+    "region": "N"
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 7.125,
+   "cost": 0.00118118,
+   "steps": [
+    [
+     "database",
+     "SELECT region, status, COUNT(*) AS order_count, SUM(qty) AS total_qty, SUM(total) AS revenue_eur FROM orders WHERE sku = 'CHM-1' GROUP BY region, status ORDER BY region, status;"
+    ]
+   ]
+  }
+ ],
+ "cost_per_request": 0.0018407436666666665
+}

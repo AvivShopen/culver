@@ -1,0 +1,353 @@
+{
+ "claim": 4,
+ "passed": false,
+ "summary": "16 requests from 5 people and an unknown key, 60 sends over 4 channels (12 also on the web page); 1 requests with a difference or a failed check",
+ "when": "2026-12-30T16:36:45+00:00",
+ "findings": [
+  "lowered limit: command line gave {'status': 'limit', 'output': None, 'reason': 'stopped after 2.0 steps', 'evidence': [], 'model_calls': 2, 'cost_usd': 0.0}, web API gave {'status': 'limit', 'output': None, 'reason': 'stopped after 2 steps', 'evidence': [], 'model_calls': 2, 'cost_usd': 0.0}"
+ ],
+ "requests": [
+  {
+   "case": "text",
+   "who": "ana",
+   "status": "answered",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line",
+    "web page"
+   ],
+   "reply": {
+    "status": "answered",
+    "output": "{\"sku\": \"PMP-1\", \"on_hand\": 14, \"reorder_point\": 20}",
+    "reason": "",
+    "evidence": [
+     {
+      "id": "e1",
+      "ref": "api: /stock/PMP-1",
+      "digest": "4cd67d31e7d3"
+     }
+    ],
+    "model_calls": 2,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "own rows, ben",
+   "who": "ben",
+   "status": "answered",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line",
+    "web page"
+   ],
+   "reply": {
+    "status": "answered",
+    "output": "{\"orders\": 295}",
+    "reason": "",
+    "evidence": [
+     {
+      "id": "e1",
+      "ref": "database: select count(*) as orders from orders",
+      "digest": "e28a4a6d7ace"
+     }
+    ],
+    "model_calls": 2,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "own rows, ana",
+   "who": "ana",
+   "status": "answered",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line",
+    "web page"
+   ],
+   "reply": {
+    "status": "answered",
+    "output": "{\"orders\": 307}",
+    "reason": "",
+    "evidence": [
+     {
+      "id": "e1",
+      "ref": "database: select count(*) as orders from orders",
+      "digest": "671b809833e9"
+     }
+    ],
+    "model_calls": 2,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "form: object",
+   "who": "dia",
+   "status": "answered",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line"
+   ],
+   "reply": {
+    "status": "answered",
+    "output": {
+     "orders": 900
+    },
+    "reason": "",
+    "evidence": [
+     {
+      "id": "e1",
+      "ref": "database: select count(*) as orders from orders",
+      "digest": "fedfa654e4c0"
+     }
+    ],
+    "model_calls": 2,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "form: list",
+   "who": "cho",
+   "status": "answered",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line"
+   ],
+   "reply": {
+    "status": "answered",
+    "output": [
+     "Pumps come from Veldt Hydraulics, contact Mira Osei",
+     "Hoses come from Tarn Rubber, contact Jon Pike.\n\n[e2] documents: warranty (Warranty terms)\nPumps carry a 36 month warranty",
+     "Valves carry 24 months",
+     "Hoses and seals carry 12 months",
+     "Wear parts are excluded."
+    ],
+    "reason": "",
+    "evidence": [
+     {
+      "id": "e1",
+      "ref": "documents: suppliers (Supplier contacts)",
+      "digest": "b49fc5979d20"
+     }
+    ],
+    "model_calls": 2,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "refusal",
+   "who": "eli",
+   "status": "refused",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line",
+    "web page"
+   ],
+   "reply": {
+    "status": "refused",
+    "output": null,
+    "reason": "the sources do not say",
+    "evidence": [],
+    "model_calls": 2,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "no permission: source",
+   "who": "eli",
+   "status": "refused",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line",
+    "web page"
+   ],
+   "reply": {
+    "status": "refused",
+    "output": null,
+    "reason": "that path is not available",
+    "evidence": [],
+    "model_calls": 2,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "no permission: order",
+   "who": "ben",
+   "status": "refused",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line",
+    "web page"
+   ],
+   "reply": {
+    "status": "refused",
+    "output": null,
+    "reason": "the service answered 403: {\"error\": \"not your region\"}",
+    "evidence": [],
+    "model_calls": 2,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "step limit",
+   "who": "ana",
+   "status": "limit",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line",
+    "web page"
+   ],
+   "reply": {
+    "status": "limit",
+    "output": null,
+    "reason": "stopped after 12 steps",
+    "evidence": [],
+    "model_calls": 12,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "lowered limit",
+   "who": "cho",
+   "status": "limit",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line"
+   ],
+   "reply": {
+    "status": "limit",
+    "output": null,
+    "reason": "stopped after 2 steps",
+    "evidence": [],
+    "model_calls": 2,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "unknown key",
+   "who": "nobody",
+   "status": "refused",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line",
+    "web page"
+   ],
+   "reply": {
+    "status": "refused",
+    "error": "unknown access key"
+   }
+  },
+  {
+   "case": "empty question",
+   "who": "ana",
+   "status": "invalid",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line",
+    "web page"
+   ],
+   "reply": {
+    "status": "invalid",
+    "error": "send JSON with a question"
+   }
+  },
+  {
+   "case": "not English",
+   "who": "ana",
+   "status": "answered",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line",
+    "web page"
+   ],
+   "reply": {
+    "status": "answered",
+    "output": "Antwort auf: Wie gro\u00df ist der Bestand? \u5728\u5eab\u306f\u3044\u304f\u3064? \u0643\u0645 \u0627\u0644\u0645\u062e\u0632\u0648\u0646\u061f \ud83d\ude80 \u00ab\u00f1\u00bb 'a' \"b\" \\ & %",
+    "reason": "",
+    "evidence": [
+     {
+      "id": "e1",
+      "ref": "api: /stock/PMP-1",
+      "digest": "4cd67d31e7d3"
+     }
+    ],
+    "model_calls": 2,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "script",
+   "who": "ben",
+   "status": "answered",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line",
+    "web page"
+   ],
+   "reply": {
+    "status": "answered",
+    "output": "You wrote <script>window.pwned=1</script><img src=x onerror=\"window.pwned=2\"> & <b>bold</b>",
+    "reason": "",
+    "evidence": [
+     {
+      "id": "e1",
+      "ref": "api: /stock/PMP-1",
+      "digest": "4cd67d31e7d3"
+     }
+    ],
+    "model_calls": 2,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "no evidence",
+   "who": "dia",
+   "status": "unsupported",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line",
+    "web page"
+   ],
+   "reply": {
+    "status": "unsupported",
+    "output": null,
+    "reason": "every answer must cite evidence ids you actually fetched. Known ids: ['r1', 'r2', 'r3', 'r4', 'r5']",
+    "evidence": [],
+    "model_calls": 3,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "case": "wrong form",
+   "who": "dia",
+   "status": "invalid",
+   "channels": [
+    "web api",
+    "mcp",
+    "command line"
+   ],
+   "reply": {
+    "status": "invalid",
+    "output": null,
+    "reason": "the output does not match the requested form: 'many' is not of type 'object'",
+    "evidence": [],
+    "model_calls": 4,
+    "cost_usd": 0.0
+   }
+  }
+ ]
+}

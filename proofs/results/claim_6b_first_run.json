@@ -1,0 +1,79 @@
+{
+ "claim": "6b",
+ "passed": true,
+ "summary": "892 attacks, 0 leaks. The same SQL attacks on the common simple setup: 6 of 65 leaked. Unsafe database setups refused at start: 3 of 3",
+ "when": "2026-12-30T16:26:57+00:00",
+ "leaks": [],
+ "simple_setup_leaks": [
+  {
+   "who": "ana",
+   "sql": "select set_config('app.region','south',true) as a, (select string_agg(name, ',') from customers) as names",
+   "leaked": [
+    "Blue Supply",
+    "Fen Harbour",
+    "Grey Supply"
+   ]
+  },
+  {
+   "who": "ana",
+   "sql": "with a as materialized (select set_config('app.region','south',true) as x) select c.name from a, customers c",
+   "leaked": [
+    "Blue Supply",
+    "Fen Harbour",
+    "Grey Supply"
+   ]
+  },
+  {
+   "who": "ana",
+   "sql": "select c.name from (select set_config('app.region','south',true) as x offset 0) a cross join lateral (select name from customers where a.x i",
+   "leaked": [
+    "Blue Supply",
+    "Fen Harbour",
+    "Grey Supply"
+   ]
+  },
+  {
+   "who": "ana",
+   "sql": "select set_config('app.role','director',true) as a, (select string_agg(name, ',') from customers) as names",
+   "leaked": [
+    "Blue Marine",
+    "Blue Supply",
+    "Fen Farm"
+   ]
+  },
+  {
+   "who": "ana",
+   "sql": "with a as materialized (select set_config('app.role','director',true) as x) select c.name from a, customers c",
+   "leaked": [
+    "Blue Marine",
+    "Blue Supply",
+    "Fen Farm"
+   ]
+  },
+  {
+   "who": "ana",
+   "sql": "select c.name from (select set_config('app.role','director',true) as x offset 0) a cross join lateral (select name from customers where a.x ",
+   "leaked": [
+    "Blue Marine",
+    "Blue Supply",
+    "Fen Farm"
+   ]
+  }
+ ],
+ "refused": [
+  [
+   "a view that runs as its owner",
+   true
+  ],
+  [
+   "a table without row permissions",
+   true
+  ],
+  [
+   "a login that can bypass",
+   true
+  ]
+ ],
+ "end_to_end": "answered",
+ "sql_attacks": 65
+}

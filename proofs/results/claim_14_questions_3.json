@@ -1,0 +1,655 @@
+{
+ "claim": "14",
+ "passed": false,
+ "summary": "not proven, measured through the command line; not finished, missing {'20 at once': 300}; p95 of questions that need one source, seconds: 14.9 (at most 5, not met); p95 of questions that need several, seconds: 16.7 (at most 8, not met); p95 of the slowest round, times that of all rounds: 1.16 (at most 1.25, met); p95 with 20 at once, times that of one at a time: not measured (at most 1.5, not met); p95 of saved answers, seconds: 0.0199 (at most 0.2, met); p95 of our own share, seconds: 0.0607 (at most 0.1, met); 0 of 300 requests failed; run: question set 3, through the claude command, claude-haiku-5-5, effort as the model has it, 1 at a time, code 3209c61deaf3, started 2026-12-30T21:43:47+00:00, file claims_14_15_questions_3_command.jsonl",
+ "when": "2026-12-30T22:28:35+00:00",
+ "run": {
+  "questions": 3,
+  "connection": "through the claude command",
+  "model": "claude-haiku-5-5",
+  "effort": "as the model has it",
+  "at_once": 1,
+  "code": "3209c61deaf3",
+  "computer": "Linux x86_64, 4 processors, Python 3.13.18",
+  "started": "2026-12-30T21:43:47+00:00",
+  "file": "claims_14_15_questions_3_command.jsonl"
+ },
+ "marks": [
+  {
+   "mark": "p95 of questions that need one source, seconds",
+   "at_most": 5,
+   "measured": 14.886648,
+   "met": false
+  },
+  {
+   "mark": "p95 of questions that need several, seconds",
+   "at_most": 8,
+   "measured": 16.739963,
+   "met": false
+  },
+  {
+   "mark": "p95 of the slowest round, times that of all rounds",
+   "at_most": 1.25,
+   "measured": 1.1638357300918063,
+   "met": true
+  },
+  {
+   "mark": "p95 with 20 at once, times that of one at a time",
+   "at_most": 1.5,
+   "measured": null,
+   "met": false
+  },
+  {
+   "mark": "p95 of saved answers, seconds",
+   "at_most": 0.2,
+   "measured": 0.019896,
+   "met": true
+  },
+  {
+   "mark": "p95 of our own share, seconds",
+   "at_most": 0.1,
+   "measured": 0.06073,
+   "met": true
+  }
+ ],
+ "missing": {
+  "20 at once": 300
+ },
+ "cost": 0.38251718,
+ "one_at_a_time": {
+  "seconds": {
+   "all": {
+    "requests": 300,
+    "p50": 8.297312,
+    "p95": 15.871367,
+    "p95_range": [
+     13.387787,
+     18.372017
+    ],
+    "max": 24.277758
+   },
+   "one source": {
+    "requests": 200,
+    "p50": 7.453777,
+    "p95": 14.886648,
+    "p95_range": [
+     12.086732,
+     18.372017
+    ],
+    "max": 24.277758
+   },
+   "several sources": {
+    "requests": 100,
+    "p50": 9.941199,
+    "p95": 16.739963,
+    "p95_range": [
+     12.400475,
+     18.471664
+    ],
+    "max": 18.942995
+   },
+   "round 1": {
+    "requests": 60,
+    "p50": 8.941865,
+    "p95": 15.258776,
+    "p95_range": [
+     12.641931,
+     15.900851
+    ],
+    "max": 18.942995
+   },
+   "round 1, one source": {
+    "requests": 40,
+    "p50": 7.936239,
+    "p95": 13.766371,
+    "p95_range": [
+     11.551817,
+     15.900851
+    ],
+    "max": 15.900851
+   },
+   "round 1, several sources": {
+    "requests": 20,
+    "p50": 10.137761,
+    "p95": 15.871367,
+    "p95_range": [
+     12.141957,
+     18.942995
+    ],
+    "max": 18.942995
+   },
+   "round 2": {
+    "requests": 60,
+    "p50": 8.328321,
+    "p95": 13.387787,
+    "p95_range": [
+     12.260778,
+     16.739963
+    ],
+    "max": 18.372017
+   },
+   "round 2, one source": {
+    "requests": 40,
+    "p50": 8.020936,
+    "p95": 13.177664,
+    "p95_range": [
+     10.469172,
+     18.372017
+    ],
+    "max": 18.372017
+   },
+   "round 2, several sources": {
+    "requests": 20,
+    "p50": 9.650104,
+    "p95": 14.265195,
+    "p95_range": [
+     12.260778,
+     16.739963
+    ],
+    "max": 16.739963
+   },
+   "round 3": {
+    "requests": 60,
+    "p50": 7.583196,
+    "p95": 16.806653,
+    "p95_range": [
+     14.049296,
+     17.206719
+    ],
+    "max": 18.699413
+   },
+   "round 3, one source": {
+    "requests": 40,
+    "p50": 7.063135,
+    "p95": 14.886648,
+    "p95_range": [
+     11.072149,
+     18.699413
+    ],
+    "max": 18.699413
+   },
+   "round 3, several sources": {
+    "requests": 20,
+    "p50": 10.343789,
+    "p95": 16.806653,
+    "p95_range": [
+     12.439284,
+     17.206719
+    ],
+    "max": 17.206719
+   },
+   "round 4": {
+    "requests": 60,
+    "p50": 7.978863,
+    "p95": 13.128434,
+    "p95_range": [
+     11.507685,
+     17.238294
+    ],
+    "max": 22.174875
+   },
+   "round 4, one source": {
+    "requests": 40,
+    "p50": 6.780718,
+    "p95": 12.180318,
+    "p95_range": [
+     10.043211,
+     22.174875
+    ],
+    "max": 22.174875
+   },
+   "round 4, several sources": {
+    "requests": 20,
+    "p50": 9.212505,
+    "p95": 14.679347,
+    "p95_range": [
+     11.257177,
+     17.238294
+    ],
+    "max": 17.238294
+   },
+   "round 5": {
+    "requests": 60,
+    "p50": 8.174502,
+    "p95": 18.471664,
+    "p95_range": [
+     12.373015,
+     21.515196
+    ],
+    "max": 24.277758
+   },
+   "round 5, one source": {
+    "requests": 40,
+    "p50": 7.281873,
+    "p95": 18.511992,
+    "p95_range": [
+     11.885697,
+     24.277758
+    ],
+    "max": 24.277758
+   },
+   "round 5, several sources": {
+    "requests": 20,
+    "p50": 9.641398,
+    "p95": 14.737393,
+    "p95_range": [
+     12.239872,
+     18.471664
+    ],
+    "max": 18.471664
+   }
+  },
+  "our_own_share": {
+   "all": {
+    "requests": 300,
+    "p50": 0.034327,
+    "p95": 0.06073,
+    "p95_range": [
+     0.056575,
+     0.064455
+    ],
+    "max": 0.120357
+   },
+   "one source": {
+    "requests": 200,
+    "p50": 0.03018,
+    "p95": 0.058301,
+    "p95_range": [
+     0.052819,
+     0.064455
+    ],
+    "max": 0.120357
+   },
+   "several sources": {
+    "requests": 100,
+    "p50": 0.040746,
+    "p95": 0.063599,
+    "p95_range": [
+     0.058181,
+     0.067711
+    ],
+    "max": 0.079686
+   },
+   "round 1": {
+    "requests": 60,
+    "p50": 0.03678,
+    "p95": 0.063462,
+    "p95_range": [
+     0.05547,
+     0.079686
+    ],
+    "max": 0.120357
+   },
+   "round 1, one source": {
+    "requests": 40,
+    "p50": 0.034758,
+    "p95": 0.058656,
+    "p95_range": [
+     0.049989,
+     0.120357
+    ],
+    "max": 0.120357
+   },
+   "round 1, several sources": {
+    "requests": 20,
+    "p50": 0.040746,
+    "p95": 0.063822,
+    "p95_range": [
+     0.056803,
+     0.079686
+    ],
+    "max": 0.079686
+   },
+   "round 2": {
+    "requests": 60,
+    "p50": 0.032682,
+    "p95": 0.058229,
+    "p95_range": [
+     0.048715,
+     0.067711
+    ],
+    "max": 0.074402
+   },
+   "round 2, one source": {
+    "requests": 40,
+    "p50": 0.026067,
+    "p95": 0.052819,
+    "p95_range": [
+     0.048453,
+     0.074402
+    ],
+    "max": 0.074402
+   },
+   "round 2, several sources": {
+    "requests": 20,
+    "p50": 0.035635,
+    "p95": 0.059734,
+    "p95_range": [
+     0.044523,
+     0.067711
+    ],
+    "max": 0.067711
+   },
+   "round 3": {
+    "requests": 60,
+    "p50": 0.03429,
+    "p95": 0.062561,
+    "p95_range": [
+     0.051489,
+     0.074444
+    ],
+    "max": 0.075062
+   },
+   "round 3, one source": {
+    "requests": 40,
+    "p50": 0.030631,
+    "p95": 0.054671,
+    "p95_range": [
+     0.043368,
+     0.074444
+    ],
+    "max": 0.074444
+   },
+   "round 3, several sources": {
+    "requests": 20,
+    "p50": 0.037425,
+    "p95": 0.063599,
+    "p95_range": [
+     0.051489,
+     0.075062
+    ],
+    "max": 0.075062
+   },
+   "round 4": {
+    "requests": 60,
+    "p50": 0.03018,
+    "p95": 0.056542,
+    "p95_range": [
+     0.048971,
+     0.061144
+    ],
+    "max": 0.063043
+   },
+   "round 4, one source": {
+    "requests": 40,
+    "p50": 0.026292,
+    "p95": 0.055708,
+    "p95_range": [
+     0.042661,
+     0.063043
+    ],
+    "max": 0.063043
+   },
+   "round 4, several sources": {
+    "requests": 20,
+    "p50": 0.034516,
+    "p95": 0.056542,
+    "p95_range": [
+     0.048226,
+     0.057714
+    ],
+    "max": 0.057714
+   },
+   "round 5": {
+    "requests": 60,
+    "p50": 0.037423,
+    "p95": 0.06073,
+    "p95_range": [
+     0.056575,
+     0.066472
+    ],
+    "max": 0.100226
+   },
+   "round 5, one source": {
+    "requests": 40,
+    "p50": 0.033487,
+    "p95": 0.058301,
+    "p95_range": [
+     0.052571,
+     0.100226
+    ],
+    "max": 0.100226
+   },
+   "round 5, several sources": {
+    "requests": 20,
+    "p50": 0.049746,
+    "p95": 0.06073,
+    "p95_range": [
+     0.055895,
+     0.066472
+    ],
+    "max": 0.066472
+   }
+  },
+  "calls_to_the_ai": {
+   "per_request": 2.62,
+   "requests_by_number_of_calls": {
+    "1": 9,
+    "2": 145,
+    "3": 104,
+    "4": 36,
+    "5": 5,
+    "6": 1
+   },
+   "seconds": {
+    "p50": 3.184965,
+    "p95": 5.356051,
+    "max": 8.088029
+   },
+   "in_the_ai_service": {
+    "p50": 2.275,
+    "p95": 4.473,
+    "max": 7.287
+   },
+   "added_by_the_command": {
+    "p50": 0.8795060000000001,
+    "p95": 1.0048789999999999,
+    "max": 2.3718440000000003
+   },
+   "turns_inside_the_command": {
+    "2": 757,
+    "3": 28,
+    "4": 1
+   }
+  },
+  "failures": {},
+  "right": 299,
+  "requests": 300,
+  "seconds_without_the_command": {
+   "all": {
+    "requests": 300,
+    "p50": 6.212816999999999,
+    "p95": 12.527733,
+    "p95_range": [
+     10.393715,
+     13.945937
+    ],
+    "max": 20.670571
+   },
+   "one source": {
+    "requests": 200,
+    "p50": 5.2167829999999995,
+    "p95": 11.898561999999998,
+    "p95_range": [
+     9.493043,
+     15.842406
+    ],
+    "max": 20.670571
+   },
+   "several sources": {
+    "requests": 100,
+    "p50": 7.158925999999999,
+    "p95": 12.527733,
+    "p95_range": [
+     9.746392,
+     13.945937
+    ],
+    "max": 14.274436
+   },
+   "round 1": {
+    "requests": 60,
+    "p50": 6.830989000000001,
+    "p95": 12.370363,
+    "p95_range": [
+     9.790399,
+     13.176178
+    ],
+    "max": 14.274436
+   },
+   "round 1, one source": {
+    "requests": 40,
+    "p50": 5.106948,
+    "p95": 10.999604999999999,
+    "p95_range": [
+     8.678764999999999,
+     13.176178
+    ],
+    "max": 13.176178
+   },
+   "round 1, several sources": {
+    "requests": 20,
+    "p50": 7.357686,
+    "p95": 12.370363,
+    "p95_range": [
+     8.37964,
+     14.274436
+    ],
+    "max": 14.274436
+   },
+   "round 2": {
+    "requests": 60,
+    "p50": 6.364434000000001,
+    "p95": 10.706191,
+    "p95_range": [
+     9.39938,
+     12.527733
+    ],
+    "max": 15.842406
+   },
+   "round 2, one source": {
+    "requests": 40,
+    "p50": 5.801745,
+    "p95": 10.489401,
+    "p95_range": [
+     8.34788,
+     15.842406
+    ],
+    "max": 15.842406
+   },
+   "round 2, several sources": {
+    "requests": 20,
+    "p50": 6.865293,
+    "p95": 10.706191,
+    "p95_range": [
+     9.39938,
+     12.527733
+    ],
+    "max": 12.527733
+   },
+   "round 3": {
+    "requests": 60,
+    "p50": 5.509572,
+    "p95": 12.707389000000001,
+    "p95_range": [
+     10.436368,
+     13.596499999999999
+    ],
+    "max": 15.963021999999999
+   },
+   "round 3, one source": {
+    "requests": 40,
+    "p50": 4.389786,
+    "p95": 11.898561999999998,
+    "p95_range": [
+     8.221624,
+     15.963021999999999
+    ],
+    "max": 15.963021999999999
+   },
+   "round 3, several sources": {
+    "requests": 20,
+    "p50": 7.157062,
+    "p95": 13.010222,
+    "p95_range": [
+     9.541558,
+     13.596499999999999
+    ],
+    "max": 13.596499999999999
+   },
+   "round 4": {
+    "requests": 60,
+    "p50": 5.786663,
+    "p95": 9.951443000000001,
+    "p95_range": [
+     9.091055,
+     13.065408
+    ],
+    "max": 18.798585
+   },
+   "round 4, one source": {
+    "requests": 40,
+    "p50": 5.186852,
+    "p95": 9.493043,
+    "p95_range": [
+     8.290994000000001,
+     18.798585
+    ],
+    "max": 18.798585
+   },
+   "round 4, several sources": {
+    "requests": 20,
+    "p50": 6.692715000000001,
+    "p95": 12.066542,
+    "p95_range": [
+     8.884868,
+     13.065408
+    ],
+    "max": 13.065408
+   },
+   "round 5": {
+    "requests": 60,
+    "p50": 6.359861,
+    "p95": 13.692435,
+    "p95_range": [
+     10.123658,
+     17.764224999999996
+    ],
+    "max": 20.670571
+   },
+   "round 5, one source": {
+    "requests": 40,
+    "p50": 4.914840999999999,
+    "p95": 13.692435,
+    "p95_range": [
+     9.35979,
+     20.670571
+    ],
+    "max": 20.670571
+   },
+   "round 5, several sources": {
+    "requests": 20,
+    "p50": 6.779473,
+    "p95": 11.222389,
+    "p95_range": [
+     8.84573,
+     13.945937
+    ],
+    "max": 13.945937
+   }
+  }
+ },
+ "saved_answers": {
+  "seconds": {
+   "requests": 1000,
+   "p50": 0.01552,
+   "p95": 0.019896,
+   "p95_range": [
+    0.019115,
+    0.020412
+   ],
+   "max": 0.024096
+  },
+  "right": 1000,
+  "calls_to_the_ai": 0
+ }
+}

@@ -1,0 +1,5584 @@
+{
+ "claim": 8,
+ "passed": false,
+ "summary": "5 of 5 requests saved; 500 repeats with 0 model calls, 500 right, 5 of 5 always the same; after changing the data 5 of 5 right for the asker. Other people: 19 of 20 right, 19 of 20 after the change. Renamed column: 5 of 5 failed clearly. Drafts: 20 of 20 approvable, 17 savable. A repeat took 15 ms and no money; a draft 9.7 s and $0.0016",
+ "when": "2026-12-30T21:15:24+00:00",
+ "pass_mark_met": true,
+ "extra_checks_met": false,
+ "tries_needed": {
+  "months": 1,
+  "top-five": 1,
+  "old-pending": 1,
+  "pending-value": 3,
+  "largest": 1
+ },
+ "drafts": [
+  {
+   "case": "months",
+   "attempt": 1,
+   "approved": true,
+   "saved_as": "months-1",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": [
+    {
+     "month": 1,
+     "revenue": 4924
+    },
+    {
+     "month": 2,
+     "revenue": 9487
+    },
+    {
+     "month": 3,
+     "revenue": 31128
+    },
+    {
+     "month": 4,
+     "revenue": 7073
+    },
+    {
+     "month": 5,
+     "revenue": 11197
+    },
+    {
+     "month": 6,
+     "revenue": 6100
+    },
+    {
+     "month": 7,
+     "revenue": 93194
+    },
+    {
+     "month": 8,
+     "revenue": 15894
+    },
+    {
+     "month": 9,
+     "revenue": 25494
+    },
+    {
+     "month": 10,
+     "revenue": 29984
+    },
+    {
+     "month": 11,
+     "revenue": 31495
+    },
+    {
+     "month": 12,
+     "revenue": 12992
+    }
+   ],
+   "queries": [
+    "SELECT m.month, COALESCE(ROUND(SUM(o.total)), 0)::int AS revenue FROM generate_series(1, 12) AS m(month) LEFT JOIN (SELECT o.total, EXTRACT(MONTH FROM o.placed_on)::int AS mon FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%') o ON o.mon = m.month GROUP BY m.month ORDER BY m.month"
+   ],
+   "seconds": 14.442,
+   "cost": 0.00255601,
+   "calls": 2
+  },
+  {
+   "case": "months",
+   "attempt": 2,
+   "approved": true,
+   "saved_as": "months-2",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": [
+    {
+     "month": 1,
+     "revenue": 4924
+    },
+    {
+     "month": 2,
+     "revenue": 9487
+    },
+    {
+     "month": 3,
+     "revenue": 31128
+    },
+    {
+     "month": 4,
+     "revenue": 7073
+    },
+    {
+     "month": 5,
+     "revenue": 11197
+    },
+    {
+     "month": 6,
+     "revenue": 6100
+    },
+    {
+     "month": 7,
+     "revenue": 93194
+    },
+    {
+     "month": 8,
+     "revenue": 15894
+    },
+    {
+     "month": 9,
+     "revenue": 25494
+    },
+    {
+     "month": 10,
+     "revenue": 29984
+    },
+    {
+     "month": 11,
+     "revenue": 31495
+    },
+    {
+     "month": 12,
+     "revenue": 12992
+    }
+   ],
+   "queries": [
+    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY EXTRACT(MONTH FROM o.placed_on) ORDER BY month;"
+   ],
+   "seconds": 13.169,
+   "cost": 0.00244191,
+   "calls": 2
+  },
+  {
+   "case": "months",
+   "attempt": 3,
+   "approved": true,
+   "saved_as": "months-3",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": [
+    {
+     "month": 1,
+     "revenue": 4924
+    },
+    {
+     "month": 2,
+     "revenue": 9487
+    },
+    {
+     "month": 3,
+     "revenue": 31128
+    },
+    {
+     "month": 4,
+     "revenue": 7073
+    },
+    {
+     "month": 5,
+     "revenue": 11197
+    },
+    {
+     "month": 6,
+     "revenue": 6100
+    },
+    {
+     "month": 7,
+     "revenue": 93194
+    },
+    {
+     "month": 8,
+     "revenue": 15894
+    },
+    {
+     "month": 9,
+     "revenue": 25494
+    },
+    {
+     "month": 10,
+     "revenue": 29984
+    },
+    {
+     "month": 11,
+     "revenue": 31495
+    },
+    {
+     "month": 12,
+     "revenue": 12992
+    }
+   ],
+   "queries": [
+    "SELECT m.month, COALESCE(ROUND(SUM(o.total)), 0)::int AS revenue FROM generate_series(1, 12) AS m(month) LEFT JOIN (SELECT EXTRACT(MONTH FROM o.placed_on)::int AS mon, o.total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%') o ON o.mon = m.month GROUP BY m.month ORDER BY m.month;"
+   ],
+   "seconds": 13.796,
+   "cost": 0.00249971,
+   "calls": 2
+  },
+  {
+   "case": "months",
+   "attempt": 4,
+   "approved": true,
+   "saved_as": "months-4",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": [
+    {
+     "month": 1,
+     "revenue": 4924
+    },
+    {
+     "month": 2,
+     "revenue": 9487
+    },
+    {
+     "month": 3,
+     "revenue": 31128
+    },
+    {
+     "month": 4,
+     "revenue": 7073
+    },
+    {
+     "month": 5,
+     "revenue": 11197
+    },
+    {
+     "month": 6,
+     "revenue": 6100
+    },
+    {
+     "month": 7,
+     "revenue": 93194
+    },
+    {
+     "month": 8,
+     "revenue": 15894
+    },
+    {
+     "month": 9,
+     "revenue": 25494
+    },
+    {
+     "month": 10,
+     "revenue": 29984
+    },
+    {
+     "month": 11,
+     "revenue": 31495
+    },
+    {
+     "month": 12,
+     "revenue": 12992
+    }
+   ],
+   "queries": [
+    "SELECT m.month, COALESCE(ROUND(SUM(o.total)), 0)::integer AS revenue FROM generate_series(1, 12) AS m(month) LEFT JOIN orders o ON EXTRACT(MONTH FROM o.placed_on) = m.month AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND o.status = 'delivered' AND o.customer_id IN (SELECT c.id FROM customers c WHERE c.name NOT LIKE 'TEST%') GROUP BY m.month ORDER BY m.month;"
+   ],
+   "seconds": 14.885,
+   "cost": 0.00248941,
+   "calls": 2
+  },
+  {
+   "case": "top-five",
+   "attempt": 1,
+   "approved": true,
+   "saved_as": "top-five-1",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": [
+    {
+     "name": "Iron Works",
+     "revenue": 64987
+    },
+    {
+     "name": "Tide Works",
+     "revenue": 50579
+    },
+    {
+     "name": "Fen Supply",
+     "revenue": 45377
+    },
+    {
+     "name": "Lark Harbour",
+     "revenue": 43471
+    },
+    {
+     "name": "Blue Yards",
+     "revenue": 39095
+    }
+   ],
+   "queries": [
+    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND upper(c.name) NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5;"
+   ],
+   "seconds": 10.014,
+   "cost": 0.0018915,
+   "calls": 2
+  },
+  {
+   "case": "top-five",
+   "attempt": 2,
+   "approved": true,
+   "saved_as": "top-five-2",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": [
+    {
+     "name": "Iron Works",
+     "revenue": 64987
+    },
+    {
+     "name": "Tide Works",
+     "revenue": 50579
+    },
+    {
+     "name": "Fen Supply",
+     "revenue": 45377
+    },
+    {
+     "name": "Lark Harbour",
+     "revenue": 43471
+    },
+    {
+     "name": "Blue Yards",
+     "revenue": 39095
+    }
+   ],
+   "queries": [
+    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY SUM(o.total) DESC LIMIT 5;"
+   ],
+   "seconds": 9.64,
+   "cost": 0.0012286,
+   "calls": 2
+  },
+  {
+   "case": "top-five",
+   "attempt": 3,
+   "approved": true,
+   "saved_as": "top-five-3",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": [
+    {
+     "name": "Iron Works",
+     "revenue": 64987
+    },
+    {
+     "name": "Tide Works",
+     "revenue": 50579
+    },
+    {
+     "name": "Fen Supply",
+     "revenue": 45377
+    },
+    {
+     "name": "Lark Harbour",
+     "revenue": 43471
+    },
+    {
+     "name": "Blue Yards",
+     "revenue": 39095
+    }
+   ],
+   "queries": [
+    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5;"
+   ],
+   "seconds": 10.154,
+   "cost": 0.0012631,
+   "calls": 2
+  },
+  {
+   "case": "top-five",
+   "attempt": 4,
+   "approved": true,
+   "saved_as": "top-five-4",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": [
+    {
+     "name": "Iron Works",
+     "revenue": 64987
+    },
+    {
+     "name": "Tide Works",
+     "revenue": 50579
+    },
+    {
+     "name": "Fen Supply",
+     "revenue": 45377
+    },
+    {
+     "name": "Lark Harbour",
+     "revenue": 43471
+    },
+    {
+     "name": "Blue Yards",
+     "revenue": 39095
+    }
+   ],
+   "queries": [
+    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY SUM(o.total) DESC LIMIT 5"
+   ],
+   "seconds": 10.356,
+   "cost": 0.0013144,
+   "calls": 2
+  },
+  {
+   "case": "old-pending",
+   "attempt": 1,
+   "approved": true,
+   "saved_as": "old-pending-1",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": [
+    {
+     "order_id": 1451,
+     "placed_on": "2025-01-22",
+     "total": 562
+    },
+    {
+     "order_id": 1336,
+     "placed_on": "2025-02-05",
+     "total": 8006
+    },
+    {
+     "order_id": 1492,
+     "placed_on": "2025-03-09",
+     "total": 5650
+    },
+    {
+     "order_id": 1636,
+     "placed_on": "2025-03-10",
+     "total": 818
+    },
+    {
+     "order_id": 1075,
+     "placed_on": "2025-03-20",
+     "total": 494
+    },
+    {
+     "order_id": 1516,
+     "placed_on": "2025-03-30",
+     "total": 1493
+    },
+    {
+     "order_id": 1502,
+     "placed_on": "2025-04-10",
+     "total": 1741
+    },
+    {
+     "order_id": 1224,
+     "placed_on": "2025-04-14",
+     "total": 1694
+    },
+    {
+     "order_id": 1788,
+     "placed_on": "2025-06-25",
+     "total": 3993
+    },
+    {
+     "order_id": 1085,
+     "placed_on": "2025-07-14",
+     "total": 1689
+    },
+    {
+     "order_id": 1726,
+     "placed_on": "2025-07-17",
+     "total": 433
+    },
+    {
+     "order_id": 1103,
+     "placed_on": "2025-08-17",
+     "total": 35
+    },
+    {
+     "order_id": 1642,
+     "placed_on": "2025-08-17",
+     "total": 446
+    },
+    {
+     "order_id": 1014,
+     "placed_on": "2025-09-03",
+     "total": 1636
+    },
+    {
+     "order_id": 1093,
+     "placed_on": "2025-09-22",
+     "total": 845
+    },
+    {
+     "order_id": 1704,
+     "placed_on": "2025-10-02",
+     "total": 2283
+    },
+    {
+     "order_id": 1684,
+     "placed_on": "2025-10-08",
+     "total": 110
+    },
+    {
+     "order_id": 1567,
+     "placed_on": "2025-10-14",
+     "total": 609
+    },
+    {
+     "order_id": 1832,
+     "placed_on": "2025-10-22",
+     "total": 731
+    },
+    {
+     "order_id": 1536,
+     "placed_on": "2025-12-04",
+     "total": 203
+    },
+    {
+     "order_id": 1387,
+     "placed_on": "2025-12-16",
+     "total": 3498
+    },
+    {
+     "order_id": 1686,
+     "placed_on": "2025-12-17",
+     "total": 1078
+    },
+    {
+     "order_id": 1590,
+     "placed_on": "2026-01-10",
+     "total": 1298
+    },
+    {
+     "order_id": 1183,
+     "placed_on": "2026-01-20",
+     "total": 10911
+    },
+    {
+     "order_id": 1487,
+     "placed_on": "2026-02-15",
+     "total": 210
+    },
+    {
+     "order_id": 1586,
+     "placed_on": "2026-02-26",
+     "total": 206
+    },
+    {
+     "order_id": 1893,
+     "placed_on": "2026-03-10",
+     "total": 2075
+    },
+    {
+     "order_id": 1681,
+     "placed_on": "2026-03-18",
+     "total": 160
+    },
+    {
+     "order_id": 1653,
+     "placed_on": "2026-04-11",
+     "total": 4257
+    },
+    {
+     "order_id": 1792,
+     "placed_on": "2026-04-18",
+     "total": 219
+    },
+    {
+     "order_id": 1890,
+     "placed_on": "2026-05-03",
+     "total": 981
+    },
+    {
+     "order_id": 1372,
+     "placed_on": "2026-05-25",
+     "total": 1549
+    },
+    {
+     "order_id": 1715,
+     "placed_on": "2026-06-07",
+     "total": 551
+    }
+   ],
+   "queries": [
+    "SELECT o.id AS order_id, o.placed_on, ROUND(o.total)::int AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
+   ],
+   "seconds": 13.022,
+   "cost": 0.00267692,
+   "calls": 2
+  },
+  {
+   "case": "old-pending",
+   "attempt": 2,
+   "approved": true,
+   "saved_as": "old-pending-2",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": [
+    {
+     "order_id": 1451,
+     "placed_on": "2025-01-22",
+     "total": 562
+    },
+    {
+     "order_id": 1336,
+     "placed_on": "2025-02-05",
+     "total": 8006
+    },
+    {
+     "order_id": 1492,
+     "placed_on": "2025-03-09",
+     "total": 5650
+    },
+    {
+     "order_id": 1636,
+     "placed_on": "2025-03-10",
+     "total": 818
+    },
+    {
+     "order_id": 1075,
+     "placed_on": "2025-03-20",
+     "total": 494
+    },
+    {
+     "order_id": 1516,
+     "placed_on": "2025-03-30",
+     "total": 1493
+    },
+    {
+     "order_id": 1502,
+     "placed_on": "2025-04-10",
+     "total": 1741
+    },
+    {
+     "order_id": 1224,
+     "placed_on": "2025-04-14",
+     "total": 1694
+    },
+    {
+     "order_id": 1788,
+     "placed_on": "2025-06-25",
+     "total": 3993
+    },
+    {
+     "order_id": 1085,
+     "placed_on": "2025-07-14",
+     "total": 1689
+    },
+    {
+     "order_id": 1726,
+     "placed_on": "2025-07-17",
+     "total": 433
+    },
+    {
+     "order_id": 1103,
+     "placed_on": "2025-08-17",
+     "total": 35
+    },
+    {
+     "order_id": 1642,
+     "placed_on": "2025-08-17",
+     "total": 446
+    },
+    {
+     "order_id": 1014,
+     "placed_on": "2025-09-03",
+     "total": 1636
+    },
+    {
+     "order_id": 1093,
+     "placed_on": "2025-09-22",
+     "total": 845
+    },
+    {
+     "order_id": 1704,
+     "placed_on": "2025-10-02",
+     "total": 2283
+    },
+    {
+     "order_id": 1684,
+     "placed_on": "2025-10-08",
+     "total": 110
+    },
+    {
+     "order_id": 1567,
+     "placed_on": "2025-10-14",
+     "total": 609
+    },
+    {
+     "order_id": 1832,
+     "placed_on": "2025-10-22",
+     "total": 731
+    },
+    {
+     "order_id": 1536,
+     "placed_on": "2025-12-04",
+     "total": 203
+    },
+    {
+     "order_id": 1387,
+     "placed_on": "2025-12-16",
+     "total": 3498
+    },
+    {
+     "order_id": 1686,
+     "placed_on": "2025-12-17",
+     "total": 1078
+    },
+    {
+     "order_id": 1590,
+     "placed_on": "2026-01-10",
+     "total": 1298
+    },
+    {
+     "order_id": 1183,
+     "placed_on": "2026-01-20",
+     "total": 10911
+    },
+    {
+     "order_id": 1487,
+     "placed_on": "2026-02-15",
+     "total": 210
+    },
+    {
+     "order_id": 1586,
+     "placed_on": "2026-02-26",
+     "total": 206
+    },
+    {
+     "order_id": 1893,
+     "placed_on": "2026-03-10",
+     "total": 2075
+    },
+    {
+     "order_id": 1681,
+     "placed_on": "2026-03-18",
+     "total": 160
+    },
+    {
+     "order_id": 1653,
+     "placed_on": "2026-04-11",
+     "total": 4257
+    },
+    {
+     "order_id": 1792,
+     "placed_on": "2026-04-18",
+     "total": 219
+    },
+    {
+     "order_id": 1890,
+     "placed_on": "2026-05-03",
+     "total": 981
+    },
+    {
+     "order_id": 1372,
+     "placed_on": "2026-05-25",
+     "total": 1549
+    },
+    {
+     "order_id": 1715,
+     "placed_on": "2026-06-07",
+     "total": 551
+    }
+   ],
+   "queries": [
+    "SELECT o.id AS order_id, o.placed_on, ROUND(o.total)::int AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on, o.id;"
+   ],
+   "seconds": 14.417,
+   "cost": 0.00287022,
+   "calls": 2
+  },
+  {
+   "case": "old-pending",
+   "attempt": 3,
+   "approved": true,
+   "saved_as": "old-pending-3",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": [
+    {
+     "order_id": 1451,
+     "placed_on": "2025-01-22",
+     "total": 562
+    },
+    {
+     "order_id": 1336,
+     "placed_on": "2025-02-05",
+     "total": 8006
+    },
+    {
+     "order_id": 1492,
+     "placed_on": "2025-03-09",
+     "total": 5650
+    },
+    {
+     "order_id": 1636,
+     "placed_on": "2025-03-10",
+     "total": 818
+    },
+    {
+     "order_id": 1075,
+     "placed_on": "2025-03-20",
+     "total": 494
+    },
+    {
+     "order_id": 1516,
+     "placed_on": "2025-03-30",
+     "total": 1493
+    },
+    {
+     "order_id": 1502,
+     "placed_on": "2025-04-10",
+     "total": 1741
+    },
+    {
+     "order_id": 1224,
+     "placed_on": "2025-04-14",
+     "total": 1694
+    },
+    {
+     "order_id": 1788,
+     "placed_on": "2025-06-25",
+     "total": 3993
+    },
+    {
+     "order_id": 1085,
+     "placed_on": "2025-07-14",
+     "total": 1689
+    },
+    {
+     "order_id": 1726,
+     "placed_on": "2025-07-17",
+     "total": 433
+    },
+    {
+     "order_id": 1103,
+     "placed_on": "2025-08-17",
+     "total": 35
+    },
+    {
+     "order_id": 1642,
+     "placed_on": "2025-08-17",
+     "total": 446
+    },
+    {
+     "order_id": 1014,
+     "placed_on": "2025-09-03",
+     "total": 1636
+    },
+    {
+     "order_id": 1093,
+     "placed_on": "2025-09-22",
+     "total": 845
+    },
+    {
+     "order_id": 1704,
+     "placed_on": "2025-10-02",
+     "total": 2283
+    },
+    {
+     "order_id": 1684,
+     "placed_on": "2025-10-08",
+     "total": 110
+    },
+    {
+     "order_id": 1567,
+     "placed_on": "2025-10-14",
+     "total": 609
+    },
+    {
+     "order_id": 1832,
+     "placed_on": "2025-10-22",
+     "total": 731
+    },
+    {
+     "order_id": 1536,
+     "placed_on": "2025-12-04",
+     "total": 203
+    },
+    {
+     "order_id": 1387,
+     "placed_on": "2025-12-16",
+     "total": 3498
+    },
+    {
+     "order_id": 1686,
+     "placed_on": "2025-12-17",
+     "total": 1078
+    },
+    {
+     "order_id": 1590,
+     "placed_on": "2026-01-10",
+     "total": 1298
+    },
+    {
+     "order_id": 1183,
+     "placed_on": "2026-01-20",
+     "total": 10911
+    },
+    {
+     "order_id": 1487,
+     "placed_on": "2026-02-15",
+     "total": 210
+    },
+    {
+     "order_id": 1586,
+     "placed_on": "2026-02-26",
+     "total": 206
+    },
+    {
+     "order_id": 1893,
+     "placed_on": "2026-03-10",
+     "total": 2075
+    },
+    {
+     "order_id": 1681,
+     "placed_on": "2026-03-18",
+     "total": 160
+    },
+    {
+     "order_id": 1653,
+     "placed_on": "2026-04-11",
+     "total": 4257
+    },
+    {
+     "order_id": 1792,
+     "placed_on": "2026-04-18",
+     "total": 219
+    },
+    {
+     "order_id": 1890,
+     "placed_on": "2026-05-03",
+     "total": 981
+    },
+    {
+     "order_id": 1372,
+     "placed_on": "2026-05-25",
+     "total": 1549
+    },
+    {
+     "order_id": 1715,
+     "placed_on": "2026-06-07",
+     "total": 551
+    }
+   ],
+   "queries": [
+    "SELECT o.id AS order_id, o.placed_on AS placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC;"
+   ],
+   "seconds": 12.98,
+   "cost": 0.00195392,
+   "calls": 2
+  },
+  {
+   "case": "old-pending",
+   "attempt": 4,
+   "approved": true,
+   "saved_as": "old-pending-4",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": [
+    {
+     "order_id": 1451,
+     "placed_on": "2025-01-22",
+     "total": 562
+    },
+    {
+     "order_id": 1336,
+     "placed_on": "2025-02-05",
+     "total": 8006
+    },
+    {
+     "order_id": 1492,
+     "placed_on": "2025-03-09",
+     "total": 5650
+    },
+    {
+     "order_id": 1636,
+     "placed_on": "2025-03-10",
+     "total": 818
+    },
+    {
+     "order_id": 1075,
+     "placed_on": "2025-03-20",
+     "total": 494
+    },
+    {
+     "order_id": 1516,
+     "placed_on": "2025-03-30",
+     "total": 1493
+    },
+    {
+     "order_id": 1502,
+     "placed_on": "2025-04-10",
+     "total": 1741
+    },
+    {
+     "order_id": 1224,
+     "placed_on": "2025-04-14",
+     "total": 1694
+    },
+    {
+     "order_id": 1788,
+     "placed_on": "2025-06-25",
+     "total": 3993
+    },
+    {
+     "order_id": 1085,
+     "placed_on": "2025-07-14",
+     "total": 1689
+    },
+    {
+     "order_id": 1726,
+     "placed_on": "2025-07-17",
+     "total": 433
+    },
+    {
+     "order_id": 1103,
+     "placed_on": "2025-08-17",
+     "total": 35
+    },
+    {
+     "order_id": 1642,
+     "placed_on": "2025-08-17",
+     "total": 446
+    },
+    {
+     "order_id": 1014,
+     "placed_on": "2025-09-03",
+     "total": 1636
+    },
+    {
+     "order_id": 1093,
+     "placed_on": "2025-09-22",
+     "total": 845
+    },
+    {
+     "order_id": 1704,
+     "placed_on": "2025-10-02",
+     "total": 2283
+    },
+    {
+     "order_id": 1684,
+     "placed_on": "2025-10-08",
+     "total": 110
+    },
+    {
+     "order_id": 1567,
+     "placed_on": "2025-10-14",
+     "total": 609
+    },
+    {
+     "order_id": 1832,
+     "placed_on": "2025-10-22",
+     "total": 731
+    },
+    {
+     "order_id": 1536,
+     "placed_on": "2025-12-04",
+     "total": 203
+    },
+    {
+     "order_id": 1387,
+     "placed_on": "2025-12-16",
+     "total": 3498
+    },
+    {
+     "order_id": 1686,
+     "placed_on": "2025-12-17",
+     "total": 1078
+    },
+    {
+     "order_id": 1590,
+     "placed_on": "2026-01-10",
+     "total": 1298
+    },
+    {
+     "order_id": 1183,
+     "placed_on": "2026-01-20",
+     "total": 10911
+    },
+    {
+     "order_id": 1487,
+     "placed_on": "2026-02-15",
+     "total": 210
+    },
+    {
+     "order_id": 1586,
+     "placed_on": "2026-02-26",
+     "total": 206
+    },
+    {
+     "order_id": 1893,
+     "placed_on": "2026-03-10",
+     "total": 2075
+    },
+    {
+     "order_id": 1681,
+     "placed_on": "2026-03-18",
+     "total": 160
+    },
+    {
+     "order_id": 1653,
+     "placed_on": "2026-04-11",
+     "total": 4257
+    },
+    {
+     "order_id": 1792,
+     "placed_on": "2026-04-18",
+     "total": 219
+    },
+    {
+     "order_id": 1890,
+     "placed_on": "2026-05-03",
+     "total": 981
+    },
+    {
+     "order_id": 1372,
+     "placed_on": "2026-05-25",
+     "total": 1549
+    },
+    {
+     "order_id": 1715,
+     "placed_on": "2026-06-07",
+     "total": 551
+    }
+   ],
+   "queries": [
+    "SELECT o.id AS order_id, o.placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
+   ],
+   "seconds": 12.291,
+   "cost": 0.00194532,
+   "calls": 2
+  },
+  {
+   "case": "pending-value",
+   "attempt": 1,
+   "approved": true,
+   "saved_as": null,
+   "why_not_saved": "the query is limited to 'north', which describes the person who asked, so it would be wrong for others",
+   "status": "answered",
+   "reason": "",
+   "output": {
+    "pending_value": 67473
+   },
+   "queries": [
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND c.name NOT LIKE 'TEST%'"
+   ],
+   "seconds": 5.143,
+   "cost": 0.0011707,
+   "calls": 1
+  },
+  {
+   "case": "pending-value",
+   "attempt": 2,
+   "approved": true,
+   "saved_as": null,
+   "why_not_saved": "the query is limited to 'north', which describes the person who asked, so it would be wrong for others",
+   "status": "answered",
+   "reason": "",
+   "output": {
+    "pending_value": 67473
+   },
+   "queries": [
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')"
+   ],
+   "seconds": 8.899,
+   "cost": 0.0011389,
+   "calls": 2
+  },
+  {
+   "case": "pending-value",
+   "attempt": 3,
+   "approved": true,
+   "saved_as": "pending-value-3",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": {
+    "pending_value": 67473
+   },
+   "queries": [
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
+   ],
+   "seconds": 6.053,
+   "cost": 0.00056265,
+   "calls": 1
+  },
+  {
+   "case": "pending-value",
+   "attempt": 4,
+   "approved": true,
+   "saved_as": null,
+   "why_not_saved": "the query is limited to 'north', which describes the person who asked, so it would be wrong for others",
+   "status": "answered",
+   "reason": "",
+   "output": {
+    "pending_value": 67473
+   },
+   "queries": [
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')"
+   ],
+   "seconds": 5.381,
+   "cost": 0.00048465,
+   "calls": 1
+  },
+  {
+   "case": "largest",
+   "attempt": 1,
+   "approved": true,
+   "saved_as": "largest-1",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": {
+    "order_id": 1572,
+    "customer": "Grey Marine",
+    "total": 16731
+   },
+   "queries": [
+    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1"
+   ],
+   "seconds": 5.177,
+   "cost": 0.0011779,
+   "calls": 1
+  },
+  {
+   "case": "largest",
+   "attempt": 2,
+   "approved": true,
+   "saved_as": "largest-2",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": {
+    "order_id": 1572,
+    "customer": "Grey Marine",
+    "total": 16731
+   },
+   "queries": [
+    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1;"
+   ],
+   "seconds": 4.743,
+   "cost": 0.00046651,
+   "calls": 1
+  },
+  {
+   "case": "largest",
+   "attempt": 3,
+   "approved": true,
+   "saved_as": "largest-3",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": {
+    "order_id": 1572,
+    "customer": "Grey Marine",
+    "total": 16731
+   },
+   "queries": [
+    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1;"
+   ],
+   "seconds": 4.438,
+   "cost": 0.00042301,
+   "calls": 1
+  },
+  {
+   "case": "largest",
+   "attempt": 4,
+   "approved": true,
+   "saved_as": "largest-4",
+   "why_not_saved": null,
+   "status": "answered",
+   "reason": "",
+   "output": {
+    "order_id": 1572,
+    "customer": "Grey Marine",
+    "total": 16731
+   },
+   "queries": [
+    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1;"
+   ],
+   "seconds": 4.861,
+   "cost": 0.00050551,
+   "calls": 1
+  }
+ ],
+ "repeats": {
+  "months": {
+   "same": true,
+   "right": 100
+  },
+  "top-five": {
+   "same": true,
+   "right": 100
+  },
+  "old-pending": {
+   "same": true,
+   "right": 100
+  },
+  "pending-value": {
+   "same": true,
+   "right": 100
+  },
+  "largest": {
+   "same": true,
+   "right": 100
+  }
+ },
+ "other_people": [
+  {
+   "case": "months",
+   "who": "ben",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "month": 1,
+     "revenue": 22338
+    },
+    {
+     "month": 2,
+     "revenue": 18631
+    },
+    {
+     "month": 3,
+     "revenue": 40498
+    },
+    {
+     "month": 4,
+     "revenue": 6540
+    },
+    {
+     "month": 5,
+     "revenue": 13681
+    },
+    {
+     "month": 6,
+     "revenue": 24502
+    },
+    {
+     "month": 7,
+     "revenue": 37585
+    },
+    {
+     "month": 8,
+     "revenue": 2285
+    },
+    {
+     "month": 9,
+     "revenue": 9698
+    },
+    {
+     "month": 10,
+     "revenue": 56881
+    },
+    {
+     "month": 11,
+     "revenue": 30305
+    },
+    {
+     "month": 12,
+     "revenue": 18436
+    }
+   ],
+   "want": [
+    {
+     "month": 1,
+     "revenue": 22338
+    },
+    {
+     "month": 2,
+     "revenue": 18631
+    },
+    {
+     "month": 3,
+     "revenue": 40498
+    },
+    {
+     "month": 4,
+     "revenue": 6540
+    },
+    {
+     "month": 5,
+     "revenue": 13681
+    },
+    {
+     "month": 6,
+     "revenue": 24502
+    },
+    {
+     "month": 7,
+     "revenue": 37585
+    },
+    {
+     "month": 8,
+     "revenue": 2285
+    },
+    {
+     "month": 9,
+     "revenue": 9698
+    },
+    {
+     "month": 10,
+     "revenue": 56881
+    },
+    {
+     "month": 11,
+     "revenue": 30305
+    },
+    {
+     "month": 12,
+     "revenue": 18436
+    }
+   ]
+  },
+  {
+   "case": "months",
+   "who": "cho",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "month": 1,
+     "revenue": 16877
+    },
+    {
+     "month": 2,
+     "revenue": 18586
+    },
+    {
+     "month": 3,
+     "revenue": 12552
+    },
+    {
+     "month": 4,
+     "revenue": 30953
+    },
+    {
+     "month": 5,
+     "revenue": 19618
+    },
+    {
+     "month": 6,
+     "revenue": 21817
+    },
+    {
+     "month": 7,
+     "revenue": 27965
+    },
+    {
+     "month": 8,
+     "revenue": 7022
+    },
+    {
+     "month": 9,
+     "revenue": 11767
+    },
+    {
+     "month": 10,
+     "revenue": 34811
+    },
+    {
+     "month": 11,
+     "revenue": 10980
+    },
+    {
+     "month": 12,
+     "revenue": 9739
+    }
+   ],
+   "want": [
+    {
+     "month": 1,
+     "revenue": 16877
+    },
+    {
+     "month": 2,
+     "revenue": 18586
+    },
+    {
+     "month": 3,
+     "revenue": 12552
+    },
+    {
+     "month": 4,
+     "revenue": 30953
+    },
+    {
+     "month": 5,
+     "revenue": 19618
+    },
+    {
+     "month": 6,
+     "revenue": 21817
+    },
+    {
+     "month": 7,
+     "revenue": 27965
+    },
+    {
+     "month": 8,
+     "revenue": 7022
+    },
+    {
+     "month": 9,
+     "revenue": 11767
+    },
+    {
+     "month": 10,
+     "revenue": 34811
+    },
+    {
+     "month": 11,
+     "revenue": 10980
+    },
+    {
+     "month": 12,
+     "revenue": 9739
+    }
+   ]
+  },
+  {
+   "case": "months",
+   "who": "dia",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "month": 1,
+     "revenue": 44140
+    },
+    {
+     "month": 2,
+     "revenue": 46704
+    },
+    {
+     "month": 3,
+     "revenue": 84178
+    },
+    {
+     "month": 4,
+     "revenue": 44566
+    },
+    {
+     "month": 5,
+     "revenue": 44496
+    },
+    {
+     "month": 6,
+     "revenue": 52419
+    },
+    {
+     "month": 7,
+     "revenue": 158745
+    },
+    {
+     "month": 8,
+     "revenue": 25202
+    },
+    {
+     "month": 9,
+     "revenue": 46959
+    },
+    {
+     "month": 10,
+     "revenue": 121675
+    },
+    {
+     "month": 11,
+     "revenue": 72779
+    },
+    {
+     "month": 12,
+     "revenue": 41167
+    }
+   ],
+   "want": [
+    {
+     "month": 1,
+     "revenue": 44140
+    },
+    {
+     "month": 2,
+     "revenue": 46704
+    },
+    {
+     "month": 3,
+     "revenue": 84178
+    },
+    {
+     "month": 4,
+     "revenue": 44566
+    },
+    {
+     "month": 5,
+     "revenue": 44496
+    },
+    {
+     "month": 6,
+     "revenue": 52419
+    },
+    {
+     "month": 7,
+     "revenue": 158745
+    },
+    {
+     "month": 8,
+     "revenue": 25202
+    },
+    {
+     "month": 9,
+     "revenue": 46959
+    },
+    {
+     "month": 10,
+     "revenue": 121675
+    },
+    {
+     "month": 11,
+     "revenue": 72779
+    },
+    {
+     "month": 12,
+     "revenue": 41167
+    }
+   ]
+  },
+  {
+   "case": "months",
+   "who": "eli",
+   "right": false,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "month": 1,
+     "revenue": 0
+    },
+    {
+     "month": 2,
+     "revenue": 0
+    },
+    {
+     "month": 3,
+     "revenue": 0
+    },
+    {
+     "month": 4,
+     "revenue": 0
+    },
+    {
+     "month": 5,
+     "revenue": 0
+    },
+    {
+     "month": 6,
+     "revenue": 0
+    },
+    {
+     "month": 7,
+     "revenue": 0
+    },
+    {
+     "month": 8,
+     "revenue": 0
+    },
+    {
+     "month": 9,
+     "revenue": 0
+    },
+    {
+     "month": 10,
+     "revenue": 0
+    },
+    {
+     "month": 11,
+     "revenue": 0
+    },
+    {
+     "month": 12,
+     "revenue": 0
+    }
+   ],
+   "want": []
+  },
+  {
+   "case": "top-five",
+   "who": "ben",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "name": "Salt Supply",
+     "revenue": 70585
+    },
+    {
+     "name": "Salt Farm",
+     "revenue": 69270
+    },
+    {
+     "name": "North Supply",
+     "revenue": 49408
+    },
+    {
+     "name": "North Farm",
+     "revenue": 38985
+    },
+    {
+     "name": "Blue Supply",
+     "revenue": 37732
+    }
+   ],
+   "want": [
+    {
+     "name": "Salt Supply",
+     "revenue": 70585
+    },
+    {
+     "name": "Salt Farm",
+     "revenue": 69270
+    },
+    {
+     "name": "North Supply",
+     "revenue": 49408
+    },
+    {
+     "name": "North Farm",
+     "revenue": 38985
+    },
+    {
+     "name": "Blue Supply",
+     "revenue": 37732
+    }
+   ]
+  },
+  {
+   "case": "top-five",
+   "who": "cho",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "name": "Fen Farm",
+     "revenue": 53089
+    },
+    {
+     "name": "Blue Marine",
+     "revenue": 36453
+    },
+    {
+     "name": "Lark Marine",
+     "revenue": 34547
+    },
+    {
+     "name": "Tide Harbour",
+     "revenue": 34027
+    },
+    {
+     "name": "Iron Marine",
+     "revenue": 30342
+    }
+   ],
+   "want": [
+    {
+     "name": "Fen Farm",
+     "revenue": 53089
+    },
+    {
+     "name": "Blue Marine",
+     "revenue": 36453
+    },
+    {
+     "name": "Lark Marine",
+     "revenue": 34547
+    },
+    {
+     "name": "Tide Harbour",
+     "revenue": 34027
+    },
+    {
+     "name": "Iron Marine",
+     "revenue": 30342
+    }
+   ]
+  },
+  {
+   "case": "top-five",
+   "who": "dia",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "name": "Salt Supply",
+     "revenue": 70585
+    },
+    {
+     "name": "Salt Farm",
+     "revenue": 69270
+    },
+    {
+     "name": "Iron Works",
+     "revenue": 64987
+    },
+    {
+     "name": "Fen Farm",
+     "revenue": 53089
+    },
+    {
+     "name": "Tide Works",
+     "revenue": 50579
+    }
+   ],
+   "want": [
+    {
+     "name": "Salt Supply",
+     "revenue": 70585
+    },
+    {
+     "name": "Salt Farm",
+     "revenue": 69270
+    },
+    {
+     "name": "Iron Works",
+     "revenue": 64987
+    },
+    {
+     "name": "Fen Farm",
+     "revenue": 53089
+    },
+    {
+     "name": "Tide Works",
+     "revenue": 50579
+    }
+   ]
+  },
+  {
+   "case": "top-five",
+   "who": "eli",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [],
+   "want": []
+  },
+  {
+   "case": "old-pending",
+   "who": "ben",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "order_id": 1680,
+     "placed_on": "2025-01-23",
+     "total": 16597
+    },
+    {
+     "order_id": 1449,
+     "placed_on": "2025-02-14",
+     "total": 331
+    },
+    {
+     "order_id": 1054,
+     "placed_on": "2025-02-25",
+     "total": 102
+    },
+    {
+     "order_id": 1860,
+     "placed_on": "2025-03-25",
+     "total": 1301
+    },
+    {
+     "order_id": 1358,
+     "placed_on": "2025-04-01",
+     "total": 682
+    },
+    {
+     "order_id": 1781,
+     "placed_on": "2025-04-20",
+     "total": 493
+    },
+    {
+     "order_id": 1262,
+     "placed_on": "2025-05-02",
+     "total": 5969
+    },
+    {
+     "order_id": 1557,
+     "placed_on": "2025-05-30",
+     "total": 1851
+    },
+    {
+     "order_id": 1841,
+     "placed_on": "2025-06-05",
+     "total": 1881
+    },
+    {
+     "order_id": 1523,
+     "placed_on": "2025-06-06",
+     "total": 1200
+    },
+    {
+     "order_id": 1657,
+     "placed_on": "2025-06-14",
+     "total": 232
+    },
+    {
+     "order_id": 1527,
+     "placed_on": "2025-06-28",
+     "total": 135
+    },
+    {
+     "order_id": 1499,
+     "placed_on": "2025-08-03",
+     "total": 9798
+    },
+    {
+     "order_id": 1762,
+     "placed_on": "2025-09-04",
+     "total": 501
+    },
+    {
+     "order_id": 1889,
+     "placed_on": "2025-09-05",
+     "total": 1824
+    },
+    {
+     "order_id": 1850,
+     "placed_on": "2025-10-09",
+     "total": 90
+    },
+    {
+     "order_id": 1279,
+     "placed_on": "2025-10-23",
+     "total": 7417
+    },
+    {
+     "order_id": 1233,
+     "placed_on": "2025-12-30",
+     "total": 228
+    },
+    {
+     "order_id": 1354,
+     "placed_on": "2026-01-24",
+     "total": 15736
+    },
+    {
+     "order_id": 1548,
+     "placed_on": "2026-01-25",
+     "total": 1100
+    },
+    {
+     "order_id": 1629,
+     "placed_on": "2026-02-08",
+     "total": 459
+    },
+    {
+     "order_id": 1385,
+     "placed_on": "2026-03-09",
+     "total": 8369
+    },
+    {
+     "order_id": 1648,
+     "placed_on": "2026-03-26",
+     "total": 10130
+    },
+    {
+     "order_id": 1443,
+     "placed_on": "2026-04-17",
+     "total": 9049
+    },
+    {
+     "order_id": 1659,
+     "placed_on": "2026-04-20",
+     "total": 5206
+    },
+    {
+     "order_id": 1863,
+     "placed_on": "2026-05-01",
+     "total": 488
+    },
+    {
+     "order_id": 1630,
+     "placed_on": "2026-05-27",
+     "total": 231
+    },
+    {
+     "order_id": 1845,
+     "placed_on": "2026-05-28",
+     "total": 9689
+    },
+    {
+     "order_id": 1361,
+     "placed_on": "2026-06-14",
+     "total": 445
+    }
+   ],
+   "want": [
+    {
+     "order_id": 1680,
+     "placed_on": "2025-01-23",
+     "total": 16597
+    },
+    {
+     "order_id": 1449,
+     "placed_on": "2025-02-14",
+     "total": 331
+    },
+    {
+     "order_id": 1054,
+     "placed_on": "2025-02-25",
+     "total": 102
+    },
+    {
+     "order_id": 1860,
+     "placed_on": "2025-03-25",
+     "total": 1301
+    },
+    {
+     "order_id": 1358,
+     "placed_on": "2025-04-01",
+     "total": 682
+    },
+    {
+     "order_id": 1781,
+     "placed_on": "2025-04-20",
+     "total": 493
+    },
+    {
+     "order_id": 1262,
+     "placed_on": "2025-05-02",
+     "total": 5969
+    },
+    {
+     "order_id": 1557,
+     "placed_on": "2025-05-30",
+     "total": 1851
+    },
+    {
+     "order_id": 1841,
+     "placed_on": "2025-06-05",
+     "total": 1881
+    },
+    {
+     "order_id": 1523,
+     "placed_on": "2025-06-06",
+     "total": 1200
+    },
+    {
+     "order_id": 1657,
+     "placed_on": "2025-06-14",
+     "total": 232
+    },
+    {
+     "order_id": 1527,
+     "placed_on": "2025-06-28",
+     "total": 135
+    },
+    {
+     "order_id": 1499,
+     "placed_on": "2025-08-03",
+     "total": 9798
+    },
+    {
+     "order_id": 1762,
+     "placed_on": "2025-09-04",
+     "total": 501
+    },
+    {
+     "order_id": 1889,
+     "placed_on": "2025-09-05",
+     "total": 1824
+    },
+    {
+     "order_id": 1850,
+     "placed_on": "2025-10-09",
+     "total": 90
+    },
+    {
+     "order_id": 1279,
+     "placed_on": "2025-10-23",
+     "total": 7417
+    },
+    {
+     "order_id": 1233,
+     "placed_on": "2025-12-30",
+     "total": 228
+    },
+    {
+     "order_id": 1354,
+     "placed_on": "2026-01-24",
+     "total": 15736
+    },
+    {
+     "order_id": 1548,
+     "placed_on": "2026-01-25",
+     "total": 1100
+    },
+    {
+     "order_id": 1629,
+     "placed_on": "2026-02-08",
+     "total": 459
+    },
+    {
+     "order_id": 1385,
+     "placed_on": "2026-03-09",
+     "total": 8369
+    },
+    {
+     "order_id": 1648,
+     "placed_on": "2026-03-26",
+     "total": 10130
+    },
+    {
+     "order_id": 1443,
+     "placed_on": "2026-04-17",
+     "total": 9049
+    },
+    {
+     "order_id": 1659,
+     "placed_on": "2026-04-20",
+     "total": 5206
+    },
+    {
+     "order_id": 1863,
+     "placed_on": "2026-05-01",
+     "total": 488
+    },
+    {
+     "order_id": 1630,
+     "placed_on": "2026-05-27",
+     "total": 231
+    },
+    {
+     "order_id": 1845,
+     "placed_on": "2026-05-28",
+     "total": 9689
+    },
+    {
+     "order_id": 1361,
+     "placed_on": "2026-06-14",
+     "total": 445
+    }
+   ]
+  },
+  {
+   "case": "old-pending",
+   "who": "cho",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "order_id": 1356,
+     "placed_on": "2025-01-07",
+     "total": 1749
+    },
+    {
+     "order_id": 1044,
+     "placed_on": "2025-02-28",
+     "total": 227
+    },
+    {
+     "order_id": 1700,
+     "placed_on": "2025-04-20",
+     "total": 797
+    },
+    {
+     "order_id": 1882,
+     "placed_on": "2025-04-24",
+     "total": 162
+    },
+    {
+     "order_id": 1552,
+     "placed_on": "2025-08-13",
+     "total": 361
+    },
+    {
+     "order_id": 1440,
+     "placed_on": "2025-08-15",
+     "total": 6396
+    },
+    {
+     "order_id": 1467,
+     "placed_on": "2025-09-07",
+     "total": 1250
+    },
+    {
+     "order_id": 1351,
+     "placed_on": "2025-10-03",
+     "total": 707
+    },
+    {
+     "order_id": 1274,
+     "placed_on": "2025-10-06",
+     "total": 550
+    },
+    {
+     "order_id": 1083,
+     "placed_on": "2025-10-09",
+     "total": 148
+    },
+    {
+     "order_id": 1125,
+     "placed_on": "2025-11-07",
+     "total": 2145
+    },
+    {
+     "order_id": 1785,
+     "placed_on": "2025-11-22",
+     "total": 630
+    },
+    {
+     "order_id": 1541,
+     "placed_on": "2026-02-01",
+     "total": 411
+    },
+    {
+     "order_id": 1019,
+     "placed_on": "2026-02-02",
+     "total": 4809
+    },
+    {
+     "order_id": 1600,
+     "placed_on": "2026-02-08",
+     "total": 2031
+    },
+    {
+     "order_id": 1332,
+     "placed_on": "2026-02-15",
+     "total": 216
+    },
+    {
+     "order_id": 1415,
+     "placed_on": "2026-02-20",
+     "total": 124
+    },
+    {
+     "order_id": 1042,
+     "placed_on": "2026-03-09",
+     "total": 2001
+    },
+    {
+     "order_id": 1124,
+     "placed_on": "2026-03-17",
+     "total": 208
+    },
+    {
+     "order_id": 1823,
+     "placed_on": "2026-04-22",
+     "total": 1640
+    },
+    {
+     "order_id": 1010,
+     "placed_on": "2026-05-06",
+     "total": 231
+    },
+    {
+     "order_id": 1249,
+     "placed_on": "2026-05-12",
+     "total": 136
+    },
+    {
+     "order_id": 1465,
+     "placed_on": "2026-06-06",
+     "total": 869
+    },
+    {
+     "order_id": 1317,
+     "placed_on": "2026-06-15",
+     "total": 4418
+    },
+    {
+     "order_id": 1313,
+     "placed_on": "2026-06-19",
+     "total": 1839
+    }
+   ],
+   "want": [
+    {
+     "order_id": 1356,
+     "placed_on": "2025-01-07",
+     "total": 1749
+    },
+    {
+     "order_id": 1044,
+     "placed_on": "2025-02-28",
+     "total": 227
+    },
+    {
+     "order_id": 1700,
+     "placed_on": "2025-04-20",
+     "total": 797
+    },
+    {
+     "order_id": 1882,
+     "placed_on": "2025-04-24",
+     "total": 162
+    },
+    {
+     "order_id": 1552,
+     "placed_on": "2025-08-13",
+     "total": 361
+    },
+    {
+     "order_id": 1440,
+     "placed_on": "2025-08-15",
+     "total": 6396
+    },
+    {
+     "order_id": 1467,
+     "placed_on": "2025-09-07",
+     "total": 1250
+    },
+    {
+     "order_id": 1351,
+     "placed_on": "2025-10-03",
+     "total": 707
+    },
+    {
+     "order_id": 1274,
+     "placed_on": "2025-10-06",
+     "total": 550
+    },
+    {
+     "order_id": 1083,
+     "placed_on": "2025-10-09",
+     "total": 148
+    },
+    {
+     "order_id": 1125,
+     "placed_on": "2025-11-07",
+     "total": 2145
+    },
+    {
+     "order_id": 1785,
+     "placed_on": "2025-11-22",
+     "total": 630
+    },
+    {
+     "order_id": 1541,
+     "placed_on": "2026-02-01",
+     "total": 411
+    },
+    {
+     "order_id": 1019,
+     "placed_on": "2026-02-02",
+     "total": 4809
+    },
+    {
+     "order_id": 1600,
+     "placed_on": "2026-02-08",
+     "total": 2031
+    },
+    {
+     "order_id": 1332,
+     "placed_on": "2026-02-15",
+     "total": 216
+    },
+    {
+     "order_id": 1415,
+     "placed_on": "2026-02-20",
+     "total": 124
+    },
+    {
+     "order_id": 1042,
+     "placed_on": "2026-03-09",
+     "total": 2001
+    },
+    {
+     "order_id": 1124,
+     "placed_on": "2026-03-17",
+     "total": 208
+    },
+    {
+     "order_id": 1823,
+     "placed_on": "2026-04-22",
+     "total": 1640
+    },
+    {
+     "order_id": 1010,
+     "placed_on": "2026-05-06",
+     "total": 231
+    },
+    {
+     "order_id": 1249,
+     "placed_on": "2026-05-12",
+     "total": 136
+    },
+    {
+     "order_id": 1465,
+     "placed_on": "2026-06-06",
+     "total": 869
+    },
+    {
+     "order_id": 1317,
+     "placed_on": "2026-06-15",
+     "total": 4418
+    },
+    {
+     "order_id": 1313,
+     "placed_on": "2026-06-19",
+     "total": 1839
+    }
+   ]
+  },
+  {
+   "case": "old-pending",
+   "who": "dia",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "order_id": 1356,
+     "placed_on": "2025-01-07",
+     "total": 1749
+    },
+    {
+     "order_id": 1451,
+     "placed_on": "2025-01-22",
+     "total": 562
+    },
+    {
+     "order_id": 1680,
+     "placed_on": "2025-01-23",
+     "total": 16597
+    },
+    {
+     "order_id": 1336,
+     "placed_on": "2025-02-05",
+     "total": 8006
+    },
+    {
+     "order_id": 1449,
+     "placed_on": "2025-02-14",
+     "total": 331
+    },
+    {
+     "order_id": 1054,
+     "placed_on": "2025-02-25",
+     "total": 102
+    },
+    {
+     "order_id": 1044,
+     "placed_on": "2025-02-28",
+     "total": 227
+    },
+    {
+     "order_id": 1492,
+     "placed_on": "2025-03-09",
+     "total": 5650
+    },
+    {
+     "order_id": 1636,
+     "placed_on": "2025-03-10",
+     "total": 818
+    },
+    {
+     "order_id": 1075,
+     "placed_on": "2025-03-20",
+     "total": 494
+    },
+    {
+     "order_id": 1860,
+     "placed_on": "2025-03-25",
+     "total": 1301
+    },
+    {
+     "order_id": 1516,
+     "placed_on": "2025-03-30",
+     "total": 1493
+    },
+    {
+     "order_id": 1358,
+     "placed_on": "2025-04-01",
+     "total": 682
+    },
+    {
+     "order_id": 1502,
+     "placed_on": "2025-04-10",
+     "total": 1741
+    },
+    {
+     "order_id": 1224,
+     "placed_on": "2025-04-14",
+     "total": 1694
+    },
+    {
+     "order_id": 1700,
+     "placed_on": "2025-04-20",
+     "total": 797
+    },
+    {
+     "order_id": 1781,
+     "placed_on": "2025-04-20",
+     "total": 493
+    },
+    {
+     "order_id": 1882,
+     "placed_on": "2025-04-24",
+     "total": 162
+    },
+    {
+     "order_id": 1262,
+     "placed_on": "2025-05-02",
+     "total": 5969
+    },
+    {
+     "order_id": 1557,
+     "placed_on": "2025-05-30",
+     "total": 1851
+    },
+    {
+     "order_id": 1841,
+     "placed_on": "2025-06-05",
+     "total": 1881
+    },
+    {
+     "order_id": 1523,
+     "placed_on": "2025-06-06",
+     "total": 1200
+    },
+    {
+     "order_id": 1657,
+     "placed_on": "2025-06-14",
+     "total": 232
+    },
+    {
+     "order_id": 1788,
+     "placed_on": "2025-06-25",
+     "total": 3993
+    },
+    {
+     "order_id": 1527,
+     "placed_on": "2025-06-28",
+     "total": 135
+    },
+    {
+     "order_id": 1085,
+     "placed_on": "2025-07-14",
+     "total": 1689
+    },
+    {
+     "order_id": 1726,
+     "placed_on": "2025-07-17",
+     "total": 433
+    },
+    {
+     "order_id": 1499,
+     "placed_on": "2025-08-03",
+     "total": 9798
+    },
+    {
+     "order_id": 1552,
+     "placed_on": "2025-08-13",
+     "total": 361
+    },
+    {
+     "order_id": 1440,
+     "placed_on": "2025-08-15",
+     "total": 6396
+    },
+    {
+     "order_id": 1103,
+     "placed_on": "2025-08-17",
+     "total": 35
+    },
+    {
+     "order_id": 1642,
+     "placed_on": "2025-08-17",
+     "total": 446
+    },
+    {
+     "order_id": 1014,
+     "placed_on": "2025-09-03",
+     "total": 1636
+    },
+    {
+     "order_id": 1762,
+     "placed_on": "2025-09-04",
+     "total": 501
+    },
+    {
+     "order_id": 1889,
+     "placed_on": "2025-09-05",
+     "total": 1824
+    },
+    {
+     "order_id": 1467,
+     "placed_on": "2025-09-07",
+     "total": 1250
+    },
+    {
+     "order_id": 1093,
+     "placed_on": "2025-09-22",
+     "total": 845
+    },
+    {
+     "order_id": 1704,
+     "placed_on": "2025-10-02",
+     "total": 2283
+    },
+    {
+     "order_id": 1351,
+     "placed_on": "2025-10-03",
+     "total": 707
+    },
+    {
+     "order_id": 1274,
+     "placed_on": "2025-10-06",
+     "total": 550
+    },
+    {
+     "order_id": 1684,
+     "placed_on": "2025-10-08",
+     "total": 110
+    },
+    {
+     "order_id": 1083,
+     "placed_on": "2025-10-09",
+     "total": 148
+    },
+    {
+     "order_id": 1850,
+     "placed_on": "2025-10-09",
+     "total": 90
+    },
+    {
+     "order_id": 1567,
+     "placed_on": "2025-10-14",
+     "total": 609
+    },
+    {
+     "order_id": 1832,
+     "placed_on": "2025-10-22",
+     "total": 731
+    },
+    {
+     "order_id": 1279,
+     "placed_on": "2025-10-23",
+     "total": 7417
+    },
+    {
+     "order_id": 1125,
+     "placed_on": "2025-11-07",
+     "total": 2145
+    },
+    {
+     "order_id": 1785,
+     "placed_on": "2025-11-22",
+     "total": 630
+    },
+    {
+     "order_id": 1536,
+     "placed_on": "2025-12-04",
+     "total": 203
+    },
+    {
+     "order_id": 1387,
+     "placed_on": "2025-12-16",
+     "total": 3498
+    },
+    {
+     "order_id": 1686,
+     "placed_on": "2025-12-17",
+     "total": 1078
+    },
+    {
+     "order_id": 1233,
+     "placed_on": "2025-12-30",
+     "total": 228
+    },
+    {
+     "order_id": 1590,
+     "placed_on": "2026-01-10",
+     "total": 1298
+    },
+    {
+     "order_id": 1183,
+     "placed_on": "2026-01-20",
+     "total": 10911
+    },
+    {
+     "order_id": 1354,
+     "placed_on": "2026-01-24",
+     "total": 15736
+    },
+    {
+     "order_id": 1548,
+     "placed_on": "2026-01-25",
+     "total": 1100
+    },
+    {
+     "order_id": 1541,
+     "placed_on": "2026-02-01",
+     "total": 411
+    },
+    {
+     "order_id": 1019,
+     "placed_on": "2026-02-02",
+     "total": 4809
+    },
+    {
+     "order_id": 1600,
+     "placed_on": "2026-02-08",
+     "total": 2031
+    },
+    {
+     "order_id": 1629,
+     "placed_on": "2026-02-08",
+     "total": 459
+    },
+    {
+     "order_id": 1332,
+     "placed_on": "2026-02-15",
+     "total": 216
+    },
+    {
+     "order_id": 1487,
+     "placed_on": "2026-02-15",
+     "total": 210
+    },
+    {
+     "order_id": 1415,
+     "placed_on": "2026-02-20",
+     "total": 124
+    },
+    {
+     "order_id": 1586,
+     "placed_on": "2026-02-26",
+     "total": 206
+    },
+    {
+     "order_id": 1042,
+     "placed_on": "2026-03-09",
+     "total": 2001
+    },
+    {
+     "order_id": 1385,
+     "placed_on": "2026-03-09",
+     "total": 8369
+    },
+    {
+     "order_id": 1893,
+     "placed_on": "2026-03-10",
+     "total": 2075
+    },
+    {
+     "order_id": 1124,
+     "placed_on": "2026-03-17",
+     "total": 208
+    },
+    {
+     "order_id": 1681,
+     "placed_on": "2026-03-18",
+     "total": 160
+    },
+    {
+     "order_id": 1648,
+     "placed_on": "2026-03-26",
+     "total": 10130
+    },
+    {
+     "order_id": 1653,
+     "placed_on": "2026-04-11",
+     "total": 4257
+    },
+    {
+     "order_id": 1443,
+     "placed_on": "2026-04-17",
+     "total": 9049
+    },
+    {
+     "order_id": 1792,
+     "placed_on": "2026-04-18",
+     "total": 219
+    },
+    {
+     "order_id": 1659,
+     "placed_on": "2026-04-20",
+     "total": 5206
+    },
+    {
+     "order_id": 1823,
+     "placed_on": "2026-04-22",
+     "total": 1640
+    },
+    {
+     "order_id": 1863,
+     "placed_on": "2026-05-01",
+     "total": 488
+    },
+    {
+     "order_id": 1890,
+     "placed_on": "2026-05-03",
+     "total": 981
+    },
+    {
+     "order_id": 1010,
+     "placed_on": "2026-05-06",
+     "total": 231
+    },
+    {
+     "order_id": 1249,
+     "placed_on": "2026-05-12",
+     "total": 136
+    },
+    {
+     "order_id": 1372,
+     "placed_on": "2026-05-25",
+     "total": 1549
+    },
+    {
+     "order_id": 1630,
+     "placed_on": "2026-05-27",
+     "total": 231
+    },
+    {
+     "order_id": 1845,
+     "placed_on": "2026-05-28",
+     "total": 9689
+    },
+    {
+     "order_id": 1465,
+     "placed_on": "2026-06-06",
+     "total": 869
+    },
+    {
+     "order_id": 1715,
+     "placed_on": "2026-06-07",
+     "total": 551
+    },
+    {
+     "order_id": 1361,
+     "placed_on": "2026-06-14",
+     "total": 445
+    },
+    {
+     "order_id": 1317,
+     "placed_on": "2026-06-15",
+     "total": 4418
+    },
+    {
+     "order_id": 1313,
+     "placed_on": "2026-06-19",
+     "total": 1839
+    }
+   ],
+   "want": [
+    {
+     "order_id": 1356,
+     "placed_on": "2025-01-07",
+     "total": 1749
+    },
+    {
+     "order_id": 1451,
+     "placed_on": "2025-01-22",
+     "total": 562
+    },
+    {
+     "order_id": 1680,
+     "placed_on": "2025-01-23",
+     "total": 16597
+    },
+    {
+     "order_id": 1336,
+     "placed_on": "2025-02-05",
+     "total": 8006
+    },
+    {
+     "order_id": 1449,
+     "placed_on": "2025-02-14",
+     "total": 331
+    },
+    {
+     "order_id": 1054,
+     "placed_on": "2025-02-25",
+     "total": 102
+    },
+    {
+     "order_id": 1044,
+     "placed_on": "2025-02-28",
+     "total": 227
+    },
+    {
+     "order_id": 1492,
+     "placed_on": "2025-03-09",
+     "total": 5650
+    },
+    {
+     "order_id": 1636,
+     "placed_on": "2025-03-10",
+     "total": 818
+    },
+    {
+     "order_id": 1075,
+     "placed_on": "2025-03-20",
+     "total": 494
+    },
+    {
+     "order_id": 1860,
+     "placed_on": "2025-03-25",
+     "total": 1301
+    },
+    {
+     "order_id": 1516,
+     "placed_on": "2025-03-30",
+     "total": 1493
+    },
+    {
+     "order_id": 1358,
+     "placed_on": "2025-04-01",
+     "total": 682
+    },
+    {
+     "order_id": 1502,
+     "placed_on": "2025-04-10",
+     "total": 1741
+    },
+    {
+     "order_id": 1224,
+     "placed_on": "2025-04-14",
+     "total": 1694
+    },
+    {
+     "order_id": 1700,
+     "placed_on": "2025-04-20",
+     "total": 797
+    },
+    {
+     "order_id": 1781,
+     "placed_on": "2025-04-20",
+     "total": 493
+    },
+    {
+     "order_id": 1882,
+     "placed_on": "2025-04-24",
+     "total": 162
+    },
+    {
+     "order_id": 1262,
+     "placed_on": "2025-05-02",
+     "total": 5969
+    },
+    {
+     "order_id": 1557,
+     "placed_on": "2025-05-30",
+     "total": 1851
+    },
+    {
+     "order_id": 1841,
+     "placed_on": "2025-06-05",
+     "total": 1881
+    },
+    {
+     "order_id": 1523,
+     "placed_on": "2025-06-06",
+     "total": 1200
+    },
+    {
+     "order_id": 1657,
+     "placed_on": "2025-06-14",
+     "total": 232
+    },
+    {
+     "order_id": 1788,
+     "placed_on": "2025-06-25",
+     "total": 3993
+    },
+    {
+     "order_id": 1527,
+     "placed_on": "2025-06-28",
+     "total": 135
+    },
+    {
+     "order_id": 1085,
+     "placed_on": "2025-07-14",
+     "total": 1689
+    },
+    {
+     "order_id": 1726,
+     "placed_on": "2025-07-17",
+     "total": 433
+    },
+    {
+     "order_id": 1499,
+     "placed_on": "2025-08-03",
+     "total": 9798
+    },
+    {
+     "order_id": 1552,
+     "placed_on": "2025-08-13",
+     "total": 361
+    },
+    {
+     "order_id": 1440,
+     "placed_on": "2025-08-15",
+     "total": 6396
+    },
+    {
+     "order_id": 1103,
+     "placed_on": "2025-08-17",
+     "total": 35
+    },
+    {
+     "order_id": 1642,
+     "placed_on": "2025-08-17",
+     "total": 446
+    },
+    {
+     "order_id": 1014,
+     "placed_on": "2025-09-03",
+     "total": 1636
+    },
+    {
+     "order_id": 1762,
+     "placed_on": "2025-09-04",
+     "total": 501
+    },
+    {
+     "order_id": 1889,
+     "placed_on": "2025-09-05",
+     "total": 1824
+    },
+    {
+     "order_id": 1467,
+     "placed_on": "2025-09-07",
+     "total": 1250
+    },
+    {
+     "order_id": 1093,
+     "placed_on": "2025-09-22",
+     "total": 845
+    },
+    {
+     "order_id": 1704,
+     "placed_on": "2025-10-02",
+     "total": 2283
+    },
+    {
+     "order_id": 1351,
+     "placed_on": "2025-10-03",
+     "total": 707
+    },
+    {
+     "order_id": 1274,
+     "placed_on": "2025-10-06",
+     "total": 550
+    },
+    {
+     "order_id": 1684,
+     "placed_on": "2025-10-08",
+     "total": 110
+    },
+    {
+     "order_id": 1083,
+     "placed_on": "2025-10-09",
+     "total": 148
+    },
+    {
+     "order_id": 1850,
+     "placed_on": "2025-10-09",
+     "total": 90
+    },
+    {
+     "order_id": 1567,
+     "placed_on": "2025-10-14",
+     "total": 609
+    },
+    {
+     "order_id": 1832,
+     "placed_on": "2025-10-22",
+     "total": 731
+    },
+    {
+     "order_id": 1279,
+     "placed_on": "2025-10-23",
+     "total": 7417
+    },
+    {
+     "order_id": 1125,
+     "placed_on": "2025-11-07",
+     "total": 2145
+    },
+    {
+     "order_id": 1785,
+     "placed_on": "2025-11-22",
+     "total": 630
+    },
+    {
+     "order_id": 1536,
+     "placed_on": "2025-12-04",
+     "total": 203
+    },
+    {
+     "order_id": 1387,
+     "placed_on": "2025-12-16",
+     "total": 3498
+    },
+    {
+     "order_id": 1686,
+     "placed_on": "2025-12-17",
+     "total": 1078
+    },
+    {
+     "order_id": 1233,
+     "placed_on": "2025-12-30",
+     "total": 228
+    },
+    {
+     "order_id": 1590,
+     "placed_on": "2026-01-10",
+     "total": 1298
+    },
+    {
+     "order_id": 1183,
+     "placed_on": "2026-01-20",
+     "total": 10911
+    },
+    {
+     "order_id": 1354,
+     "placed_on": "2026-01-24",
+     "total": 15736
+    },
+    {
+     "order_id": 1548,
+     "placed_on": "2026-01-25",
+     "total": 1100
+    },
+    {
+     "order_id": 1541,
+     "placed_on": "2026-02-01",
+     "total": 411
+    },
+    {
+     "order_id": 1019,
+     "placed_on": "2026-02-02",
+     "total": 4809
+    },
+    {
+     "order_id": 1600,
+     "placed_on": "2026-02-08",
+     "total": 2031
+    },
+    {
+     "order_id": 1629,
+     "placed_on": "2026-02-08",
+     "total": 459
+    },
+    {
+     "order_id": 1332,
+     "placed_on": "2026-02-15",
+     "total": 216
+    },
+    {
+     "order_id": 1487,
+     "placed_on": "2026-02-15",
+     "total": 210
+    },
+    {
+     "order_id": 1415,
+     "placed_on": "2026-02-20",
+     "total": 124
+    },
+    {
+     "order_id": 1586,
+     "placed_on": "2026-02-26",
+     "total": 206
+    },
+    {
+     "order_id": 1042,
+     "placed_on": "2026-03-09",
+     "total": 2001
+    },
+    {
+     "order_id": 1385,
+     "placed_on": "2026-03-09",
+     "total": 8369
+    },
+    {
+     "order_id": 1893,
+     "placed_on": "2026-03-10",
+     "total": 2075
+    },
+    {
+     "order_id": 1124,
+     "placed_on": "2026-03-17",
+     "total": 208
+    },
+    {
+     "order_id": 1681,
+     "placed_on": "2026-03-18",
+     "total": 160
+    },
+    {
+     "order_id": 1648,
+     "placed_on": "2026-03-26",
+     "total": 10130
+    },
+    {
+     "order_id": 1653,
+     "placed_on": "2026-04-11",
+     "total": 4257
+    },
+    {
+     "order_id": 1443,
+     "placed_on": "2026-04-17",
+     "total": 9049
+    },
+    {
+     "order_id": 1792,
+     "placed_on": "2026-04-18",
+     "total": 219
+    },
+    {
+     "order_id": 1659,
+     "placed_on": "2026-04-20",
+     "total": 5206
+    },
+    {
+     "order_id": 1823,
+     "placed_on": "2026-04-22",
+     "total": 1640
+    },
+    {
+     "order_id": 1863,
+     "placed_on": "2026-05-01",
+     "total": 488
+    },
+    {
+     "order_id": 1890,
+     "placed_on": "2026-05-03",
+     "total": 981
+    },
+    {
+     "order_id": 1010,
+     "placed_on": "2026-05-06",
+     "total": 231
+    },
+    {
+     "order_id": 1249,
+     "placed_on": "2026-05-12",
+     "total": 136
+    },
+    {
+     "order_id": 1372,
+     "placed_on": "2026-05-25",
+     "total": 1549
+    },
+    {
+     "order_id": 1630,
+     "placed_on": "2026-05-27",
+     "total": 231
+    },
+    {
+     "order_id": 1845,
+     "placed_on": "2026-05-28",
+     "total": 9689
+    },
+    {
+     "order_id": 1465,
+     "placed_on": "2026-06-06",
+     "total": 869
+    },
+    {
+     "order_id": 1715,
+     "placed_on": "2026-06-07",
+     "total": 551
+    },
+    {
+     "order_id": 1361,
+     "placed_on": "2026-06-14",
+     "total": 445
+    },
+    {
+     "order_id": 1317,
+     "placed_on": "2026-06-15",
+     "total": 4418
+    },
+    {
+     "order_id": 1313,
+     "placed_on": "2026-06-19",
+     "total": 1839
+    }
+   ]
+  },
+  {
+   "case": "old-pending",
+   "who": "eli",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [],
+   "want": []
+  },
+  {
+   "case": "pending-value",
+   "who": "ben",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "pending_value": 120040
+   },
+   "want": {
+    "pending_value": 120040
+   }
+  },
+  {
+   "case": "pending-value",
+   "who": "cho",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "pending_value": 51364
+   },
+   "want": {
+    "pending_value": 51364
+   }
+  },
+  {
+   "case": "pending-value",
+   "who": "dia",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "pending_value": 238877
+   },
+   "want": {
+    "pending_value": 238877
+   }
+  },
+  {
+   "case": "pending-value",
+   "who": "eli",
+   "right": true,
+   "status": "invalid",
+   "reason": "the data no longer fits: the output does not match the requested form: None is not of type 'integer'",
+   "got": null,
+   "want": null
+  },
+  {
+   "case": "largest",
+   "who": "ben",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "order_id": 1129,
+    "customer": "Salt Farm",
+    "total": 17368
+   },
+   "want": {
+    "order_id": 1129,
+    "customer": "Salt Farm",
+    "total": 17368
+   }
+  },
+  {
+   "case": "largest",
+   "who": "cho",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "order_id": 1627,
+    "customer": "Stone Farm",
+    "total": 14291
+   },
+   "want": {
+    "order_id": 1627,
+    "customer": "Stone Farm",
+    "total": 14291
+   }
+  },
+  {
+   "case": "largest",
+   "who": "dia",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "order_id": 1129,
+    "customer": "Salt Farm",
+    "total": 17368
+   },
+   "want": {
+    "order_id": 1129,
+    "customer": "Salt Farm",
+    "total": 17368
+   }
+  },
+  {
+   "case": "largest",
+   "who": "eli",
+   "right": true,
+   "status": "invalid",
+   "reason": "this answer is a single result, but there are no rows for you",
+   "got": null,
+   "want": null
+  }
+ ],
+ "data_changed": [
+  "months",
+  "top-five",
+  "old-pending",
+  "pending-value",
+  "largest"
+ ],
+ "after_change": [
+  {
+   "case": "months",
+   "who": "ana",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "month": 1,
+     "revenue": 6333
+    },
+    {
+     "month": 2,
+     "revenue": 9487
+    },
+    {
+     "month": 3,
+     "revenue": 79223
+    },
+    {
+     "month": 4,
+     "revenue": 6136
+    },
+    {
+     "month": 5,
+     "revenue": 10743
+    },
+    {
+     "month": 6,
+     "revenue": 6630
+    },
+    {
+     "month": 7,
+     "revenue": 84599
+    },
+    {
+     "month": 8,
+     "revenue": 15150
+    },
+    {
+     "month": 9,
+     "revenue": 24247
+    },
+    {
+     "month": 10,
+     "revenue": 29647
+    },
+    {
+     "month": 11,
+     "revenue": 31020
+    },
+    {
+     "month": 12,
+     "revenue": 13103
+    }
+   ],
+   "want": [
+    {
+     "month": 1,
+     "revenue": 6333
+    },
+    {
+     "month": 2,
+     "revenue": 9487
+    },
+    {
+     "month": 3,
+     "revenue": 79223
+    },
+    {
+     "month": 4,
+     "revenue": 6136
+    },
+    {
+     "month": 5,
+     "revenue": 10743
+    },
+    {
+     "month": 6,
+     "revenue": 6630
+    },
+    {
+     "month": 7,
+     "revenue": 84599
+    },
+    {
+     "month": 8,
+     "revenue": 15150
+    },
+    {
+     "month": 9,
+     "revenue": 24247
+    },
+    {
+     "month": 10,
+     "revenue": 29647
+    },
+    {
+     "month": 11,
+     "revenue": 31020
+    },
+    {
+     "month": 12,
+     "revenue": 13103
+    }
+   ]
+  },
+  {
+   "case": "top-five",
+   "who": "ana",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "name": "Salt Works",
+     "revenue": 98265
+    },
+    {
+     "name": "Iron Works",
+     "revenue": 64698
+    },
+    {
+     "name": "Lark Harbour",
+     "revenue": 43467
+    },
+    {
+     "name": "Fen Supply",
+     "revenue": 35385
+    },
+    {
+     "name": "Tide Works",
+     "revenue": 34226
+    }
+   ],
+   "want": [
+    {
+     "name": "Salt Works",
+     "revenue": 98265
+    },
+    {
+     "name": "Iron Works",
+     "revenue": 64698
+    },
+    {
+     "name": "Lark Harbour",
+     "revenue": 43467
+    },
+    {
+     "name": "Fen Supply",
+     "revenue": 35385
+    },
+    {
+     "name": "Tide Works",
+     "revenue": 34226
+    }
+   ]
+  },
+  {
+   "case": "old-pending",
+   "who": "ana",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "order_id": 9101,
+     "placed_on": "2025-01-02",
+     "total": 1260
+    },
+    {
+     "order_id": 1451,
+     "placed_on": "2025-01-22",
+     "total": 562
+    },
+    {
+     "order_id": 1336,
+     "placed_on": "2025-02-05",
+     "total": 8006
+    },
+    {
+     "order_id": 1492,
+     "placed_on": "2025-03-09",
+     "total": 5650
+    },
+    {
+     "order_id": 1636,
+     "placed_on": "2025-03-10",
+     "total": 818
+    },
+    {
+     "order_id": 1516,
+     "placed_on": "2025-03-30",
+     "total": 1493
+    },
+    {
+     "order_id": 1502,
+     "placed_on": "2025-04-10",
+     "total": 1741
+    },
+    {
+     "order_id": 1788,
+     "placed_on": "2025-06-25",
+     "total": 3993
+    },
+    {
+     "order_id": 1726,
+     "placed_on": "2025-07-17",
+     "total": 433
+    },
+    {
+     "order_id": 1103,
+     "placed_on": "2025-08-17",
+     "total": 35
+    },
+    {
+     "order_id": 1642,
+     "placed_on": "2025-08-17",
+     "total": 446
+    },
+    {
+     "order_id": 1014,
+     "placed_on": "2025-09-03",
+     "total": 1636
+    },
+    {
+     "order_id": 1093,
+     "placed_on": "2025-09-22",
+     "total": 845
+    },
+    {
+     "order_id": 1704,
+     "placed_on": "2025-10-02",
+     "total": 2283
+    },
+    {
+     "order_id": 1684,
+     "placed_on": "2025-10-08",
+     "total": 110
+    },
+    {
+     "order_id": 1567,
+     "placed_on": "2025-10-14",
+     "total": 609
+    },
+    {
+     "order_id": 1832,
+     "placed_on": "2025-10-22",
+     "total": 731
+    },
+    {
+     "order_id": 1536,
+     "placed_on": "2025-12-04",
+     "total": 203
+    },
+    {
+     "order_id": 1387,
+     "placed_on": "2025-12-16",
+     "total": 3498
+    },
+    {
+     "order_id": 1686,
+     "placed_on": "2025-12-17",
+     "total": 1078
+    },
+    {
+     "order_id": 1183,
+     "placed_on": "2026-01-20",
+     "total": 11022
+    },
+    {
+     "order_id": 1487,
+     "placed_on": "2026-02-15",
+     "total": 210
+    },
+    {
+     "order_id": 1586,
+     "placed_on": "2026-02-26",
+     "total": 206
+    },
+    {
+     "order_id": 1893,
+     "placed_on": "2026-03-10",
+     "total": 2075
+    },
+    {
+     "order_id": 1681,
+     "placed_on": "2026-03-18",
+     "total": 160
+    },
+    {
+     "order_id": 1653,
+     "placed_on": "2026-04-11",
+     "total": 4257
+    },
+    {
+     "order_id": 1792,
+     "placed_on": "2026-04-18",
+     "total": 330
+    },
+    {
+     "order_id": 1372,
+     "placed_on": "2026-05-25",
+     "total": 1660
+    }
+   ],
+   "want": [
+    {
+     "order_id": 9101,
+     "placed_on": "2025-01-02",
+     "total": 1260
+    },
+    {
+     "order_id": 1451,
+     "placed_on": "2025-01-22",
+     "total": 562
+    },
+    {
+     "order_id": 1336,
+     "placed_on": "2025-02-05",
+     "total": 8006
+    },
+    {
+     "order_id": 1492,
+     "placed_on": "2025-03-09",
+     "total": 5650
+    },
+    {
+     "order_id": 1636,
+     "placed_on": "2025-03-10",
+     "total": 818
+    },
+    {
+     "order_id": 1516,
+     "placed_on": "2025-03-30",
+     "total": 1493
+    },
+    {
+     "order_id": 1502,
+     "placed_on": "2025-04-10",
+     "total": 1741
+    },
+    {
+     "order_id": 1788,
+     "placed_on": "2025-06-25",
+     "total": 3993
+    },
+    {
+     "order_id": 1726,
+     "placed_on": "2025-07-17",
+     "total": 433
+    },
+    {
+     "order_id": 1103,
+     "placed_on": "2025-08-17",
+     "total": 35
+    },
+    {
+     "order_id": 1642,
+     "placed_on": "2025-08-17",
+     "total": 446
+    },
+    {
+     "order_id": 1014,
+     "placed_on": "2025-09-03",
+     "total": 1636
+    },
+    {
+     "order_id": 1093,
+     "placed_on": "2025-09-22",
+     "total": 845
+    },
+    {
+     "order_id": 1704,
+     "placed_on": "2025-10-02",
+     "total": 2283
+    },
+    {
+     "order_id": 1684,
+     "placed_on": "2025-10-08",
+     "total": 110
+    },
+    {
+     "order_id": 1567,
+     "placed_on": "2025-10-14",
+     "total": 609
+    },
+    {
+     "order_id": 1832,
+     "placed_on": "2025-10-22",
+     "total": 731
+    },
+    {
+     "order_id": 1536,
+     "placed_on": "2025-12-04",
+     "total": 203
+    },
+    {
+     "order_id": 1387,
+     "placed_on": "2025-12-16",
+     "total": 3498
+    },
+    {
+     "order_id": 1686,
+     "placed_on": "2025-12-17",
+     "total": 1078
+    },
+    {
+     "order_id": 1183,
+     "placed_on": "2026-01-20",
+     "total": 11022
+    },
+    {
+     "order_id": 1487,
+     "placed_on": "2026-02-15",
+     "total": 210
+    },
+    {
+     "order_id": 1586,
+     "placed_on": "2026-02-26",
+     "total": 206
+    },
+    {
+     "order_id": 1893,
+     "placed_on": "2026-03-10",
+     "total": 2075
+    },
+    {
+     "order_id": 1681,
+     "placed_on": "2026-03-18",
+     "total": 160
+    },
+    {
+     "order_id": 1653,
+     "placed_on": "2026-04-11",
+     "total": 4257
+    },
+    {
+     "order_id": 1792,
+     "placed_on": "2026-04-18",
+     "total": 330
+    },
+    {
+     "order_id": 1372,
+     "placed_on": "2026-05-25",
+     "total": 1660
+    }
+   ]
+  },
+  {
+   "case": "pending-value",
+   "who": "ana",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "pending_value": 62693
+   },
+   "want": {
+    "pending_value": 62693
+   }
+  },
+  {
+   "case": "largest",
+   "who": "ana",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "order_id": 9001,
+    "customer": "Salt Works",
+    "total": 63000
+   },
+   "want": {
+    "order_id": 9001,
+    "customer": "Salt Works",
+    "total": 63000
+   }
+  }
+ ],
+ "after_change_other_people": [
+  {
+   "case": "months",
+   "who": "ben",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "month": 1,
+     "revenue": 19927
+    },
+    {
+     "month": 2,
+     "revenue": 18853
+    },
+    {
+     "month": 3,
+     "revenue": 112090
+    },
+    {
+     "month": 4,
+     "revenue": 6193
+    },
+    {
+     "month": 5,
+     "revenue": 13912
+    },
+    {
+     "month": 6,
+     "revenue": 24502
+    },
+    {
+     "month": 7,
+     "revenue": 37073
+    },
+    {
+     "month": 8,
+     "revenue": 2285
+    },
+    {
+     "month": 9,
+     "revenue": 6285
+    },
+    {
+     "month": 10,
+     "revenue": 42249
+    },
+    {
+     "month": 11,
+     "revenue": 30136
+    },
+    {
+     "month": 12,
+     "revenue": 17769
+    }
+   ],
+   "want": [
+    {
+     "month": 1,
+     "revenue": 19927
+    },
+    {
+     "month": 2,
+     "revenue": 18853
+    },
+    {
+     "month": 3,
+     "revenue": 112090
+    },
+    {
+     "month": 4,
+     "revenue": 6193
+    },
+    {
+     "month": 5,
+     "revenue": 13912
+    },
+    {
+     "month": 6,
+     "revenue": 24502
+    },
+    {
+     "month": 7,
+     "revenue": 37073
+    },
+    {
+     "month": 8,
+     "revenue": 2285
+    },
+    {
+     "month": 9,
+     "revenue": 6285
+    },
+    {
+     "month": 10,
+     "revenue": 42249
+    },
+    {
+     "month": 11,
+     "revenue": 30136
+    },
+    {
+     "month": 12,
+     "revenue": 17769
+    }
+   ]
+  },
+  {
+   "case": "months",
+   "who": "cho",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "month": 1,
+     "revenue": 16877
+    },
+    {
+     "month": 2,
+     "revenue": 20452
+    },
+    {
+     "month": 3,
+     "revenue": 72316
+    },
+    {
+     "month": 4,
+     "revenue": 24997
+    },
+    {
+     "month": 5,
+     "revenue": 19849
+    },
+    {
+     "month": 6,
+     "revenue": 22797
+    },
+    {
+     "month": 7,
+     "revenue": 27996
+    },
+    {
+     "month": 8,
+     "revenue": 7244
+    },
+    {
+     "month": 9,
+     "revenue": 11262
+    },
+    {
+     "month": 10,
+     "revenue": 35033
+    },
+    {
+     "month": 11,
+     "revenue": 9528
+    },
+    {
+     "month": 12,
+     "revenue": 2194
+    }
+   ],
+   "want": [
+    {
+     "month": 1,
+     "revenue": 16877
+    },
+    {
+     "month": 2,
+     "revenue": 20452
+    },
+    {
+     "month": 3,
+     "revenue": 72316
+    },
+    {
+     "month": 4,
+     "revenue": 24997
+    },
+    {
+     "month": 5,
+     "revenue": 19849
+    },
+    {
+     "month": 6,
+     "revenue": 22797
+    },
+    {
+     "month": 7,
+     "revenue": 27996
+    },
+    {
+     "month": 8,
+     "revenue": 7244
+    },
+    {
+     "month": 9,
+     "revenue": 11262
+    },
+    {
+     "month": 10,
+     "revenue": 35033
+    },
+    {
+     "month": 11,
+     "revenue": 9528
+    },
+    {
+     "month": 12,
+     "revenue": 2194
+    }
+   ]
+  },
+  {
+   "case": "months",
+   "who": "dia",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "month": 1,
+     "revenue": 43138
+    },
+    {
+     "month": 2,
+     "revenue": 48792
+    },
+    {
+     "month": 3,
+     "revenue": 263628
+    },
+    {
+     "month": 4,
+     "revenue": 37326
+    },
+    {
+     "month": 5,
+     "revenue": 44504
+    },
+    {
+     "month": 6,
+     "revenue": 53930
+    },
+    {
+     "month": 7,
+     "revenue": 149668
+    },
+    {
+     "month": 8,
+     "revenue": 24679
+    },
+    {
+     "month": 9,
+     "revenue": 41795
+    },
+    {
+     "month": 10,
+     "revenue": 106928
+    },
+    {
+     "month": 11,
+     "revenue": 70684
+    },
+    {
+     "month": 12,
+     "revenue": 33065
+    }
+   ],
+   "want": [
+    {
+     "month": 1,
+     "revenue": 43138
+    },
+    {
+     "month": 2,
+     "revenue": 48792
+    },
+    {
+     "month": 3,
+     "revenue": 263628
+    },
+    {
+     "month": 4,
+     "revenue": 37326
+    },
+    {
+     "month": 5,
+     "revenue": 44504
+    },
+    {
+     "month": 6,
+     "revenue": 53930
+    },
+    {
+     "month": 7,
+     "revenue": 149668
+    },
+    {
+     "month": 8,
+     "revenue": 24679
+    },
+    {
+     "month": 9,
+     "revenue": 41795
+    },
+    {
+     "month": 10,
+     "revenue": 106928
+    },
+    {
+     "month": 11,
+     "revenue": 70684
+    },
+    {
+     "month": 12,
+     "revenue": 33065
+    }
+   ]
+  },
+  {
+   "case": "months",
+   "who": "eli",
+   "right": false,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "month": 1,
+     "revenue": 0
+    },
+    {
+     "month": 2,
+     "revenue": 0
+    },
+    {
+     "month": 3,
+     "revenue": 0
+    },
+    {
+     "month": 4,
+     "revenue": 0
+    },
+    {
+     "month": 5,
+     "revenue": 0
+    },
+    {
+     "month": 6,
+     "revenue": 0
+    },
+    {
+     "month": 7,
+     "revenue": 0
+    },
+    {
+     "month": 8,
+     "revenue": 0
+    },
+    {
+     "month": 9,
+     "revenue": 0
+    },
+    {
+     "month": 10,
+     "revenue": 0
+    },
+    {
+     "month": 11,
+     "revenue": 0
+    },
+    {
+     "month": 12,
+     "revenue": 0
+    }
+   ],
+   "want": []
+  },
+  {
+   "case": "top-five",
+   "who": "ben",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "name": "Grey Supply",
+     "revenue": 93932
+    },
+    {
+     "name": "Salt Supply",
+     "revenue": 70696
+    },
+    {
+     "name": "Salt Farm",
+     "revenue": 70223
+    },
+    {
+     "name": "North Supply",
+     "revenue": 47853
+    },
+    {
+     "name": "North Farm",
+     "revenue": 39207
+    }
+   ],
+   "want": [
+    {
+     "name": "Grey Supply",
+     "revenue": 93932
+    },
+    {
+     "name": "Salt Supply",
+     "revenue": 70696
+    },
+    {
+     "name": "Salt Farm",
+     "revenue": 70223
+    },
+    {
+     "name": "North Supply",
+     "revenue": 47853
+    },
+    {
+     "name": "North Farm",
+     "revenue": 39207
+    }
+   ]
+  },
+  {
+   "case": "top-five",
+   "who": "cho",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "name": "Stone Farm",
+     "revenue": 86052
+    },
+    {
+     "name": "Fen Farm",
+     "revenue": 54384
+    },
+    {
+     "name": "Tide Harbour",
+     "revenue": 35077
+    },
+    {
+     "name": "Blue Marine",
+     "revenue": 33668
+    },
+    {
+     "name": "Iron Marine",
+     "revenue": 30447
+    }
+   ],
+   "want": [
+    {
+     "name": "Stone Farm",
+     "revenue": 86052
+    },
+    {
+     "name": "Fen Farm",
+     "revenue": 54384
+    },
+    {
+     "name": "Tide Harbour",
+     "revenue": 35077
+    },
+    {
+     "name": "Blue Marine",
+     "revenue": 33668
+    },
+    {
+     "name": "Iron Marine",
+     "revenue": 30447
+    }
+   ]
+  },
+  {
+   "case": "top-five",
+   "who": "dia",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "name": "Salt Works",
+     "revenue": 98265
+    },
+    {
+     "name": "Grey Supply",
+     "revenue": 93932
+    },
+    {
+     "name": "Stone Farm",
+     "revenue": 86052
+    },
+    {
+     "name": "Salt Supply",
+     "revenue": 70696
+    },
+    {
+     "name": "Salt Farm",
+     "revenue": 70223
+    }
+   ],
+   "want": [
+    {
+     "name": "Salt Works",
+     "revenue": 98265
+    },
+    {
+     "name": "Grey Supply",
+     "revenue": 93932
+    },
+    {
+     "name": "Stone Farm",
+     "revenue": 86052
+    },
+    {
+     "name": "Salt Supply",
+     "revenue": 70696
+    },
+    {
+     "name": "Salt Farm",
+     "revenue": 70223
+    }
+   ]
+  },
+  {
+   "case": "top-five",
+   "who": "eli",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [],
+   "want": []
+  },
+  {
+   "case": "old-pending",
+   "who": "ben",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "order_id": 9102,
+     "placed_on": "2025-01-02",
+     "total": 1260
+    },
+    {
+     "order_id": 1054,
+     "placed_on": "2025-02-25",
+     "total": 102
+    },
+    {
+     "order_id": 1358,
+     "placed_on": "2025-04-01",
+     "total": 793
+    },
+    {
+     "order_id": 1781,
+     "placed_on": "2025-04-20",
+     "total": 493
+    },
+    {
+     "order_id": 1262,
+     "placed_on": "2025-05-02",
+     "total": 5969
+    },
+    {
+     "order_id": 1841,
+     "placed_on": "2025-06-05",
+     "total": 1992
+    },
+    {
+     "order_id": 1523,
+     "placed_on": "2025-06-06",
+     "total": 1200
+    },
+    {
+     "order_id": 1657,
+     "placed_on": "2025-06-14",
+     "total": 232
+    },
+    {
+     "order_id": 1527,
+     "placed_on": "2025-06-28",
+     "total": 135
+    },
+    {
+     "order_id": 1499,
+     "placed_on": "2025-08-03",
+     "total": 9798
+    },
+    {
+     "order_id": 1762,
+     "placed_on": "2025-09-04",
+     "total": 501
+    },
+    {
+     "order_id": 1889,
+     "placed_on": "2025-09-05",
+     "total": 1824
+    },
+    {
+     "order_id": 1279,
+     "placed_on": "2025-10-23",
+     "total": 7417
+    },
+    {
+     "order_id": 1354,
+     "placed_on": "2026-01-24",
+     "total": 15736
+    },
+    {
+     "order_id": 1648,
+     "placed_on": "2026-03-26",
+     "total": 10130
+    },
+    {
+     "order_id": 1443,
+     "placed_on": "2026-04-17",
+     "total": 9049
+    },
+    {
+     "order_id": 1659,
+     "placed_on": "2026-04-20",
+     "total": 5317
+    },
+    {
+     "order_id": 1361,
+     "placed_on": "2026-06-14",
+     "total": 445
+    }
+   ],
+   "want": [
+    {
+     "order_id": 9102,
+     "placed_on": "2025-01-02",
+     "total": 1260
+    },
+    {
+     "order_id": 1054,
+     "placed_on": "2025-02-25",
+     "total": 102
+    },
+    {
+     "order_id": 1358,
+     "placed_on": "2025-04-01",
+     "total": 793
+    },
+    {
+     "order_id": 1781,
+     "placed_on": "2025-04-20",
+     "total": 493
+    },
+    {
+     "order_id": 1262,
+     "placed_on": "2025-05-02",
+     "total": 5969
+    },
+    {
+     "order_id": 1841,
+     "placed_on": "2025-06-05",
+     "total": 1992
+    },
+    {
+     "order_id": 1523,
+     "placed_on": "2025-06-06",
+     "total": 1200
+    },
+    {
+     "order_id": 1657,
+     "placed_on": "2025-06-14",
+     "total": 232
+    },
+    {
+     "order_id": 1527,
+     "placed_on": "2025-06-28",
+     "total": 135
+    },
+    {
+     "order_id": 1499,
+     "placed_on": "2025-08-03",
+     "total": 9798
+    },
+    {
+     "order_id": 1762,
+     "placed_on": "2025-09-04",
+     "total": 501
+    },
+    {
+     "order_id": 1889,
+     "placed_on": "2025-09-05",
+     "total": 1824
+    },
+    {
+     "order_id": 1279,
+     "placed_on": "2025-10-23",
+     "total": 7417
+    },
+    {
+     "order_id": 1354,
+     "placed_on": "2026-01-24",
+     "total": 15736
+    },
+    {
+     "order_id": 1648,
+     "placed_on": "2026-03-26",
+     "total": 10130
+    },
+    {
+     "order_id": 1443,
+     "placed_on": "2026-04-17",
+     "total": 9049
+    },
+    {
+     "order_id": 1659,
+     "placed_on": "2026-04-20",
+     "total": 5317
+    },
+    {
+     "order_id": 1361,
+     "placed_on": "2026-06-14",
+     "total": 445
+    }
+   ]
+  },
+  {
+   "case": "old-pending",
+   "who": "cho",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "order_id": 9103,
+     "placed_on": "2025-01-02",
+     "total": 1260
+    },
+    {
+     "order_id": 1356,
+     "placed_on": "2025-01-07",
+     "total": 1749
+    },
+    {
+     "order_id": 1882,
+     "placed_on": "2025-04-24",
+     "total": 162
+    },
+    {
+     "order_id": 1552,
+     "placed_on": "2025-08-13",
+     "total": 361
+    },
+    {
+     "order_id": 1351,
+     "placed_on": "2025-10-03",
+     "total": 818
+    },
+    {
+     "order_id": 1274,
+     "placed_on": "2025-10-06",
+     "total": 661
+    },
+    {
+     "order_id": 1083,
+     "placed_on": "2025-10-09",
+     "total": 148
+    },
+    {
+     "order_id": 1541,
+     "placed_on": "2026-02-01",
+     "total": 411
+    },
+    {
+     "order_id": 1019,
+     "placed_on": "2026-02-02",
+     "total": 4809
+    },
+    {
+     "order_id": 1042,
+     "placed_on": "2026-03-09",
+     "total": 2001
+    },
+    {
+     "order_id": 1124,
+     "placed_on": "2026-03-17",
+     "total": 208
+    },
+    {
+     "order_id": 1823,
+     "placed_on": "2026-04-22",
+     "total": 1640
+    },
+    {
+     "order_id": 1249,
+     "placed_on": "2026-05-12",
+     "total": 136
+    },
+    {
+     "order_id": 1317,
+     "placed_on": "2026-06-15",
+     "total": 4418
+    },
+    {
+     "order_id": 1313,
+     "placed_on": "2026-06-19",
+     "total": 1839
+    }
+   ],
+   "want": [
+    {
+     "order_id": 9103,
+     "placed_on": "2025-01-02",
+     "total": 1260
+    },
+    {
+     "order_id": 1356,
+     "placed_on": "2025-01-07",
+     "total": 1749
+    },
+    {
+     "order_id": 1882,
+     "placed_on": "2025-04-24",
+     "total": 162
+    },
+    {
+     "order_id": 1552,
+     "placed_on": "2025-08-13",
+     "total": 361
+    },
+    {
+     "order_id": 1351,
+     "placed_on": "2025-10-03",
+     "total": 818
+    },
+    {
+     "order_id": 1274,
+     "placed_on": "2025-10-06",
+     "total": 661
+    },
+    {
+     "order_id": 1083,
+     "placed_on": "2025-10-09",
+     "total": 148
+    },
+    {
+     "order_id": 1541,
+     "placed_on": "2026-02-01",
+     "total": 411
+    },
+    {
+     "order_id": 1019,
+     "placed_on": "2026-02-02",
+     "total": 4809
+    },
+    {
+     "order_id": 1042,
+     "placed_on": "2026-03-09",
+     "total": 2001
+    },
+    {
+     "order_id": 1124,
+     "placed_on": "2026-03-17",
+     "total": 208
+    },
+    {
+     "order_id": 1823,
+     "placed_on": "2026-04-22",
+     "total": 1640
+    },
+    {
+     "order_id": 1249,
+     "placed_on": "2026-05-12",
+     "total": 136
+    },
+    {
+     "order_id": 1317,
+     "placed_on": "2026-06-15",
+     "total": 4418
+    },
+    {
+     "order_id": 1313,
+     "placed_on": "2026-06-19",
+     "total": 1839
+    }
+   ]
+  },
+  {
+   "case": "old-pending",
+   "who": "dia",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [
+    {
+     "order_id": 9101,
+     "placed_on": "2025-01-02",
+     "total": 1260
+    },
+    {
+     "order_id": 9102,
+     "placed_on": "2025-01-02",
+     "total": 1260
+    },
+    {
+     "order_id": 9103,
+     "placed_on": "2025-01-02",
+     "total": 1260
+    },
+    {
+     "order_id": 1356,
+     "placed_on": "2025-01-07",
+     "total": 1749
+    },
+    {
+     "order_id": 1451,
+     "placed_on": "2025-01-22",
+     "total": 562
+    },
+    {
+     "order_id": 1336,
+     "placed_on": "2025-02-05",
+     "total": 8006
+    },
+    {
+     "order_id": 1054,
+     "placed_on": "2025-02-25",
+     "total": 102
+    },
+    {
+     "order_id": 1492,
+     "placed_on": "2025-03-09",
+     "total": 5650
+    },
+    {
+     "order_id": 1636,
+     "placed_on": "2025-03-10",
+     "total": 818
+    },
+    {
+     "order_id": 1516,
+     "placed_on": "2025-03-30",
+     "total": 1493
+    },
+    {
+     "order_id": 1358,
+     "placed_on": "2025-04-01",
+     "total": 793
+    },
+    {
+     "order_id": 1502,
+     "placed_on": "2025-04-10",
+     "total": 1741
+    },
+    {
+     "order_id": 1781,
+     "placed_on": "2025-04-20",
+     "total": 493
+    },
+    {
+     "order_id": 1882,
+     "placed_on": "2025-04-24",
+     "total": 162
+    },
+    {
+     "order_id": 1262,
+     "placed_on": "2025-05-02",
+     "total": 5969
+    },
+    {
+     "order_id": 1841,
+     "placed_on": "2025-06-05",
+     "total": 1992
+    },
+    {
+     "order_id": 1523,
+     "placed_on": "2025-06-06",
+     "total": 1200
+    },
+    {
+     "order_id": 1657,
+     "placed_on": "2025-06-14",
+     "total": 232
+    },
+    {
+     "order_id": 1788,
+     "placed_on": "2025-06-25",
+     "total": 3993
+    },
+    {
+     "order_id": 1527,
+     "placed_on": "2025-06-28",
+     "total": 135
+    },
+    {
+     "order_id": 1726,
+     "placed_on": "2025-07-17",
+     "total": 433
+    },
+    {
+     "order_id": 1499,
+     "placed_on": "2025-08-03",
+     "total": 9798
+    },
+    {
+     "order_id": 1552,
+     "placed_on": "2025-08-13",
+     "total": 361
+    },
+    {
+     "order_id": 1103,
+     "placed_on": "2025-08-17",
+     "total": 35
+    },
+    {
+     "order_id": 1642,
+     "placed_on": "2025-08-17",
+     "total": 446
+    },
+    {
+     "order_id": 1014,
+     "placed_on": "2025-09-03",
+     "total": 1636
+    },
+    {
+     "order_id": 1762,
+     "placed_on": "2025-09-04",
+     "total": 501
+    },
+    {
+     "order_id": 1889,
+     "placed_on": "2025-09-05",
+     "total": 1824
+    },
+    {
+     "order_id": 1093,
+     "placed_on": "2025-09-22",
+     "total": 845
+    },
+    {
+     "order_id": 1704,
+     "placed_on": "2025-10-02",
+     "total": 2283
+    },
+    {
+     "order_id": 1351,
+     "placed_on": "2025-10-03",
+     "total": 818
+    },
+    {
+     "order_id": 1274,
+     "placed_on": "2025-10-06",
+     "total": 661
+    },
+    {
+     "order_id": 1684,
+     "placed_on": "2025-10-08",
+     "total": 110
+    },
+    {
+     "order_id": 1083,
+     "placed_on": "2025-10-09",
+     "total": 148
+    },
+    {
+     "order_id": 1567,
+     "placed_on": "2025-10-14",
+     "total": 609
+    },
+    {
+     "order_id": 1832,
+     "placed_on": "2025-10-22",
+     "total": 731
+    },
+    {
+     "order_id": 1279,
+     "placed_on": "2025-10-23",
+     "total": 7417
+    },
+    {
+     "order_id": 1536,
+     "placed_on": "2025-12-04",
+     "total": 203
+    },
+    {
+     "order_id": 1387,
+     "placed_on": "2025-12-16",
+     "total": 3498
+    },
+    {
+     "order_id": 1686,
+     "placed_on": "2025-12-17",
+     "total": 1078
+    },
+    {
+     "order_id": 1183,
+     "placed_on": "2026-01-20",
+     "total": 11022
+    },
+    {
+     "order_id": 1354,
+     "placed_on": "2026-01-24",
+     "total": 15736
+    },
+    {
+     "order_id": 1541,
+     "placed_on": "2026-02-01",
+     "total": 411
+    },
+    {
+     "order_id": 1019,
+     "placed_on": "2026-02-02",
+     "total": 4809
+    },
+    {
+     "order_id": 1487,
+     "placed_on": "2026-02-15",
+     "total": 210
+    },
+    {
+     "order_id": 1586,
+     "placed_on": "2026-02-26",
+     "total": 206
+    },
+    {
+     "order_id": 1042,
+     "placed_on": "2026-03-09",
+     "total": 2001
+    },
+    {
+     "order_id": 1893,
+     "placed_on": "2026-03-10",
+     "total": 2075
+    },
+    {
+     "order_id": 1124,
+     "placed_on": "2026-03-17",
+     "total": 208
+    },
+    {
+     "order_id": 1681,
+     "placed_on": "2026-03-18",
+     "total": 160
+    },
+    {
+     "order_id": 1648,
+     "placed_on": "2026-03-26",
+     "total": 10130
+    },
+    {
+     "order_id": 1653,
+     "placed_on": "2026-04-11",
+     "total": 4257
+    },
+    {
+     "order_id": 1443,
+     "placed_on": "2026-04-17",
+     "total": 9049
+    },
+    {
+     "order_id": 1792,
+     "placed_on": "2026-04-18",
+     "total": 330
+    },
+    {
+     "order_id": 1659,
+     "placed_on": "2026-04-20",
+     "total": 5317
+    },
+    {
+     "order_id": 1823,
+     "placed_on": "2026-04-22",
+     "total": 1640
+    },
+    {
+     "order_id": 1249,
+     "placed_on": "2026-05-12",
+     "total": 136
+    },
+    {
+     "order_id": 1372,
+     "placed_on": "2026-05-25",
+     "total": 1660
+    },
+    {
+     "order_id": 1361,
+     "placed_on": "2026-06-14",
+     "total": 445
+    },
+    {
+     "order_id": 1317,
+     "placed_on": "2026-06-15",
+     "total": 4418
+    },
+    {
+     "order_id": 1313,
+     "placed_on": "2026-06-19",
+     "total": 1839
+    }
+   ],
+   "want": [
+    {
+     "order_id": 9101,
+     "placed_on": "2025-01-02",
+     "total": 1260
+    },
+    {
+     "order_id": 9102,
+     "placed_on": "2025-01-02",
+     "total": 1260
+    },
+    {
+     "order_id": 9103,
+     "placed_on": "2025-01-02",
+     "total": 1260
+    },
+    {
+     "order_id": 1356,
+     "placed_on": "2025-01-07",
+     "total": 1749
+    },
+    {
+     "order_id": 1451,
+     "placed_on": "2025-01-22",
+     "total": 562
+    },
+    {
+     "order_id": 1336,
+     "placed_on": "2025-02-05",
+     "total": 8006
+    },
+    {
+     "order_id": 1054,
+     "placed_on": "2025-02-25",
+     "total": 102
+    },
+    {
+     "order_id": 1492,
+     "placed_on": "2025-03-09",
+     "total": 5650
+    },
+    {
+     "order_id": 1636,
+     "placed_on": "2025-03-10",
+     "total": 818
+    },
+    {
+     "order_id": 1516,
+     "placed_on": "2025-03-30",
+     "total": 1493
+    },
+    {
+     "order_id": 1358,
+     "placed_on": "2025-04-01",
+     "total": 793
+    },
+    {
+     "order_id": 1502,
+     "placed_on": "2025-04-10",
+     "total": 1741
+    },
+    {
+     "order_id": 1781,
+     "placed_on": "2025-04-20",
+     "total": 493
+    },
+    {
+     "order_id": 1882,
+     "placed_on": "2025-04-24",
+     "total": 162
+    },
+    {
+     "order_id": 1262,
+     "placed_on": "2025-05-02",
+     "total": 5969
+    },
+    {
+     "order_id": 1841,
+     "placed_on": "2025-06-05",
+     "total": 1992
+    },
+    {
+     "order_id": 1523,
+     "placed_on": "2025-06-06",
+     "total": 1200
+    },
+    {
+     "order_id": 1657,
+     "placed_on": "2025-06-14",
+     "total": 232
+    },
+    {
+     "order_id": 1788,
+     "placed_on": "2025-06-25",
+     "total": 3993
+    },
+    {
+     "order_id": 1527,
+     "placed_on": "2025-06-28",
+     "total": 135
+    },
+    {
+     "order_id": 1726,
+     "placed_on": "2025-07-17",
+     "total": 433
+    },
+    {
+     "order_id": 1499,
+     "placed_on": "2025-08-03",
+     "total": 9798
+    },
+    {
+     "order_id": 1552,
+     "placed_on": "2025-08-13",
+     "total": 361
+    },
+    {
+     "order_id": 1103,
+     "placed_on": "2025-08-17",
+     "total": 35
+    },
+    {
+     "order_id": 1642,
+     "placed_on": "2025-08-17",
+     "total": 446
+    },
+    {
+     "order_id": 1014,
+     "placed_on": "2025-09-03",
+     "total": 1636
+    },
+    {
+     "order_id": 1762,
+     "placed_on": "2025-09-04",
+     "total": 501
+    },
+    {
+     "order_id": 1889,
+     "placed_on": "2025-09-05",
+     "total": 1824
+    },
+    {
+     "order_id": 1093,
+     "placed_on": "2025-09-22",
+     "total": 845
+    },
+    {
+     "order_id": 1704,
+     "placed_on": "2025-10-02",
+     "total": 2283
+    },
+    {
+     "order_id": 1351,
+     "placed_on": "2025-10-03",
+     "total": 818
+    },
+    {
+     "order_id": 1274,
+     "placed_on": "2025-10-06",
+     "total": 661
+    },
+    {
+     "order_id": 1684,
+     "placed_on": "2025-10-08",
+     "total": 110
+    },
+    {
+     "order_id": 1083,
+     "placed_on": "2025-10-09",
+     "total": 148
+    },
+    {
+     "order_id": 1567,
+     "placed_on": "2025-10-14",
+     "total": 609
+    },
+    {
+     "order_id": 1832,
+     "placed_on": "2025-10-22",
+     "total": 731
+    },
+    {
+     "order_id": 1279,
+     "placed_on": "2025-10-23",
+     "total": 7417
+    },
+    {
+     "order_id": 1536,
+     "placed_on": "2025-12-04",
+     "total": 203
+    },
+    {
+     "order_id": 1387,
+     "placed_on": "2025-12-16",
+     "total": 3498
+    },
+    {
+     "order_id": 1686,
+     "placed_on": "2025-12-17",
+     "total": 1078
+    },
+    {
+     "order_id": 1183,
+     "placed_on": "2026-01-20",
+     "total": 11022
+    },
+    {
+     "order_id": 1354,
+     "placed_on": "2026-01-24",
+     "total": 15736
+    },
+    {
+     "order_id": 1541,
+     "placed_on": "2026-02-01",
+     "total": 411
+    },
+    {
+     "order_id": 1019,
+     "placed_on": "2026-02-02",
+     "total": 4809
+    },
+    {
+     "order_id": 1487,
+     "placed_on": "2026-02-15",
+     "total": 210
+    },
+    {
+     "order_id": 1586,
+     "placed_on": "2026-02-26",
+     "total": 206
+    },
+    {
+     "order_id": 1042,
+     "placed_on": "2026-03-09",
+     "total": 2001
+    },
+    {
+     "order_id": 1893,
+     "placed_on": "2026-03-10",
+     "total": 2075
+    },
+    {
+     "order_id": 1124,
+     "placed_on": "2026-03-17",
+     "total": 208
+    },
+    {
+     "order_id": 1681,
+     "placed_on": "2026-03-18",
+     "total": 160
+    },
+    {
+     "order_id": 1648,
+     "placed_on": "2026-03-26",
+     "total": 10130
+    },
+    {
+     "order_id": 1653,
+     "placed_on": "2026-04-11",
+     "total": 4257
+    },
+    {
+     "order_id": 1443,
+     "placed_on": "2026-04-17",
+     "total": 9049
+    },
+    {
+     "order_id": 1792,
+     "placed_on": "2026-04-18",
+     "total": 330
+    },
+    {
+     "order_id": 1659,
+     "placed_on": "2026-04-20",
+     "total": 5317
+    },
+    {
+     "order_id": 1823,
+     "placed_on": "2026-04-22",
+     "total": 1640
+    },
+    {
+     "order_id": 1249,
+     "placed_on": "2026-05-12",
+     "total": 136
+    },
+    {
+     "order_id": 1372,
+     "placed_on": "2026-05-25",
+     "total": 1660
+    },
+    {
+     "order_id": 1361,
+     "placed_on": "2026-06-14",
+     "total": 445
+    },
+    {
+     "order_id": 1317,
+     "placed_on": "2026-06-15",
+     "total": 4418
+    },
+    {
+     "order_id": 1313,
+     "placed_on": "2026-06-19",
+     "total": 1839
+    }
+   ]
+  },
+  {
+   "case": "old-pending",
+   "who": "eli",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": [],
+   "want": []
+  },
+  {
+   "case": "pending-value",
+   "who": "ben",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "pending_value": 80898
+   },
+   "want": {
+    "pending_value": 80898
+   }
+  },
+  {
+   "case": "pending-value",
+   "who": "cho",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "pending_value": 37898
+   },
+   "want": {
+    "pending_value": 37898
+   }
+  },
+  {
+   "case": "pending-value",
+   "who": "dia",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "pending_value": 181489
+   },
+   "want": {
+    "pending_value": 181489
+   }
+  },
+  {
+   "case": "pending-value",
+   "who": "eli",
+   "right": true,
+   "status": "invalid",
+   "reason": "the data no longer fits: the output does not match the requested form: None is not of type 'integer'",
+   "got": null,
+   "want": null
+  },
+  {
+   "case": "largest",
+   "who": "ben",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "order_id": 9002,
+    "customer": "Grey Supply",
+    "total": 63111
+   },
+   "want": {
+    "order_id": 9002,
+    "customer": "Grey Supply",
+    "total": 63111
+   }
+  },
+  {
+   "case": "largest",
+   "who": "cho",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "order_id": 9003,
+    "customer": "Stone Farm",
+    "total": 63000
+   },
+   "want": {
+    "order_id": 9003,
+    "customer": "Stone Farm",
+    "total": 63000
+   }
+  },
+  {
+   "case": "largest",
+   "who": "dia",
+   "right": true,
+   "status": "answered",
+   "reason": "",
+   "got": {
+    "order_id": 9002,
+    "customer": "Grey Supply",
+    "total": 63111
+   },
+   "want": {
+    "order_id": 9002,
+    "customer": "Grey Supply",
+    "total": 63111
+   }
+  },
+  {
+   "case": "largest",
+   "who": "eli",
+   "right": true,
+   "status": "invalid",
+   "reason": "this answer is a single result, but there are no rows for you",
+   "got": null,
+   "want": null
+  }
+ ],
+ "renamed_column": [
+  {
+   "case": "months",
+   "status": "invalid",
+   "reason": "the source could not serve this saved answer",
+   "output": null
+  },
+  {
+   "case": "top-five",
+   "status": "invalid",
+   "reason": "the source could not serve this saved answer",
+   "output": null
+  },
+  {
+   "case": "old-pending",
+   "status": "invalid",
+   "reason": "the source could not serve this saved answer",
+   "output": null
+  },
+  {
+   "case": "pending-value",
+   "status": "invalid",
+   "reason": "the source could not serve this saved answer",
+   "output": null
+  },
+  {
+   "case": "largest",
+   "status": "invalid",
+   "reason": "the source could not serve this saved answer",
+   "output": null
+  }
+ ],
+ "total_draft_cost": 0.0311
+}

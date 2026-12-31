@@ -1,0 +1,52 @@
+{
+ "claim": "3",
+ "passed": true,
+ "summary": "always included: 30 of 30 right; looked up: 28 of 30 right (it searched the documents in 28 of 30)",
+ "when": "2026-12-30T21:14:34+00:00",
+ "always_wrong": [],
+ "lookup_wrong": [
+  {
+   "id": "test-accounts-HOS-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 41
+   },
+   "want": {
+    "orders": 28
+   },
+   "reason": "",
+   "calls": 1,
+   "seconds": 3.91,
+   "cost": 0.00055308,
+   "steps": [
+    [
+     "database",
+     "SELECT COUNT(*) AS orders FROM orders WHERE sku = 'HOS-1' AND region = 'west'"
+    ]
+   ]
+  },
+  {
+   "id": "test-accounts-SEA-1",
+   "ok": false,
+   "status": "answered",
+   "got": {
+    "orders": 33
+   },
+   "want": {
+    "orders": 27
+   },
+   "reason": "",
+   "calls": 2,
+   "seconds": 7.467,
+   "cost": 0.00102686,
+   "steps": [
+    [
+     "database",
+     "SELECT COUNT(*) AS orders FROM orders WHERE sku = 'SEA-1' AND region = 'west'"
+    ]
+   ]
+  }
+ ],
+ "cost_per_request": 0.001156571
+}
