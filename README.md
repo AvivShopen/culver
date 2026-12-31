@@ -1,4 +1,9 @@
-# Culver
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo.svg" alt="Culver: AI agents on your own data" height="96">
+  </picture>
+</h1>
 
 You ask. It goes, and comes back with the answer and the proof.
 

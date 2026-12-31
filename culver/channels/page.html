@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Culver</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
 /* Dove grey, slate and one olive green. Green is kept for proof: where there is green, there is something to look at. */
 :root {
@@ -27,7 +28,7 @@ button { cursor: pointer; }
 
 header .wide { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding-block: .9rem; }
 #title { display: flex; align-items: center; gap: .55rem; margin: 0; font-size: 1rem; font-weight: 650; }
-#title svg { width: 1.35rem; height: 1.35rem; color: var(--leaf); flex: none; }
+#title img { width: 1.75rem; height: 1.75rem; flex: none; }
 #people { display: flex; align-items: center; gap: .25rem; margin-left: auto; font-size: .875rem; color: var(--soft); }
 #people button { border: 1px solid transparent; background: none; border-radius: 1rem; padding: .25rem .75rem; min-height: 2rem; }
 #people button:hover { border-color: var(--line); }
@@ -93,7 +94,7 @@ footer { position: sticky; bottom: 0; background: linear-gradient(transparent, v
 </head>
 <body>
 <header><div class="wide">
-  <h1 id="title"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 21C6 14 10 9 17 5l.7 1.2C12 10 8 15 4.6 21.6z"/><path d="M11 10C9 6 10 3 13 1c2 3 2 6-1 9zM8 14C4 13 2 10 2.500 7c4 .5 6 3 6 6.500zM13 13c2-3 6-4 9-2-2 3-6 4-9 2z"/></svg><span></span></h1>
+  <h1 id="title"><img src="icon.svg" alt=""><span></span></h1>
   <div id="people" role="group" aria-label="Ask as" hidden></div>
 </div></header>
 

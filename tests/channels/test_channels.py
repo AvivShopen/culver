@@ -37,6 +37,12 @@ def test_the_page_may_talk_to_this_server_only(web):
     assert "Your question" in r.text and "connect-src 'self'" in r.headers["content-security-policy"]
 
 
+def test_the_page_can_show_its_icon(web):
+    page, icon = web.get("/"), web.get("/icon.svg")
+    assert 'href="icon.svg"' in page.text and "img-src 'self'" in page.headers["content-security-policy"]
+    assert icon.headers["content-type"].startswith("image/svg+xml") and "<svg" in icon.text
+
+
 def test_a_stranger_learns_only_the_title(web):
     assert web.get("/about").json() == {"title": "Culver", "people": []}
     assert web.get("/about", headers={"Authorization": "Bearer key-1"}).json()["you"] == "ana"

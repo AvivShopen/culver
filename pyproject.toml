@@ -28,7 +28,7 @@ build-backend = "setuptools.build_meta"
 include = ["culver*"]
 
 [tool.setuptools.package-data]
-culver = ["channels/page.html", "demo/**/*"]
+culver = ["channels/page.html", "channels/icon.svg", "demo/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

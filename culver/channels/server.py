@@ -12,7 +12,7 @@ from mcp.server.mcpserver import Context
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
-from starlette.responses import HTMLResponse, JSONResponse, StreamingResponse
+from starlette.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from starlette.routing import Mount, Route
 
 from ..core import Job, Limits, Request
@@ -22,9 +22,11 @@ log = logging.getLogger(__name__)
 UNKNOWN_KEY = {"status": "refused", "error": "unknown access key"}
 FAILED = {"status": "error", "error": "the request could not be completed"}
 PAGE = (files(__package__) / "page.html").read_text(encoding="utf-8")
+ICON = (files(__package__) / "icon.svg").read_text(encoding="utf-8")
 # The page may talk to this server only, so even a mistake in it could not send an answer anywhere else.
 PAGE_HEADERS = {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; "
-                                           "base-uri 'none'; form-action 'none'; frame-ancestors 'none'", "Referrer-Policy": "no-referrer"}
+                                           "img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+                "Referrer-Policy": "no-referrer"}
 LINES = "application/x-ndjson"
 
 
@@ -156,11 +158,15 @@ def make_app(core, keys, saved=None, hosts=(), about=None):
     async def page(_):
         return HTMLResponse(PAGE, headers=PAGE_HEADERS)
 
+    async def icon(_):
+        return Response(ICON, media_type="image/svg+xml", headers=PAGE_HEADERS)
+
     async def tell_about(request):
         """What the page needs to start. Somebody without a key learns only the title."""
         caller = who(request.headers)
         known = {"you": caller.id, "about": about["about"], "examples": about["examples"]} if caller else {}
         return JSONResponse({"title": about["title"], "people": about["people"], **known}, headers={"Cache-Control": "no-store"})
 
-    return Starlette(lifespan=life, routes=[Route("/", page), Route("/about", tell_about), Route("/ask", ask, methods=["POST"]),
-                                            Route("/run/{name}", run, methods=["POST"]), Mount("/", mcp_app)])
+    return Starlette(lifespan=life, routes=[Route("/", page), Route("/icon.svg", icon), Route("/about", tell_about),
+                                            Route("/ask", ask, methods=["POST"]), Route("/run/{name}", run, methods=["POST"]),
+                                            Mount("/", mcp_app)])
