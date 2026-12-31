@@ -1,6 +1,7 @@
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from types import SimpleNamespace
 
 import pytest
 
@@ -400,19 +401,31 @@ def test_a_call_waits_for_money_that_is_only_set_aside():
     assert r.status == "answered" and r.cost_usd == pytest.approx(.04)
 
 
-def test_no_call_starts_after_the_time_is_up():
-    started = []
-    budget = Budget(Limits(seconds=.1), lambda dollars, settle: time.sleep(.06))  # a slow store makes calls queue up
+def test_no_call_starts_after_the_time_is_up(monkeypatch):
+    clock, started, first = [0], [], threading.Event()
+    monkeypatch.setattr("culver.budget.time", SimpleNamespace(monotonic=lambda: clock[0]))  # so a busy machine changes nothing
+
+    def slow_store(dollars, settle):
+        if not settle:
+            if clock[0]:
+                first.wait(5)  # the first call is under way before the next one gets its turn
+            clock[0] += 60
+
+    def call():
+        started.append(budget.left())
+        first.set()
+        return None, .001
 
     def pay():
         try:
-            budget.pay("x", .001, lambda: (started.append(budget.left()), .001))
+            budget.pay("x", .001, call)
         except Stop:
             pass
 
+    budget = Budget(Limits(seconds=100), slow_store)
     threads = [threading.Thread(target=pay) for _ in range(6)]
     [t.start() for t in threads], [t.join() for t in threads]
-    assert 1 <= len(started) <= 2  # the clock is read after the wait, just before the money is set aside
+    assert started == [40]  # the store uses up the time of the second call, and the others come too late
 
 
 def test_one_bad_turn_does_not_send_a_source_on_a_break():
