@@ -13,7 +13,7 @@ from .models import Claude, OpenAICompatible
 from .permissions import Everyone, RuleFile
 
 FILE = "culver.toml"
-CLAUDE = {"kind": "claude", "name": "claude-haiku-5-5", "price": [0.10, 0.50]}
+CLAUDE = {"kind": "claude", "name": "claude-haiku-5-5", "price": [0.10, 0.50], "effort": "low"}
 OLLAMA = "http://127.0.0.1:11434"
 
 # What each part may hold: the fields it needs, and the ones it can have.

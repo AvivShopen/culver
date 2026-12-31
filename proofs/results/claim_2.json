@@ -1,34 +1,9 @@
 {
  "claim": "2",
  "passed": true,
- "summary": "19 of 20 right, 8 of 8 mixed; 0 wrong answers given as if right; average $0.0018, 2.2 model calls, 8.1 s per question",
- "when": "2026-12-31T00:39:13+00:00",
- "wrong": [
-  {
-   "id": "img3",
-   "ok": false,
-   "status": "refused",
-   "got": null,
-   "want": {
-    "month": "May",
-    "visitors": 640
-   },
-   "reason": "I can't give the full-year answer. The only visitor source, the \"Shop visitors 2026\" chart, covers January through June only. Its counts are Jan 310, Feb 280, Mar 420, Apr 510, May 640, Jun 455. July ",
-   "calls": 3,
-   "seconds": 15.496,
-   "cost": 0.00339996,
-   "steps": [
-    [
-     "images",
-     "visitors | Which month in 2026 had the most shop visitors, and how many visitors were there? List every month's visitor count."
-    ],
-    [
-     "images",
-     "visitors | Show visitor counts for every month of 2026, including July, August, September, October, November and December, and state which month had the most visitors and how many."
-    ]
-   ]
-  }
- ],
+ "summary": "20 of 20 right, 8 of 8 mixed; 0 wrong answers given as if right; average $0.0011, 1.6 model calls, 5.7 s per question",
+ "when": "2026-12-31T20:00:05+00:00",
+ "wrong": [],
  "runs": [
   {
    "id": "db1",
@@ -41,13 +16,21 @@
     "revenue": 24370
    },
    "reason": "",
-   "calls": 2,
-   "seconds": 8.904,
-   "cost": 0.00172433,
+   "calls": 1,
+   "seconds": 5.69,
+   "cost": 0.00083462,
    "steps": [
     [
      "database",
-     "SELECT COALESCE(ROUND(SUM(o.total)), 0)::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.region = 'north' AND o.placed_on >= DATE '2026-04-01' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%'"
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "What was my region's revenue in fiscal Q1 of 2026 (April to June 2026)?"
+    ],
+    [
+     "database",
+     "SELECT COALESCE(ROUND(SUM(o.total)), 0)::integer AS revenue FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.region = 'north' AND o.status = 'delivered' AND o.placed_on >= DATE '2026-04-01' AND o.placed_on < DATE '2026-07-01' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')"
     ]
    ]
   },
@@ -63,12 +46,24 @@
    },
    "reason": "",
    "calls": 1,
-   "seconds": 6.041,
-   "cost": 0.0011068,
+   "seconds": 4.863,
+   "cost": 0.0007125,
    "steps": [
     [
      "database",
-     "SELECT COUNT(*) AS pending FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'south' AND c.name NOT LIKE 'TEST%'"
+     "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain"
+    ],
+    [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "How many orders are currently pending in my region?"
+    ],
+    [
+     "database",
+     "SELECT COUNT(*) AS pending FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'south' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')"
     ]
    ]
   },
@@ -86,12 +81,20 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 9.569,
-   "cost": 0.00186041,
+   "seconds": 9.603,
+   "cost": 0.001598,
    "steps": [
     [
      "database",
-     "SELECT CASE o.region WHEN 'north' THEN 'N' WHEN 'south' THEN 'S' WHEN 'west' THEN 'W' END AS region, ROUND(SUM(o.total))::integer AS revenue FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-05-01' AND o.placed_on < DATE '2026-06-0"
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "Which region had the highest revenue in May 2026, and how much was it?"
+    ],
+    [
+     "database",
+     "SELECT CASE o.region WHEN 'north' THEN 'N' WHEN 'south' THEN 'S' WHEN 'west' THEN 'W' END AS region, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-05-01' AND o.placed_on < DATE '2026-06-01' AN"
     ]
    ]
   },
@@ -106,13 +109,21 @@
     "customer": "Iron Works"
    },
    "reason": "",
-   "calls": 2,
-   "seconds": 9.432,
-   "cost": 0.00173713,
+   "calls": 1,
+   "seconds": 6.505,
+   "cost": 0.00085412,
    "steps": [
     [
      "database",
-     "SELECT c.name AS customer, SUM(o.total) AS revenue_eur FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2025-01-01' AND o.placed_on < DATE '2026-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue_eur DESC LIMIT 1"
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "Who was our biggest customer by revenue in 2025?"
+    ],
+    [
+     "database",
+     "SELECT c.name AS customer, ROUND(SUM(o.total)) AS revenue, SUM(o.total) AS revenue_exact FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2025-01-01' AND o.placed_on < DATE '2026-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDE"
     ]
    ]
   },
@@ -127,13 +138,17 @@
     "euros": 190
    },
    "reason": "",
-   "calls": 2,
-   "seconds": 5.912,
-   "cost": 0.00127661,
+   "calls": 1,
+   "seconds": 3.704,
+   "cost": 0.0005314,
    "steps": [
     [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
      "documents",
-     "hotel cap per night Paris"
+     "What is the hotel cap per night for Paris?"
     ]
    ]
   },
@@ -148,13 +163,17 @@
     "months": 24
    },
    "reason": "",
-   "calls": 2,
-   "seconds": 6.099,
-   "cost": 0.00127849,
+   "calls": 1,
+   "seconds": 3.622,
+   "cost": 0.00055638,
    "steps": [
     [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
      "documents",
-     "Warranty terms valve months"
+     "How many months of warranty does a valve have?"
     ]
    ]
   },
@@ -169,17 +188,17 @@
     "euros": 68000
    },
    "reason": "",
-   "calls": 2,
-   "seconds": 6.269,
-   "cost": 0.00161275,
+   "calls": 1,
+   "seconds": 2.331,
+   "cost": 0.00054956,
    "steps": [
     [
-     "documents",
-     "Pay bands"
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
     ],
     [
-     "images",
-     "paychart| What is the top of pay band B?"
+     "documents",
+     "What is the top of pay band B?"
     ]
    ]
   },
@@ -195,9 +214,21 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 4.523,
-   "cost": 0.00126513,
+   "seconds": 5.002,
+   "cost": 0.00112294,
    "steps": [
+    [
+     "database",
+     "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain"
+    ],
+    [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "How many pieces of HOS-2 do we have on hand?"
+    ],
     [
      "api",
      "/stock/HOS-2"
@@ -216,9 +247,17 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 4.801,
-   "cost": 0.00130122,
+   "seconds": 4.534,
+   "cost": 0.00109872,
    "steps": [
+    [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "Which carrier handles order 1001?"
+    ],
     [
      "api",
      "/shipments/1001"
@@ -237,12 +276,20 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 6.704,
-   "cost": 0.00167203,
+   "seconds": 7.51,
+   "cost": 0.00137628,
    "steps": [
     [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "According to scanned delivery note 7, how many pieces were received?"
+    ],
+    [
      "images",
-     "note-7 | how many pieces were received? Give the total piece count written on the scanned delivery note."
+     "note-7"
     ]
    ]
   },
@@ -258,36 +305,55 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 7.284,
-   "cost": 0.00181678,
+   "seconds": 7.042,
+   "cost": 0.00137738,
    "steps": [
     [
+     "database",
+     "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain"
+    ],
+    [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "What promo price does the whiteboard show for VLV-2?"
+    ],
+    [
      "images",
-     "whiteboard | What promo price does the whiteboard show for VLV-2?"
+     "whiteboard"
     ]
    ]
   },
   {
    "id": "img3",
-   "ok": false,
-   "status": "refused",
-   "got": null,
+   "ok": true,
+   "status": "answered",
+   "got": {
+    "month": "May",
+    "visitors": 640
+   },
    "want": {
     "month": "May",
     "visitors": 640
    },
-   "reason": "I can't give the full-year answer. The only visitor source, the \"Shop visitors 2026\" chart, covers January through June only. Its counts are Jan 310, Feb 280, Mar 420, Apr 510, May 640, Jun 455. July ",
-   "calls": 3,
-   "seconds": 15.496,
-   "cost": 0.00339996,
+   "reason": "",
+   "calls": 2,
+   "seconds": 7.744,
+   "cost": 0.00146896,
    "steps": [
     [
-     "images",
-     "visitors | Which month in 2026 had the most shop visitors, and how many visitors were there? List every month's visitor count."
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "In which month of 2026 did the shop have the most visitors, and how many?"
     ],
     [
      "images",
-     "visitors | Show visitor counts for every month of 2026, including July, August, September, October, November and December, and state which month had the most visitors and how many."
+     "visitors"
     ]
    ]
   },
@@ -302,17 +368,25 @@
     "percent": 7
    },
    "reason": "",
-   "calls": 2,
-   "seconds": 4.616,
-   "cost": 0.00133081,
+   "calls": 1,
+   "seconds": 3.73,
+   "cost": 0.0007115,
    "steps": [
     [
-     "documents",
-     "Discount table standing discount North Marine"
+     "database",
+     "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain"
     ],
     [
      "database",
-     "SELECT id, name, region, segment FROM customers WHERE name ILIKE '%North Marine%' AND name NOT LIKE 'TEST%'"
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "What standing discount, in percent, does North Marine get?"
+    ],
+    [
+     "database",
+     "SELECT c.name, c.segment, CASE c.segment WHEN 'standard' THEN 0 WHEN 'business' THEN 7 WHEN 'key' THEN 12 END AS percent FROM customers c WHERE c.name = 'North Marine'"
     ]
    ]
   },
@@ -332,12 +406,24 @@
    },
    "reason": "",
    "calls": 3,
-   "seconds": 9.211,
-   "cost": 0.00215076,
+   "seconds": 8.554,
+   "cost": 0.00193416,
    "steps": [
     [
      "database",
-     "SELECT o.id AS order_id, c.name AS customer_name, o.placed_on, o.status FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name ILIKE '%north farm%' ORDER BY o.placed_on DESC, o.id DESC LIMIT 5;"
+     "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain"
+    ],
+    [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "Take the most recently placed order of North Farm. What are its order number, carrier and shipping status according to the shipping service?"
+    ],
+    [
+     "database",
+     "SELECT o.id AS order_id, o.placed_on, o.status, o.total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'North Farm' ORDER BY o.placed_on DESC, o.id DESC LIMIT 1"
     ],
     [
      "api",
@@ -358,21 +444,25 @@
     "last_day": "2026-06-08"
    },
    "reason": "",
-   "calls": 3,
-   "seconds": 11.051,
-   "cost": 0.00249126,
+   "calls": 2,
+   "seconds": 7.745,
+   "cost": 0.00162405,
    "steps": [
     [
+     "database",
+     "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain"
+    ],
+    [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
      "documents",
-     "Returns policy"
+     "Iron Marine wants to return order 1119 on 2026-05-30. Is that still allowed, and what is the last allowed day?"
     ],
     [
      "database",
-     "SELECT o.id, o.customer_id, c.name, o.region, o.status, o.placed_on, o.delivered_on, o.sku, o.qty, o.total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1119"
-    ],
-    [
-     "database",
-     "SELECT c.id AS customer_id, c.name, c.segment, o.id AS order_id, o.delivered_on, p.sku, p.name AS product_name FROM orders o JOIN customers c ON c.id = o.customer_id JOIN products p ON p.sku = o.sku WHERE o.id = 1119"
+     "SELECT o.id, o.sku, o.status, o.delivered_on, c.name, c.segment, c.region FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1119 AND c.name = 'Iron Marine'"
     ]
    ]
   },
@@ -390,16 +480,32 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 6.963,
-   "cost": 0.00168808,
+   "seconds": 6.179,
+   "cost": 0.00161144,
    "steps": [
     [
-     "documents",
-     "Returns policy"
+     "database",
+     "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain"
     ],
     [
      "database",
-     "SELECT o.id, o.placed_on, o.delivered_on, o.status, o.region, o.sku, c.name AS customer_name, c.segment FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1039 AND c.name ILIKE '%Grey Harbour%'"
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "Grey Harbour wants to return order 1039 on 2025-12-19. Is that still allowed, and what is the last allowed day?"
+    ],
+    [
+     "images",
+     "note-7"
+    ],
+    [
+     "images",
+     "visitors"
+    ],
+    [
+     "database",
+     "SELECT o.id, o.sku, o.status, o.delivered_on, o.placed_on, c.name, c.segment, c.region FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1039 AND c.name = 'Grey Harbour' LIMIT 1"
     ]
    ]
   },
@@ -418,21 +524,29 @@
     "missing": 2
    },
    "reason": "",
-   "calls": 3,
-   "seconds": 12.963,
-   "cost": 0.00286274,
+   "calls": 2,
+   "seconds": 4.795,
+   "cost": 0.00137292,
    "steps": [
     [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "Compare scanned delivery note 7 with the order it belongs to in the database. How many pieces were ordered, received and missing?"
+    ],
+    [
      "images",
-     "note-7| Which order does this delivery note belong to (order number or id), and how many pieces were ordered, received and missing, with SKU if shown?"
+     "note-7"
+    ],
+    [
+     "images",
+     "visitors"
     ],
     [
      "database",
-     "SELECT o.id AS order_id, o.sku, o.qty AS ordered_qty, o.status, o.region, o.customer_id FROM orders o WHERE o.id = 1001"
-    ],
-    [
-     "database",
-     "SELECT o.qty AS ordered, 20 AS received, o.qty - 20 AS missing FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1001 AND c.name NOT LIKE 'TEST%'"
+     "SELECT o.id, o.sku, o.qty, o.status, o.region, c.name FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1001"
     ]
    ]
   },
@@ -451,10 +565,30 @@
     "short": 219
    },
    "reason": "",
-   "calls": 3,
-   "seconds": 11.872,
-   "cost": 0.00251434,
+   "calls": 2,
+   "seconds": 6.424,
+   "cost": 0.00155062,
    "steps": [
+    [
+     "database",
+     "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain"
+    ],
+    [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
+     "documents",
+     "How many pieces of PMP-1 are on pending orders in total, how many are on hand, and how many are we short?"
+    ],
+    [
+     "images",
+     "note-7"
+    ],
+    [
+     "images",
+     "whiteboard"
+    ],
     [
      "api",
      "/stock/PMP-1"
@@ -462,10 +596,6 @@
     [
      "database",
      "SELECT COALESCE(SUM(o.qty),0) AS pending FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.sku = 'PMP-1' AND o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
-    ],
-    [
-     "database",
-     "SELECT COALESCE(SUM(o.qty),0) AS pending, 14 AS on_hand, COALESCE(SUM(o.qty),0) - 14 AS short FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.sku = 'PMP-1' AND o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
     ]
    ]
   },
@@ -481,12 +611,28 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 5.133,
-   "cost": 0.00096216,
+   "seconds": 5.152,
+   "cost": 0.00131704,
    "steps": [
     [
+     "database",
+     "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain"
+    ],
+    [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
      "documents",
-     "Restocking guide"
+     "Following our restocking guide, how many pieces of HOS-1 should we order now?"
+    ],
+    [
+     "images",
+     "note-7"
+    ],
+    [
+     "images",
+     "whiteboard"
     ],
     [
      "api",
@@ -505,20 +651,32 @@
     "euros": 169
    },
    "reason": "",
-   "calls": 2,
-   "seconds": 9.213,
-   "cost": 0.00177282,
+   "calls": 1,
+   "seconds": 2.923,
+   "cost": 0.0007071,
    "steps": [
     [
+     "database",
+     "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain"
+    ],
+    [
+     "database",
+     "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\""
+    ],
+    [
      "documents",
-     "Price match promise"
+     "A customer bought 4 pieces of PMP-1 in one order at 420 euros each. Using the promo price on the whiteboard and our price match promise, how much do we refund in total?"
     ],
     [
      "images",
-     "whiteboard|photo of the promo price whiteboard: what is the promo price for PMP-1 and any conditions shown"
+     "whiteboard"
+    ],
+    [
+     "images",
+     "note-7"
     ]
    ]
   }
  ],
- "cost_per_request": 0.0017912305
+ "cost_per_request": 0.0011454845
 }

@@ -20,7 +20,16 @@ def source_contract(source, allowed, denied, good_input, secret):
     except SourceError as e:
         seen = str(e)
     assert secret not in seen, "a caller without permission saw protected content"
-    for odd in ("", "\x00", "'; --", "../../etc/passwd", "x" * 5000):
+    odd_ones = ("", "\x00", "'; --", "../../etc/passwd", "x" * 5000)
+    for question in (good_input, secret, *odd_ones) if hasattr(source, "first_look") else ():
+        source.first_look(allowed[0], question, allowed[1])
+        for text in source.first_look(denied[0], question, denied[1]):
+            assert isinstance(text, str) and (secret not in text or secret in question)
+            try:
+                assert secret not in "\n".join(i.content for i in source.fetch(denied[0], text, denied[1])), "looking ahead showed protected content"
+            except SourceError:
+                pass
+    for odd in odd_ones:
         try:
             assert isinstance(source.fetch(allowed[0], odd, allowed[1]), list)
         except SourceError as e:

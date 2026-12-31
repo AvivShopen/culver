@@ -94,8 +94,25 @@ def test_two_sets_never_share_a_file(monkeypatch, tmp_path):
         open_set("--run", str(older))
 
 
+def test_nothing_is_proven_with_questions_that_are_used_up(monkeypatch, tmp_path):
+    monkeypatch.setattr(speed, "OUT", tmp_path)
+    monkeypatch.setattr(speed, "marks", lambda *a: [])
+    monkeypatch.setattr(accuracy, "marks", lambda *a: [])
+    run = open_set()
+    run.about["connection"] = speed.CONNECTIONS["service"]
+    one = {"status": "answered", "right": True, "cost": 0, "output": {}, "reference_is_empty": False, "seconds": 1, "own_seconds": 0, "sources": 1,
+           "calls": [{"kind": "next", "seconds": 1, "command": None}], "under_way": 20}
+    asked_in = lambda part, rounds, size: [{**one, "part": part, "round": n, "id": str(i), "fact": i // 2} for n in range(1, rounds + 1) for i in range(size)]
+    run.results = asked_in("company", 5, 60) + asked_in("load", 5, 60) + asked_in("public", 6, 30) + asked_in("saved", 1, 1000)
+    for used_up in (True, False):
+        monkeypatch.setattr(speed, "USED_UP", {run.about["questions"]} if used_up else set())
+        for passed, text, _ in (speed.result(run), accuracy.result(run, 30)):
+            assert passed is not used_up and ("used up" in text) is used_up
+
+
 def test_fewer_public_questions_are_asked_more_often_and_said(monkeypatch, tmp_path):
     monkeypatch.setattr(speed, "OUT", tmp_path)
+    monkeypatch.setattr(speed, "USED_UP", set())
     done = {"status": "answered", "right": True, "cost": 0, "output": {}, "reference_is_empty": False}
     asked_in = lambda part, rounds, size: [{**done, "part": part, "round": n, "id": str(i), "fact": i // 2} for n in range(1, rounds + 1) for i in range(size)]
     run = open_set()

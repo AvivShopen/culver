@@ -1,73 +1,9 @@
 {
  "claim": "3",
  "passed": true,
- "summary": "always included: 30 of 30 right; looked up: 27 of 30 right (it searched the documents in 27 of 30)",
- "when": "2026-12-31T00:40:14+00:00",
+ "summary": "always included: 30 of 30 right; looked up: 30 of 30 right (it searched the documents in 30 of 30)",
+ "when": "2026-12-31T20:00:26+00:00",
  "always_wrong": [],
- "lookup_wrong": [
-  {
-   "id": "test-accounts-PMP-1",
-   "ok": false,
-   "status": "answered",
-   "got": {
-    "orders": 39
-   },
-   "want": {
-    "orders": 31
-   },
-   "reason": "",
-   "calls": 1,
-   "seconds": 3.24,
-   "cost": 0.00073278,
-   "steps": [
-    [
-     "database",
-     "SELECT COUNT(*) AS orders FROM orders WHERE sku = 'PMP-1' AND region = 'west'"
-    ]
-   ]
-  },
-  {
-   "id": "test-accounts-VLV-1",
-   "ok": false,
-   "status": "answered",
-   "got": {
-    "orders": 32
-   },
-   "want": {
-    "orders": 24
-   },
-   "reason": "",
-   "calls": 2,
-   "seconds": 5.861,
-   "cost": 0.00098936,
-   "steps": [
-    [
-     "database",
-     "SELECT COUNT(*) AS orders FROM orders WHERE region = 'west' AND sku = 'VLV-1'"
-    ]
-   ]
-  },
-  {
-   "id": "test-accounts-VLV-2",
-   "ok": false,
-   "status": "answered",
-   "got": {
-    "orders": 30
-   },
-   "want": {
-    "orders": 25
-   },
-   "reason": "",
-   "calls": 1,
-   "seconds": 3.005,
-   "cost": 0.00050458,
-   "steps": [
-    [
-     "database",
-     "SELECT COUNT(*) AS orders FROM orders WHERE sku = 'VLV-2' AND region = 'west'"
-    ]
-   ]
-  }
- ],
- "cost_per_request": 0.0010581306666666668
+ "lookup_wrong": [],
+ "cost_per_request": 0.0010080653333333332
 }

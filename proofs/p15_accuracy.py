@@ -8,8 +8,8 @@ The 60 company questions are asked in 5 rounds, then 60 questions from the publi
 anew, without any that an earlier draw used. The public set must be in the cache folder, see
 proofs/p9_public_questions.py.
 
-There are three sets of questions, chosen with `--questions`. The first two are used up: each has been run, so a good
-result with them proves nothing any more. The third is the default. Each set has company questions
+There are three sets of questions, chosen with `--questions`, and all three are used up: each has been run, so a run with
+them never counts as passed any more. A proof needs a new set. Each set has company questions
 (proofs/gate_questions.py, gate_questions_2.py and gate_questions_3.py) and a public draw of its own. For the third
 draw only 30 public questions were left. They are asked in 6 rounds, so the public part is still 180 of the 480
 answers. Two things get harder with that: a question that is wrong in every round counts 6 times instead of 3, and a
@@ -35,6 +35,7 @@ from culver.core import Caller, Core, Request
 from culver.knowledge import Postgres
 from culver.permissions import Everyone
 from proofs import p9_public_questions as public_set
+from proofs import p14_speed as speed
 from proofs.company import sources, start_service
 from proofs.gate_questions import check, plain
 from proofs.live import admin
@@ -59,7 +60,7 @@ def draw(questions):
 
 def public_verdict(case, compare, variants, result):
     """Judge right after the answer, because some of the data counts back from the day it was loaded."""
-    cited = [e["ref"].removeprefix("database: ") for e in result.evidence]
+    cited = public_set.queries(result.evidence)
     run = {"database": case["db_name"], "category": case["query_category"], "question": case["question"], "reference": case["query"],
            "status": result.status, "reason": result.reason, "sql": cited[-1] if cited else None}
     try:
@@ -195,7 +196,10 @@ def result(run, drawn):
     notes = [f"not finished, missing {missing}"] if missing else []
     if drawn < HOW_MANY:
         notes.append(f"only {drawn} public questions were left to draw, asked in {public_rounds} rounds")
-    return not missing and all(m["met"] for m in judged), f"{'; '.join([*notes, text])}; run: {run}", details
+    fresh = run.about["questions"] not in speed.USED_UP
+    if not fresh:
+        notes.insert(0, "not proven, these questions are used up")
+    return fresh and not missing and all(m["met"] for m in judged), f"{'; '.join([*notes, text])}; run: {run}", details
 
 
 def show(details):
@@ -225,6 +229,7 @@ def main():
     company, public = company_asks("company", QUESTION_SETS[args.questions].FACTS), public_asks(cases, PUBLIC_ROUNDS[args.questions])
     if model := prepare(run, company + public, args):
         shared, databases = sources(None, start_service()), public_sources(cases)
+        speed.read_ahead(run, shared, model, args.stop_at_usd)
         check_references(cases)
         make_cores = lambda watch: {"company": company_core(shared, watch), **{n: Core(watch, [source], Everyone()) for n, source in databases.items()}}
         send(run, company, model, make_cores, args.at_once, args.stop_at_usd)

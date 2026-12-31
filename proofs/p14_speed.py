@@ -18,8 +18,9 @@ What is sent: the 60 company questions of claim 15, one at a time in 5 rounds; t
 then 1,000 runs of saved answers. Both claims read the requests sent one at a time from the same file. Every file
 holds one run: one set of questions, one connection, one model, one version of the code.
 
-There are three sets of questions, chosen with `--questions`. The first two are used up: each has been run, so a good
-result with them proves nothing any more. The third is the default.
+There are three sets of questions, chosen with `--questions`, and all three are used up: each has been run, and the
+product was made faster with them in view. So a run with them never counts as passed either. A proof needs a new set.
+Until there is one, proofs/practice.py gives a quick look with all of them.
 
 How it is measured, decided before the first run:
 - p95 is the shortest time within which at least 95 of 100 requests were done: with n requests, sorted by time, it is
@@ -58,6 +59,7 @@ from pathlib import Path
 from culver.core import Core, Request, Result
 from culver.models import Claude, Scripted
 from culver.runs import Saved
+from culver.settings import CLAUDE
 from proofs import gate_questions, gate_questions_2, gate_questions_3
 from proofs.company import ADMIN, PEOPLE, RULES, permissions, sources, start_service
 from proofs.gate_questions import check, is_right
@@ -67,6 +69,7 @@ from proofs.questions import STR, form
 from proofs.report import OUT, report
 
 QUESTION_SETS = {1: gate_questions, 2: gate_questions_2, 3: gate_questions_3}
+USED_UP = {1, 2, 3}  # seen while the product was built, so nothing is proven with them any more
 ROUNDS, AT_ONCE, SAVED_RUNS = 5, 20, 1000
 PRICES = {CHEAP: (0.10, 0.50)}  # dollars per million tokens, in and out
 USUAL_COST = 0.0013  # dollars per request, from claims 2, 9 and 10
@@ -212,9 +215,9 @@ def arguments(about):
     p = argparse.ArgumentParser(description=about.split("\n")[0])
     p.add_argument("--through", choices=CONNECTIONS, required=True, help="the AI service itself (needs ANTHROPIC_API_KEY) or the claude command")
     p.add_argument("--stop-at-usd", type=float, required=True, help="no request is sent that could bring the cost of the whole run above this")
-    p.add_argument("--questions", type=int, choices=QUESTION_SETS, default=max(QUESTION_SETS), help="which set of questions; all but the last are used up (default: %(default)s)")
+    p.add_argument("--questions", type=int, choices=QUESTION_SETS, default=max(QUESTION_SETS), help=f"which set of questions (used up: {sorted(USED_UP)}, default: %(default)s)")
     p.add_argument("--model", default=CHEAP)
-    p.add_argument("--effort", help="how much the model may think, if the adapter has that setting")
+    p.add_argument("--effort", default=CLAUDE["effort"], help="how much the model may think (default: %(default)s, as in a new setup)")
     p.add_argument("--run", help="file for the raw results, to keep an earlier run or go on with one")
     return p
 
@@ -272,6 +275,20 @@ def company_core(shared, watch):
     return Core(watch, own, permissions(), RULES)
 
 
+def read_ahead(run, shared, model, stop_at):
+    """What a server does when it starts, before anybody asks: read each picture once. It is paid again whenever a run goes
+    on, so the run keeps what it cost each time."""
+    for source in shared:
+        if hasattr(source, "read_ahead"):
+            each = model.most_to_look("") if hasattr(model, "most_to_look") else USUAL_COST
+            if run.cost() + each * len(source.images) > stop_at:
+                raise SystemExit(f"reading the pictures could pass the limit of ${stop_at}")
+            source.eyes, began = model, time.monotonic()
+            number, spent = source.read_ahead()
+            run.add({"part": "pictures", "round": len(run.part("pictures")) + 1, "id": "read ahead", "cost": spent})
+            print(f"read {number} pictures beforehand in {time.monotonic() - began:.1f} s for ${spent:.4f}, as a server does when it starts")
+
+
 def put(ask, cores, watch, at_once, under_way):
     """Send one request and return everything worth keeping about it."""
     watch.calls = calls = []
@@ -307,7 +324,7 @@ def send(run, asks, model, make_cores, at_once, stop_at):
             with lock:
                 if not todo:
                     return
-                dearest = max([r["cost"] for r in run.results], default=USUAL_COST) or USUAL_COST
+                dearest = max([r["cost"] for r in run.results if r["part"] != "pictures"], default=USUAL_COST) or USUAL_COST
                 if run.cost() + dearest * (under_way + 1) > stop_at:
                     why = f"the next request could pass the limit of ${stop_at}"
                     stop.set()
@@ -339,7 +356,7 @@ def prepare(run, asks, args):
     left = len(asks) - sum(r["part"] in {a.part for a in asks} for r in run.results)
     if not left:
         return None
-    paid = [r["cost"] for r in run.results if r["cost"]]
+    paid = [r["cost"] for r in run.results if r["cost"] and r["part"] != "pictures"]
     each = statistics.mean(paid) if paid else USUAL_COST
     print(f"{left} of {len(asks)} requests to go, about ${left * each:.2f} at ${each:.4f} each; spent so far ${run.cost():.2f}, limit ${args.stop_at_usd:.2f}", flush=True)
     model = connect(args.through, args.model, args.effort)
@@ -488,10 +505,13 @@ def result(run):
         details["twenty_at_once"]["sent_while_19_others_ran"] = sum(r["under_way"] == AT_ONCE for r in load)
     if saved:
         details["saved_answers"] = {"seconds": figures(saved), "right": sum(r["right"] for r in saved), "calls_to_the_ai": NoModel.calls}
-    passed = direct and not missing and run.about["at_once"] == 1 and all(m["met"] for m in judged)
+    fresh = run.about["questions"] not in USED_UP
+    passed = direct and fresh and not missing and run.about["at_once"] == 1 and all(m["met"] for m in judged)
     notes = []
     if not direct:
         notes.append("not proven, measured through the command line")
+    if not fresh:
+        notes.append("not proven, these questions are used up")
     if missing:
         notes.append(f"not finished, missing {missing}")
     marked = "; ".join(f"{m['mark']}: {shown(m['measured'])} (at most {m['at_most']}, {'met' if m['met'] else 'not met'})" for m in judged)
@@ -527,6 +547,7 @@ def main():
     one_at_a_time, load = company_asks("company", facts), [] if args.no_load else company_asks("load", facts)
     model, shared = prepare(run, one_at_a_time + load, args), sources(None, start_service())
     if model:
+        read_ahead(run, shared, model, args.stop_at_usd)
         make_cores = lambda watch: {"company": company_core(shared, watch)}
         send(run, one_at_a_time, model, make_cores, 1, args.stop_at_usd)
         send(run, load, model, make_cores, AT_ONCE, args.stop_at_usd)

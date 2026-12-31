@@ -1,8 +1,8 @@
 {
  "claim": 8,
  "passed": true,
- "summary": "5 of 5 requests saved; 500 repeats with 0 model calls, 500 right, 5 of 5 always the same; after changing the data 5 of 5 right for the asker. Other people: 20 of 20 right, 20 of 20 after the change. Renamed column: 5 of 5 failed clearly. Drafts: 20 of 20 approvable, 18 savable. A repeat took 15 ms and no money; a draft 10.3 s and $0.0018",
- "when": "2026-12-31T00:46:11+00:00",
+ "summary": "5 of 5 requests saved; 500 repeats with 0 model calls, 500 right, 5 of 5 always the same; after changing the data 5 of 5 right for the asker. Other people: 20 of 20 right, 20 of 20 after the change. Renamed column: 5 of 5 failed clearly. Drafts: 20 of 20 approvable, 19 savable. A repeat took 14 ms and no money; a draft 7.4 s and $0.0011",
+ "when": "2026-12-31T20:00:26+00:00",
  "pass_mark_met": true,
  "extra_checks_met": true,
  "tries_needed": {
@@ -72,11 +72,12 @@
     }
    ],
    "queries": [
-    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY EXTRACT(MONTH FROM o.placed_on) ORDER BY month"
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1"
    ],
-   "seconds": 10.181,
-   "cost": 0.00207051,
-   "calls": 2
+   "seconds": 7.648,
+   "cost": 0.0010145,
+   "calls": 1
   },
   {
    "case": "months",
@@ -137,11 +138,12 @@
     }
    ],
    "queries": [
-    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%') GROUP BY 1 ORDER BY 1;"
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1"
    ],
-   "seconds": 12.363,
-   "cost": 0.00234861,
-   "calls": 2
+   "seconds": 7.586,
+   "cost": 0.001011,
+   "calls": 1
   },
   {
    "case": "months",
@@ -202,11 +204,12 @@
     }
    ],
    "queries": [
-    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1;"
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND LEFT(c.name, 4) <> 'TEST' GROUP BY 1 ORDER BY 1"
    ],
-   "seconds": 11.438,
-   "cost": 0.00221791,
-   "calls": 2
+   "seconds": 7.643,
+   "cost": 0.0010745,
+   "calls": 1
   },
   {
    "case": "months",
@@ -267,11 +270,12 @@
     }
    ],
    "queries": [
-    "SELECT EXTRACT(MONTH FROM o.placed_on)::int AS month, ROUND(SUM(o.total))::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1"
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT CAST(EXTRACT(MONTH FROM o.placed_on) AS integer) AS month, CAST(ROUND(SUM(o.total), 0) AS integer) AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND EXTRACT(YEAR FROM o.placed_on) = 2026 AND c.name NOT LIKE 'TEST%' GROUP BY 1 ORDER BY 1"
    ],
-   "seconds": 11.359,
-   "cost": 0.00222321,
-   "calls": 2
+   "seconds": 7.155,
+   "cost": 0.0009965,
+   "calls": 1
   },
   {
    "case": "top-five",
@@ -304,11 +308,12 @@
     }
    ],
    "queries": [
-    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY SUM(o.total) DESC LIMIT 5;"
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5"
    ],
-   "seconds": 9.148,
-   "cost": 0.0018579,
-   "calls": 2
+   "seconds": 4.738,
+   "cost": 0.00072689,
+   "calls": 1
   },
   {
    "case": "top-five",
@@ -341,11 +346,12 @@
     }
    ],
    "queries": [
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
     "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY SUM(o.total) DESC LIMIT 5"
    ],
-   "seconds": 8.835,
-   "cost": 0.00123725,
-   "calls": 2
+   "seconds": 4.319,
+   "cost": 0.00040233,
+   "calls": 1
   },
   {
    "case": "top-five",
@@ -378,11 +384,12 @@
     }
    ],
    "queries": [
-    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5"
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT c.name AS name, round(sum(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC LIMIT 5"
    ],
-   "seconds": 7.636,
-   "cost": 0.00113925,
-   "calls": 2
+   "seconds": 3.988,
+   "cost": 0.00037033,
+   "calls": 1
   },
   {
    "case": "top-five",
@@ -415,11 +422,12 @@
     }
    ],
    "queries": [
-    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue DESC, c.name ASC LIMIT 5"
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT c.name AS name, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY SUM(o.total) DESC LIMIT 5"
    ],
-   "seconds": 8.066,
-   "cost": 0.00113555,
-   "calls": 2
+   "seconds": 4.059,
+   "cost": 0.00036233,
+   "calls": 1
   },
   {
    "case": "old-pending",
@@ -597,11 +605,13 @@
     }
    ],
    "queries": [
-    "SELECT o.id AS order_id, o.placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
+    "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"sku\") between 3 and 60 union all select distinct 'salaries.employee' as found_in, \"employee\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"employee\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"employee\") between 3 and 60 union all select distinct 'customers.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"name\") between 3 and 60 union all select distinct 'products.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"name\") between 3 and 60 union all select distinct 'salaries.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"region\") between 3 and 60 union all select distinct 'customers.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"region\") between 3 and 60 union all select distinct 'orders.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"region\") between 3 and 60 union all select distinct 'customers.segment' as found_in, \"segment\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"segment\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"segment\") between 3 and 60 union all select distinct 'orders.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"sku\") between 3 and 60 union all select distinct 'orders.status' as found_in, \"status\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"status\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"status\") between 3 and 60) f, (select ' pending orders placed before 1 july 2026 oldest first then by order number' as request) q\n                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20",
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "select o.id as order_id, o.placed_on::text as placed_on, round(o.total)::integer as total from orders o join customers c on c.id = o.customer_id where o.status = 'pending' and o.placed_on < date '2026-07-01' and c.name not like 'TEST%' order by o.placed_on, o.id"
    ],
-   "seconds": 11.152,
-   "cost": 0.00258782,
-   "calls": 2
+   "seconds": 4.854,
+   "cost": 0.00091091,
+   "calls": 1
   },
   {
    "case": "old-pending",
@@ -779,11 +789,13 @@
     }
    ],
    "queries": [
-    "SELECT o.id AS order_id, o.placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
+    "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"sku\") between 3 and 60 union all select distinct 'salaries.employee' as found_in, \"employee\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"employee\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"employee\") between 3 and 60 union all select distinct 'customers.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"name\") between 3 and 60 union all select distinct 'products.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"name\") between 3 and 60 union all select distinct 'salaries.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"region\") between 3 and 60 union all select distinct 'customers.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"region\") between 3 and 60 union all select distinct 'orders.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"region\") between 3 and 60 union all select distinct 'customers.segment' as found_in, \"segment\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"segment\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"segment\") between 3 and 60 union all select distinct 'orders.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"sku\") between 3 and 60 union all select distinct 'orders.status' as found_in, \"status\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"status\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"status\") between 3 and 60) f, (select ' pending orders placed before 1 july 2026 oldest first then by order number' as request) q\n                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20",
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT o.id AS order_id, o.placed_on::text AS placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND left(c.name, 4) <> 'TEST' ORDER BY o.placed_on, o.id"
    ],
-   "seconds": 10.402,
-   "cost": 0.00125688,
-   "calls": 2
+   "seconds": 4.654,
+   "cost": 0.00087241,
+   "calls": 1
   },
   {
    "case": "old-pending",
@@ -961,11 +973,13 @@
     }
    ],
    "queries": [
-    "SELECT o.id AS order_id, o.placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on, o.id"
+    "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"sku\") between 3 and 60 union all select distinct 'salaries.employee' as found_in, \"employee\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"employee\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"employee\") between 3 and 60 union all select distinct 'customers.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"name\") between 3 and 60 union all select distinct 'products.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"name\") between 3 and 60 union all select distinct 'salaries.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"region\") between 3 and 60 union all select distinct 'customers.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"region\") between 3 and 60 union all select distinct 'orders.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"region\") between 3 and 60 union all select distinct 'customers.segment' as found_in, \"segment\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"segment\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"segment\") between 3 and 60 union all select distinct 'orders.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"sku\") between 3 and 60 union all select distinct 'orders.status' as found_in, \"status\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"status\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"status\") between 3 and 60) f, (select ' pending orders placed before 1 july 2026 oldest first then by order number' as request) q\n                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20",
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT o.id AS order_id, o.placed_on::text AS placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
    ],
-   "seconds": 12.31,
-   "cost": 0.00210077,
-   "calls": 2
+   "seconds": 5.27,
+   "cost": 0.00050089,
+   "calls": 1
   },
   {
    "case": "old-pending",
@@ -1143,28 +1157,33 @@
     }
    ],
    "queries": [
-    "SELECT o.id AS order_id, o.placed_on AS placed_on, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.placed_on ASC, o.id ASC"
+    "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"sku\") between 3 and 60 union all select distinct 'salaries.employee' as found_in, \"employee\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"employee\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"employee\") between 3 and 60 union all select distinct 'customers.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"name\") between 3 and 60 union all select distinct 'products.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"name\") between 3 and 60 union all select distinct 'salaries.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"region\") between 3 and 60 union all select distinct 'customers.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"region\") between 3 and 60 union all select distinct 'orders.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"region\") between 3 and 60 union all select distinct 'customers.segment' as found_in, \"segment\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"segment\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"segment\") between 3 and 60 union all select distinct 'orders.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"sku\") between 3 and 60 union all select distinct 'orders.status' as found_in, \"status\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"status\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"status\") between 3 and 60) f, (select ' pending orders placed before 1 july 2026 oldest first then by order number' as request) q\n                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20",
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "select o.id as order_id, o.placed_on::text as placed_on, round(o.total)::integer as total from orders o join customers c on c.id = o.customer_id where o.status = 'pending' and o.placed_on < date '2026-07-01' and c.name not like 'TEST%' order by o.placed_on, o.id"
    ],
-   "seconds": 11.322,
-   "cost": 0.00191107,
-   "calls": 2
+   "seconds": 5.02,
+   "cost": 0.00046989,
+   "calls": 1
   },
   {
    "case": "pending-value",
    "attempt": 1,
    "approved": true,
    "saved_as": null,
-   "why_not_saved": "this answer is not the direct result of one fetch, so it cannot be repeated without a model",
+   "why_not_saved": "the query is limited to 'north', which describes the person who asked, so it would be wrong for others",
    "status": "answered",
    "reason": "",
    "output": {
     "pending_value": 67473
    },
    "queries": [
-    "SELECT o.region, ROUND(SUM(o.total), 0) AS pending_value_euros, COUNT(*) AS pending_orders FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%' GROUP BY o.region ORDER BY o.region"
+    "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"sku\") between 3 and 60 union all select distinct 'salaries.employee' as found_in, \"employee\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"employee\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"employee\") between 3 and 60 union all select distinct 'customers.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"name\") between 3 and 60 union all select distinct 'products.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"name\") between 3 and 60 union all select distinct 'salaries.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"region\") between 3 and 60 union all select distinct 'customers.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"region\") between 3 and 60 union all select distinct 'orders.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"region\") between 3 and 60 union all select distinct 'customers.segment' as found_in, \"segment\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"segment\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"segment\") between 3 and 60 union all select distinct 'orders.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"sku\") between 3 and 60 union all select distinct 'orders.status' as found_in, \"status\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"status\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"status\") between 3 and 60) f, (select ' what is the total value of the orders that are pending now in my region' as request) q\n                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20",
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT round(sum(o.total))::int AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND c.name NOT LIKE 'TEST%'",
+    "SELECT o.region, round(sum(o.total))::int AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%' GROUP BY o.region ORDER BY o.region"
    ],
-   "seconds": 23.74,
-   "cost": 0.0046945,
+   "seconds": 21.822,
+   "cost": 0.0044274,
    "calls": 5
   },
   {
@@ -1179,29 +1198,34 @@
     "pending_value": 67473
    },
    "queries": [
-    "SELECT ROUND(SUM(o.total))::bigint AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
+    "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"sku\") between 3 and 60 union all select distinct 'salaries.employee' as found_in, \"employee\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"employee\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"employee\") between 3 and 60 union all select distinct 'customers.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"name\") between 3 and 60 union all select distinct 'products.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"name\") between 3 and 60 union all select distinct 'salaries.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"region\") between 3 and 60 union all select distinct 'customers.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"region\") between 3 and 60 union all select distinct 'orders.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"region\") between 3 and 60 union all select distinct 'customers.segment' as found_in, \"segment\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"segment\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"segment\") between 3 and 60 union all select distinct 'orders.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"sku\") between 3 and 60 union all select distinct 'orders.status' as found_in, \"status\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"status\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"status\") between 3 and 60) f, (select ' what is the total value of the orders that are pending now in my region' as request) q\n                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20",
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
    ],
-   "seconds": 6.736,
-   "cost": 0.0006845,
+   "seconds": 5.401,
+   "cost": 0.00050476,
    "calls": 1
   },
   {
    "case": "pending-value",
    "attempt": 3,
    "approved": true,
-   "saved_as": null,
-   "why_not_saved": "the query is limited to 'north', which describes the person who asked, so it would be wrong for others",
+   "saved_as": "pending-value-3",
+   "why_not_saved": null,
    "status": "answered",
    "reason": "",
    "output": {
     "pending_value": 67473
    },
    "queries": [
-    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND COALESCE(c.name, '') NOT LIKE 'TEST%'",
-    "SELECT o.region, ROUND(SUM(o.total))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND COALESCE(c.name, '') NOT LIKE 'TEST%' GROUP BY o.region ORDER BY o.region"
+    "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"sku\") between 3 and 60 union all select distinct 'salaries.employee' as found_in, \"employee\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"employee\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"employee\") between 3 and 60 union all select distinct 'customers.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"name\") between 3 and 60 union all select distinct 'products.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"name\") between 3 and 60 union all select distinct 'salaries.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"region\") between 3 and 60 union all select distinct 'customers.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"region\") between 3 and 60 union all select distinct 'orders.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"region\") between 3 and 60 union all select distinct 'customers.segment' as found_in, \"segment\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"segment\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"segment\") between 3 and 60 union all select distinct 'orders.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"sku\") between 3 and 60 union all select distinct 'orders.status' as found_in, \"status\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"status\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"status\") between 3 and 60) f, (select ' what is the total value of the orders that are pending now in my region' as request) q\n                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20",
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT ROUND(SUM(o.total))::int AS total_value_eur FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')",
+    "SELECT ROUND(SUM(o.total))::int AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'north' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')",
+    "SELECT ROUND(SUM(o.total))::int AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')"
    ],
-   "seconds": 22.817,
-   "cost": 0.0036831,
+   "seconds": 20.199,
+   "cost": 0.00402242,
    "calls": 5
   },
   {
@@ -1216,11 +1240,14 @@
     "pending_value": 67473
    },
    "queries": [
-    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')"
+    "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"sku\") between 3 and 60 union all select distinct 'salaries.employee' as found_in, \"employee\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"employee\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"employee\") between 3 and 60 union all select distinct 'customers.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"name\") between 3 and 60 union all select distinct 'products.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"name\") between 3 and 60 union all select distinct 'salaries.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"region\") between 3 and 60 union all select distinct 'customers.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"region\") between 3 and 60 union all select distinct 'orders.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"region\") between 3 and 60 union all select distinct 'customers.segment' as found_in, \"segment\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"segment\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"segment\") between 3 and 60 union all select distinct 'orders.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"sku\") between 3 and 60 union all select distinct 'orders.status' as found_in, \"status\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"status\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"status\") between 3 and 60) f, (select ' what is the total value of the orders that are pending now in my region' as request) q\n                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20",
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "SELECT o.region, SUM(o.total) AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%' GROUP BY o.region ORDER BY o.region",
+    "SELECT ROUND(SUM(o.total))::integer AS pending_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
    ],
-   "seconds": 7.268,
-   "cost": 0.0007765,
-   "calls": 1
+   "seconds": 15.234,
+   "cost": 0.00232564,
+   "calls": 3
   },
   {
    "case": "largest",
@@ -1236,10 +1263,12 @@
     "total": 16731
    },
    "queries": [
-    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::int AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' AND o.total = (SELECT MAX(o2.total) FROM orders o2 JOIN customers c2 ON c2.id = o2.customer_id WHERE o2.status = 'delivered' AND o2.placed_on >= DATE '2026-01-01' AND o2.placed_on < DATE '2027-01-01' AND c2.name NOT LIKE 'TEST%')"
+    "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"sku\") between 3 and 60 union all select distinct 'salaries.employee' as found_in, \"employee\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"employee\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"employee\") between 3 and 60 union all select distinct 'customers.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"name\") between 3 and 60 union all select distinct 'products.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"name\") between 3 and 60 union all select distinct 'salaries.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"region\") between 3 and 60 union all select distinct 'customers.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"region\") between 3 and 60 union all select distinct 'orders.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"region\") between 3 and 60 union all select distinct 'customers.segment' as found_in, \"segment\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"segment\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"segment\") between 3 and 60 union all select distinct 'orders.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"sku\") between 3 and 60 union all select distinct 'orders.status' as found_in, \"status\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"status\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"status\") between 3 and 60) f, (select ' the largest delivered order placed in 2026 order number customer name and total' as request) q\n                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20",
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "select o.id as order_id, c.name as customer, round(o.total)::integer as total from orders o join customers c on c.id = o.customer_id where o.status = 'delivered' and o.placed_on >= date '2026-01-01' and o.placed_on < date '2027-01-01' and c.name not like 'TEST%' order by o.total desc limit 1"
    ],
-   "seconds": 5.579,
-   "cost": 0.0013564,
+   "seconds": 3.889,
+   "cost": 0.00082225,
    "calls": 1
   },
   {
@@ -1256,10 +1285,12 @@
     "total": 16731
    },
    "queries": [
-    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC, o.id LIMIT 1"
+    "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"sku\") between 3 and 60 union all select distinct 'salaries.employee' as found_in, \"employee\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"employee\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"employee\") between 3 and 60 union all select distinct 'customers.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"name\") between 3 and 60 union all select distinct 'products.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"name\") between 3 and 60 union all select distinct 'salaries.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"region\") between 3 and 60 union all select distinct 'customers.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"region\") between 3 and 60 union all select distinct 'orders.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"region\") between 3 and 60 union all select distinct 'customers.segment' as found_in, \"segment\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"segment\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"segment\") between 3 and 60 union all select distinct 'orders.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"sku\") between 3 and 60 union all select distinct 'orders.status' as found_in, \"status\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"status\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"status\") between 3 and 60) f, (select ' the largest delivered order placed in 2026 order number customer name and total' as request) q\n                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20",
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "select o.id as order_id, c.name as customer, round(o.total)::integer as total from orders o join customers c on c.id = o.customer_id where o.status = 'delivered' and o.placed_on >= date '2026-01-01' and o.placed_on < date '2027-01-01' and c.name not like 'TEST%' order by o.total desc limit 1"
    ],
-   "seconds": 4.372,
-   "cost": 0.00045486,
+   "seconds": 5.459,
+   "cost": 0.00054078,
    "calls": 1
   },
   {
@@ -1276,10 +1307,12 @@
     "total": 16731
    },
    "queries": [
-    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1"
+    "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"sku\") between 3 and 60 union all select distinct 'salaries.employee' as found_in, \"employee\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"employee\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"employee\") between 3 and 60 union all select distinct 'customers.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"name\") between 3 and 60 union all select distinct 'products.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"name\") between 3 and 60 union all select distinct 'salaries.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"region\") between 3 and 60 union all select distinct 'customers.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"region\") between 3 and 60 union all select distinct 'orders.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"region\") between 3 and 60 union all select distinct 'customers.segment' as found_in, \"segment\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"segment\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"segment\") between 3 and 60 union all select distinct 'orders.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"sku\") between 3 and 60 union all select distinct 'orders.status' as found_in, \"status\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"status\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"status\") between 3 and 60) f, (select ' the largest delivered order placed in 2026 order number customer name and total' as request) q\n                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20",
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "select o.id as order_id, c.name as customer, round(o.total)::integer as total from orders o join customers c on c.id = o.customer_id where o.status = 'delivered' and o.placed_on >= '2026-01-01' and o.placed_on < '2027-01-01' and left(c.name, 4) <> 'TEST' order by o.total desc limit 1"
    ],
-   "seconds": 4.677,
-   "cost": 0.00048586,
+   "seconds": 4.888,
+   "cost": 0.00050328,
    "calls": 1
   },
   {
@@ -1296,11 +1329,13 @@
     "total": 16731
    },
    "queries": [
-    "SELECT o.id AS order_id, c.name AS customer, ROUND(o.total)::integer AS total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-01-01' AND o.placed_on < DATE '2027-01-01' AND c.name NOT LIKE 'TEST%' ORDER BY o.total DESC LIMIT 1;"
+    "/* names of the request that are in this database; look for any others elsewhere */ select found_in, value from (select distinct 'products.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"sku\") between 3 and 60 union all select distinct 'salaries.employee' as found_in, \"employee\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"employee\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"employee\") between 3 and 60 union all select distinct 'customers.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"name\") between 3 and 60 union all select distinct 'products.name' as found_in, \"name\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"name\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"products\" where length(\"name\") between 3 and 60 union all select distinct 'salaries.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"salaries\" where length(\"region\") between 3 and 60 union all select distinct 'customers.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"region\") between 3 and 60 union all select distinct 'orders.region' as found_in, \"region\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"region\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"region\") between 3 and 60 union all select distinct 'customers.segment' as found_in, \"segment\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"segment\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"customers\" where length(\"segment\") between 3 and 60 union all select distinct 'orders.sku' as found_in, \"sku\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"sku\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"sku\") between 3 and 60 union all select distinct 'orders.status' as found_in, \"status\" collate \"default\" as value,\n                       ' ' || btrim(regexp_replace(lower(\"status\" collate \"default\"), '\\W+', ' ', 'g')) as plain\n                       from \"public\".\"orders\" where length(\"status\") between 3 and 60) f, (select ' the largest delivered order placed in 2026 order number customer name and total' as request) q\n                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20",
+    "select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"C\", \"name\"::text collate \"C\", \"list_price\"::text collate \"C\"",
+    "select o.id as order_id, c.name as customer, round(o.total)::integer as total from orders o join customers c on c.id = o.customer_id where o.status = 'delivered' and o.placed_on >= date '2026-01-01' and o.placed_on < date '2027-01-01' and left(c.name, 4) <> 'TEST' order by o.total desc limit 1"
    ],
-   "seconds": 7.548,
-   "cost": 0.00109712,
-   "calls": 2
+   "seconds": 4.58,
+   "cost": 0.00040728,
+   "calls": 1
   }
  ],
  "repeats": {
@@ -5483,5 +5518,5 @@
    "output": null
   }
  ],
- "total_draft_cost": 0.0353
+ "total_draft_cost": 0.0223
 }

@@ -4,12 +4,13 @@ import subprocess
 import tempfile
 
 from culver.models._image import read_image
+from culver.settings import CLAUDE
 
 
 class ClaudeCLI:
     """The command is started for every call, with its own tools switched off."""
 
-    def __init__(self, model="claude-haiku-5-5", timeout=120, effort=None):
+    def __init__(self, model="claude-haiku-5-5", timeout=120, effort=CLAUDE["effort"]):
         self.model, self.timeout, self.effort = model, timeout, effort
         self.cwd = tempfile.mkdtemp(prefix="culver-")
 

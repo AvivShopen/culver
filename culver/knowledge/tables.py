@@ -179,7 +179,8 @@ class Tables:
         own = self._own(caller, allow)
         return "\n".join([
             f"Tables, asked with SQL as SQLite understands it. Input: one SELECT statement. At most {self.max_rows} rows come back.",
-            "Let the query do all arithmetic, counting and ranking: never calculate from rows yourself. Round only if asked to.",
+            "Let one statement find the rows and do all the counting, ranking and arithmetic on them. Round only if asked to.",
+            "Only a short sum with a few numbers that you already have is yours to do: never send a statement just to calculate.",
             "Dividing two whole numbers drops the rest, so write 1.0 * a / b.",
             "Join the tables you need, so that one statement brings every column you need.",
             "Give one row for each thing asked about, never a list packed into one row.",

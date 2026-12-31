@@ -119,10 +119,11 @@ def test_a_call_that_took_too_long_is_not_paid_for_twice(service):
     assert len(service[0].seen) == 1
 
 
-def test_a_busy_service_is_asked_again_and_an_error_costs_nothing(service, monkeypatch):
+def test_a_busy_service_is_asked_again_and_an_error_costs_nothing(service, monkeypatch, caplog):
     monkeypatch.setattr(claude.time, "sleep", lambda seconds: None)
     service[0].errors[:] = [429, 529]
     assert service[1].next("s", "t", action_schema(None))[0] == {"action": "refuse"}
+    assert [r.args for r in caplog.records if r.name == "culver.models.claude"] == [(429,), (529,)]  # whoever runs it can see why it is slow
     for errors, calls in (([401], 1), ([500, 500, 500], 3)):
         service[0].seen.clear()
         service[0].errors[:] = errors
@@ -145,6 +146,12 @@ def test_the_effort_is_sent_with_and_without_a_form(service):
     model.next("s", "t", {})  # a form the service cannot hold a reply to
     configs = [s["output_config"] for s in service[0].seen]
     assert [c["effort"] for c in configs] == ["low", "low"] and "format" in configs[0]
+
+
+def test_thinking_can_be_switched_off(service):
+    Claude("some-model", price=(1.0, 5.0), client=service[1].client, effort="none").next("s", "t", action_schema(None))
+    sent = service[0].seen[-1]
+    assert sent["thinking"] == {"type": "disabled"} and "effort" not in sent["output_config"]
 
 
 def test_look_sends_the_picture(service, tmp_path):

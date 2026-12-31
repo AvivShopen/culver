@@ -7,6 +7,8 @@ never more than the core reports.
 "Repeated" means that the model is asked for a finished step again, that one is paid for again, or that one is stored
 twice. Reading is counted apart: when a run is resumed, the core reads once more what a source had shown to this person
 by its own judgement, because only the source can tell whether they may still see it (see still_holds in the core).
+Steps that the core took by itself before it asked the model are not among the finished steps counted here, because the
+model never asked for them. They may not be stored twice either.
 
 A model that cannot say what its next call costs at most cannot be held to a cost limit exactly. Such models get runs of
 their own, and the result says how often and how far they went over.
@@ -255,7 +257,7 @@ while len(trials) < 15:
         p = subprocess.Popen([sys.executable, "-m", "proofs.p7b_limits", url, run_id, meter.name], stdout=subprocess.PIPE)
         p.stdout.readline()
         time.sleep(rnd.uniform(.05, .25)); p.send_signal(signal.SIGKILL); p.wait(); p.stdout.close()
-        saved.append(store.db.execute("select count(*) from culver.steps where run_id = %s", [run_id]).fetchone()[0])
+        saved.append(store.db.execute("select count(*) from culver.steps where run_id = %s and step->'ahead' is null", [run_id]).fetchone()[0])
     if saved[-1] == len(SKUS) and store.db.execute("select status from culver.runs where id = %s", [run_id]).fetchone()[0] != "running":
         continue  # it finished before it could be killed
     asked, read = len(open(meter.name).readlines()), Counter(Service.calls)

@@ -6,7 +6,8 @@
     culver start my-setup        start that setup
     culver ask "a question"      ask a running server from the command line
 
-It answers only on this machine. With Claude, a question and the knowledge that matches it are sent to Anthropic.
+It answers only on this machine. With Claude, a question and the knowledge that matches it are sent to Anthropic, and at
+the start your pictures, if there are any, to have them read once.
 With --ollama MODEL everything stays here.
 """
 import argparse
@@ -76,6 +77,14 @@ def app_of(setup):
     return app
 
 
+def read_ahead(sources):
+    """What takes long to read, such as pictures, is read once while nobody waits for it."""
+    for source in sources:
+        if hasattr(source, "read_ahead"):
+            number, spent = source.read_ahead()
+            print(f"Read {number} pictures of {source.name!r} for ${spent:.4f}, so nobody has to wait for that.", flush=True)
+
+
 def serve(setup, port, browser=True):
     sock = listen(port)
     url = f"http://127.0.0.1:{sock.getsockname()[1]}/"
@@ -86,6 +95,7 @@ def serve(setup, port, browser=True):
     print(f"\n{setup.about['title']} is ready:\n\n    {url}\n\nStop with Ctrl+C.", flush=True)
     if setup.about.get("people"):
         print("Whoever opens this page can be any of its people. For real use, take out switch_people and change the keys.", flush=True)
+    threading.Thread(target=read_ahead, args=(list(setup.core.sources.values()),), daemon=True).start()
     if browser:
         threading.Timer(1, webbrowser.open, [url]).start()
     with contextlib.suppress(KeyboardInterrupt):

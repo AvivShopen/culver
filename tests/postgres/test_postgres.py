@@ -268,3 +268,94 @@ def test_groups_given_as_a_set_are_signed_like_a_list(db):
 def test_letters_beyond_english_reach_the_model_as_they_are(db, allow):
     item = db.fetch(allow("ana")[0], "select 'Müller, 東京' as name", allow("ana")[1])[0]
     assert "Müller, 東京" in item.content
+
+
+def found(db, who, question):
+    """What the first look brings for this question: the names in it, and the rows of the short lists."""
+    looks = db.first_look(who[0], question, who[1])
+    lists = [ask(db, who, q).rows for q in looks if q in db.known.lists]
+    return [tuple(r.values()) for q in looks if q not in db.known.lists for r in ask(db, who, q).rows], lists
+
+
+def test_names_in_the_request_are_found(db, allow, company):
+    with psycopg.connect(company.ADMIN) as c:
+        name, = c.execute("select name from customers where name !~* '^(TEST|north)' order by id limit 1").fetchone()
+    names, _ = found(db, allow("dia"), f"how many deep pumps did {name.upper()} get,pending or not?")
+    assert names == [("customers.name", name), ("orders.status", "pending"), ("products.name", "Deep pump")]
+
+
+def test_a_name_that_is_hidden_from_someone_is_not_found_for_them(db, allow, company):
+    with psycopg.connect(company.ADMIN) as c:
+        name, = c.execute("select name from customers where region = 'south' and name not like 'TEST%' limit 1").fetchone()
+    assert ("customers.name", name) in found(db, allow("ben"), f"orders of {name}")[0]
+    assert found(db, allow("ana"), f"orders of {name}")[0] == []
+
+
+@pytest.mark.parametrize("question", ["", "'; drop table orders; --", "it's 100% {x} {0} \\ $1 %s", "\x00", "é" * 5000, "*/ select 1 /*", "--- ???", "xmin"])
+def test_odd_questions_do_no_harm(db, allow, question):
+    assert found(db, allow("ana"), question)[0] == []
+
+
+def test_only_short_tables_for_everyone_are_shown_as_a_whole(db, allow, company, change):
+    _, lists = found(db, allow("ana"), "x")
+    assert [len(rows) for rows in lists] == [8] and lists[0][0].keys() == {"sku", "name", "list_price"}
+    long = "create table cities as select i as id, 'city ' || i as name from generate_series(1, 31) i; grant select on cities to reader"
+    with change(long, "drop table cities"):
+        source = Postgres(company.READER, company.SECRET, open_tables=["products", "cities"])
+        assert len(source.known.lists) == 1 and "customers" not in source.known.lists[0]
+
+
+@pytest.mark.parametrize("odd", [
+    "create table odd (t text); insert into odd values (null), (null)",
+    "create table odd (word text collate blind); insert into odd values ('Deep pump')",
+    "create table odd (setval text, xmin2 text); insert into odd values ('Deep pump', 'x')",
+    "create table odd (picture json); insert into odd values ('{}')",
+    "create table odd (shop text); alter table odd enable row level security; "
+    "create policy p on odd for select using (shop = current_setting('app.tenant'))",
+])
+def test_one_odd_table_does_not_take_the_others_along(company, allow, change, odd):
+    blind = "create collation if not exists blind (provider = icu, locale = 'und-u-ks-level2', deterministic = false)"
+    with change(blind, "drop collation blind"), change(f"{odd}; grant select on odd to reader", "drop table odd"):
+        source = Postgres(company.READER, company.SECRET, open_tables=["products", "odd"])
+        assert "odd(" in source.schema_text and any("products" in query for query in source.known.lists)
+        assert any("odd" in query for query in source.known.lists) is not ("setval" in odd or "tenant" in odd)
+        assert ask(source, allow("ana"), "select name from products where sku = 'PMP-2'").rows
+        if "tenant" not in odd:  # a table that nobody can read is of no use for names either
+            assert ("products.name", "Deep pump") in found(source, allow("ana"), "a deep pump")[0]
+
+
+def test_a_wide_table_leaves_room_for_the_others(company, change):
+    wide = f"create table a_wide ({', '.join(f'c{n} text' for n in range(60))}); grant select on a_wide to reader"
+    with change(wide, "drop table a_wide"):
+        source = Postgres(company.READER, company.SECRET, open_tables=["products", "a_wide"])
+        assert ("public", "products", "name") in source.known.texts and len(source.known.texts) == 40
+
+
+def test_nobody_waits_long_for_what_was_not_asked_for(company, allow, change):
+    source = Postgres(company.READER, company.SECRET, open_tables=["products"])
+    who, may = allow("ana")
+    [names, *_] = source.first_look(who, "a deep pump", may)
+    with psycopg.connect(company.ADMIN) as c:
+        c.execute("lock table products in access exclusive mode")
+        start = time.monotonic()
+        with pytest.raises(SourceError):
+            source.fetch(who, names, may)
+        assert time.monotonic() - start < 1
+        assert names not in source.first_look(who, "a deep pump", may)  # and not again with every question
+    source._check(psycopg.connect(company.READER))
+    assert names in source.first_look(who, "a deep pump", may)
+
+
+def test_short_lists_come_in_the_same_order_every_time(company, allow, change):
+    source, touch = Postgres(company.READER, company.SECRET, open_tables=["products"]), "update products set list_price = list_price where sku = 'PMP-1'"
+    [query] = source.known.lists
+    before = ask(source, allow("ana"), query).content
+    with change(touch, touch):
+        assert ask(source, allow("ana"), query).content == before
+
+
+def test_a_table_too_large_for_a_quick_look_is_left_out(company, change):
+    big = "create table big as select repeat('x', 100) as word from generate_series(1, 20000); grant select on big to reader"
+    with change(big, "drop table big"):
+        source = Postgres(company.READER, company.SECRET, open_tables=["products", "big"])
+        assert "big" in source.schema_text and "big" not in {table for _, table, _ in source.known.texts}

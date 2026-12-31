@@ -118,6 +118,11 @@ CAPPED = pgsql.SQL("""select s.fits, r.* from (
 {query}
 ) whole_row_) s left join lateral (select (s.whole_row_).*) r on s.fits""")
 
+LOOK = .3  # seconds for a query of our own
+NAMES = "/* names of the request that are in this database; look for any others elsewhere */ "
+QUICK = 1_000_000  # bytes of a table that can be searched for names without anybody noticing the wait
+SHORT_LIST = 30  # rows of a table that everyone may see, such as the articles: up to here a model gets to see all of them
+
 # Kinds of error that are about the query, so the model can act on them. Others may name hosts, files or logins.
 QUERY_ERRORS = ("0A", "21", "22", "25", "34", "42", "54")
 
@@ -143,6 +148,8 @@ class _Known:
     problems: tuple  # reasons to refuse every query
     schema_text: str
     undescribed: dict  # (schema, table) -> text columns without a comment
+    lists: tuple  # a query for each short table that everyone may see
+    texts: tuple  # (schema, table, column) of the text columns in tables that are quick to read as a whole
 
 
 def _claim(value):
@@ -152,6 +159,19 @@ def _claim(value):
 
 def _short(schema, table):
     return table if schema == "public" else f"{schema}.{table}"
+
+
+def _names_in(words, columns):
+    """One query for the values that stand among these words, such as the name of a customer. PostgreSQL, unlike a model, knows
+    all of them. A value counts from the start of a word on, so "Deep pump" is found in "deep pumps"."""
+    one = pgsql.SQL("""select distinct {where} as found_in, {column} collate "default" as value,
+                       ' ' || btrim(regexp_replace(lower({column} collate "default"), '\\W+', ' ', 'g')) as plain
+                       from {table} where length({column}) between 3 and 60""")
+    parts = [one.format(where=pgsql.Literal(f"{_short(schema, table)}.{column}"), column=pgsql.Identifier(column),
+                        table=pgsql.Identifier(schema, table)) for schema, table, column in columns]
+    query = pgsql.SQL("""select found_in, value from ({parts}) f, (select {words} as request) q
+                         where plain <> ' ' and position(plain in request) > 0 order by 1, 2 limit 20""")
+    return NAMES + query.format(parts=pgsql.SQL(" union all ").join(parts), words=pgsql.Literal(" " + " ".join(words))).as_string()
 
 
 def _examples_of(tables):
@@ -189,6 +209,7 @@ class Postgres:
                  open_functions=(), max_bytes=200_000, recheck=60):
         self.dsn, self.secret, self.name, self.notes = dsn, secret, name, notes
         self.max_rows, self.max_bytes, self.seconds, self.recheck = max_rows, max_bytes, seconds, recheck
+        self.slow_since = None  # when the check was made after which looking for names took too long
         self.guarded, self.open_tables, self.open_functions = guarded, set(open_tables), set(open_functions)
         if guarded and (problems := self.doctor(self.open_tables)):
             raise RuntimeError("this database login is not safe to use:\n- " + "\n- ".join(problems))
@@ -216,7 +237,7 @@ class Postgres:
         problems = self._login_problems(c) if self.guarded else []
         for p in problems + (self._table_problems(c, internals, signed, self.open_tables) if self.guarded else []):
             logger.error("source %s is not safe: %s", self.name, p)
-        self.known = _Known(time.monotonic(), fingerprint, internals, signed, tuple(problems), *self._schema(c))
+        self.known = _Known(time.monotonic(), fingerprint, internals, signed, tuple(problems), *self._schema(c, internals))
         return self.known
 
     def _functions(self, c):
@@ -269,20 +290,48 @@ class Postgres:
                                "list the table in open_tables if you want that")
         return out
 
-    def _schema(self, c):
+    def _schema(self, c, internals):
         rows = c.execute("""
-            select n.nspname, c.relname, a.attname, format_type(a.atttypid, a.atttypmod), col_description(c.oid, a.attnum)
+            select n.nspname, c.relname, a.attname, format_type(a.atttypid, a.atttypmod), col_description(c.oid, a.attnum),
+              c.relkind = 'r' and pg_table_size(c.oid) <= %s
             from pg_class c join pg_namespace n on n.oid = c.relnamespace join pg_attribute a on a.attrelid = c.oid
             where n.nspname not in ('pg_catalog', 'information_schema', 'guard') and c.relkind in ('r','p','v')
               and a.attnum > 0 and not a.attisdropped and has_column_privilege(c.oid, a.attnum, 'select')
               and has_schema_privilege(n.oid, 'usage')
-            order by 1, 2, a.attnum""").fetchall()
-        tables, undescribed = {}, {}
-        for ns, t, col, typ, note in rows:
+            order by 1, 2, a.attnum""", [QUICK]).fetchall()
+        tables, undescribed, open_ones, texts = {}, {}, {}, []
+        for ns, t, col, typ, note, quick in rows:
             tables.setdefault(_short(ns, t), []).append(f"{col} {typ}" + (f" -- {note}" if note else ""))
-            if not note and re.fullmatch(r"text|character( varying)?(\(\d+\))?", typ):
-                undescribed.setdefault((ns, t), []).append(col)
-        return "\n".join(f"{t}(\n  " + ",\n  ".join(c) + ")" for t, c in tables.items()), undescribed
+            if quick and {_short(ns, t), f"{ns}.{t}"} & self.open_tables:
+                open_ones.setdefault((ns, t), []).append(col)
+            if re.fullmatch(r"text|character( varying)?(\(\d+\))?", typ):
+                if quick and not _uses(f"{ns} {t} {col}", internals):  # a query with such a name would be refused
+                    texts.append((len(tables[_short(ns, t)]), (ns, t, col)))
+                if not note:
+                    undescribed.setdefault((ns, t), []).append(col)
+        text = "\n".join(f"{table}(\n  " + ",\n  ".join(columns) + ")" for table, columns in tables.items())
+        first_ones = tuple(column for _, column in sorted(texts)[:40])  # of every table, before the later columns of any
+        readable = {table: cols for table, cols in open_ones.items() if not _uses(' '.join([*table, *cols]), internals)}
+        return text, undescribed, self._short_lists(c, readable), first_ones
+
+    def _short_lists(self, c, tables):
+        """A query for each table that everyone may see and that is short enough to show as a whole."""
+        found = []
+        for table, cols in list(tables.items())[:20]:
+            names, as_text = [pgsql.Identifier(c) for c in cols], pgsql.SQL('{}::text collate "C"')  # so every type can be sorted
+            query = pgsql.SQL("select {} from {} order by {}").format(
+                pgsql.SQL(", ").join(names), pgsql.Identifier(*table), pgsql.SQL(", ").join(map(as_text.format, names)))
+            try:
+                with c.transaction():  # one odd table must not take the others along
+                    c.execute("select set_config('statement_timeout', %s, true)", [f"{int(LOOK * 1000)}"])
+                    rows = c.execute(pgsql.SQL("{} limit {}").format(query, SHORT_LIST + 1)).fetchall()
+            except psycopg.Error as e:
+                logger.info("source %s: %s is not shown as a whole: %s", self.name, _short(*table), type(e).__name__)
+                continue
+            if 0 < len(rows) <= SHORT_LIST and len(str(rows)) <= SHORT_LIST * 100:
+                found.append(query.as_string())
+        c.execute("select set_config('statement_timeout', '0', true)")
+        return tuple(found[:5])
 
     @property
     def schema_text(self):
@@ -291,26 +340,38 @@ class Postgres:
     def describe(self, caller, allow):
         return "\n".join([
             f"A PostgreSQL database. Input: one SELECT statement. At most {self.max_rows} rows come back.",
-            "Let the database do all arithmetic, counting and ranking: never calculate from rows yourself. Round only if asked to.",
+            "Let one statement find the rows and do all the counting, ranking and arithmetic on them. Round only if asked to.",
+            "Only a short sum with a few numbers that you already have is yours to do: never send a statement just to calculate.",
             "Join the tables you need, so that one statement brings every column you need.",
             "Give one row for each thing asked about, never a list packed into one row.",
             "You only see rows this caller may see.",
             self.schema_text, self._examples(caller) + self.notes])
 
+    def first_look(self, caller, question, allow):
+        """The names in the question that occur in the data, and the short lists that everyone may see, such as the articles.
+        With both in view, a model asks for the right things at once instead of looking for them first."""
+        known = self.known
+        words = [w for w in re.findall(r"\w+", question.lower()) if not _uses(w, known.internals)]
+        names = _names_in(words, known.texts) if words and known.texts and self.slow_since != known.at else ""
+        return [*([names] if names and not _uses(names, known.internals) else []), *known.lists]
+
+    def _glance(self, caller, query):
+        """One row that helps with the description, or None. Nobody should have to wait for it."""
+        def look(c):
+            self._become(c, caller, .03)
+            return c.execute(query).fetchone()
+
+        try:
+            return self._read(look)
+        except (SourceError, psycopg.Error):  # it is only a help; the query itself will tell what is wrong
+            return None
+
     def _examples(self, caller):
         """How values are written in text columns that nobody has described: without it, a model has to guess whether a
         region is called S or south, and a wrong guess finds nothing. Read as this caller, so it shows nothing new."""
         tables = [(t, cols[:50]) for t, cols in list(self.known.undescribed.items())[:30]]  # a function takes at most 100 values
-        if not tables:
-            return ""
-
-        def look(c):
-            self._become(c, caller, .03)  # it helps, but nobody should have to wait for it
-            return c.execute(_examples_of(tables)).fetchone()
-
-        try:
-            found = self._read(look)
-        except (SourceError, psycopg.Error):  # it is only a help; the query itself will tell what is wrong
+        found = self._glance(caller, _examples_of(tables)) if tables else None
+        if not found:
             return ""
         lines = [f"{_short(*table)}.{col}: {', '.join(map(repr, values))}"
                  for (table, cols), row in zip(tables, found, strict=True) for col, values in zip(cols, row, strict=True) if values]
@@ -338,7 +399,9 @@ class Postgres:
         try:
             cols, rows = self._read(lambda c: self._run(c, caller, query), query)
         except psycopg.Error as e:
-            raise self._explain(e) from None
+            if e.sqlstate == "57014" and query.startswith(NAMES):  # then nobody has to wait for it again until the next check
+                self.slow_since = self.known.at
+            raise self._explain(e, self._patience(query)) from None
         short = [r[1:] for r in rows if r[0]]
         data = [dict(zip(cols, map(_plain, r), strict=True)) for r in short[:self.max_rows]]
         body = "\n".join(json.dumps(r, default=str, ensure_ascii=False) for r in data) or "(no rows)"
@@ -372,8 +435,12 @@ class Postgres:
         if self.secret:
             c.execute("select set_config('app.caller', %s, true)", [self.sign(caller)])
 
+    def _patience(self, query):
+        """The seconds a query may take. One of our own gets less, because nobody asked for it."""
+        return min(LOOK, self.seconds) if query.startswith(NAMES) or query in self.known.lists else self.seconds
+
     def _run(self, c, caller, query):
-        self._become(c, caller, self.seconds)
+        self._become(c, caller, self._patience(query))
         # A server-side cursor accepts exactly one SELECT: no second statement, no writes. The query must stand
         # on its own first, so it cannot close the bracket it is put in below.
         with c.cursor(name="alone") as cur:
@@ -385,10 +452,10 @@ class Postgres:
             cur.execute(CAPPED.format(limit=self.max_bytes, query=pgsql.SQL(query)))
             return cols, cur.fetchmany(self.max_rows + 1)
 
-    def _explain(self, e):
+    def _explain(self, e, seconds):
         """What the model may know about an error. The rest goes to the log."""
         if e.sqlstate == "57014":
-            return SourceError(f"the database stopped this query: it may take at most {self.seconds} seconds")
+            return SourceError(f"the database stopped this query: it may take at most {seconds} seconds")
         if (e.sqlstate or "")[:2] in QUERY_ERRORS:
             hint = f" ({e.diag.message_hint})" if e.diag.message_hint else ""
             return SourceError(f"the database refused this: {e.diag.message_primary}{hint}")

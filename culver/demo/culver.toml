@@ -19,6 +19,7 @@ switch_people = true
 kind = "claude"                 # or: kind = "ollama", name = "qwen3:4b"
 name = "claude-haiku-5-5"       # or: kind = "server", url = "https://...", name = "...", key = "env:MY_KEY", price = [0.5, 1.5]
 price = [0.10, 0.50]            # dollars per million tokens, read and written. The cost limit of each question rests on it.
+effort = "low"                  # how much it thinks: "low" is the fastest, "max" the most careful
 
 # --- people ---
 # Everything besides name and key describes a person. Their groups decide what they may see.
@@ -63,7 +64,7 @@ own_rows = { column = "shop", same_as = "shop", all_for = ["owners"] }
 #
 # [[knowledge]]
 # name = "pictures"
-# kind = "pictures"             # .png and .jpg files, for models that can see
+# kind = "pictures"             # .png and .jpg files, for models that can see. Each start has them read once.
 # folder = "pictures"
 # for = ["everyone"]
 #

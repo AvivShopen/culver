@@ -1,11 +1,13 @@
 """Claude, through Anthropic's official library. Needs the extra: pip install culver[claude]"""
 import json
+import logging
 import time
 
 from ..core import ModelError
 from ._image import read_image
 from ._price import Price
 
+logger = logging.getLogger(__name__)
 PICTURE = 5000  # tokens; the service shrinks a larger picture until it takes at most 4784
 ABOUT_A_PICTURE = 8000  # tokens for a reply about a picture, thinking included
 
@@ -26,6 +28,7 @@ class Claude:
     """price: dollars per million tokens, as (input, output). The cost limit of a request relies on it, so if long requests
     cost more per token, give that higher price.
     effort: how much the model may think, from "low" to "max". Less is faster and cheaper. None leaves it to the model.
+        "none" switches thinking off, which not every model accepts.
     The access key is read from ANTHROPIC_API_KEY. The model is sent the given text and nothing else."""
 
     def __init__(self, model, price, client=None, max_tokens=16000, timeout=120, effort=None):
@@ -38,7 +41,9 @@ class Claude:
         self._strict, self._errors = anthropic.transform_schema, anthropic
 
     def _send(self, content, max_tokens, **options):
-        if self.effort:
+        if self.effort == "none":
+            options["thinking"] = {"type": "disabled"}
+        elif self.effort:
             options["output_config"] = {**options.get("output_config", {}), "effort": self.effort}
         for wait in (1, 3, None):
             try:
@@ -46,7 +51,10 @@ class Claude:
                                                 messages=[{"role": "user", "content": content}], **options)
                 break
             except self._errors.APIStatusError as e:  # refused by the service, which costs nothing
-                if wait is None or not (e.status_code == 429 or e.status_code >= 500):
+                busy = e.status_code == 429 or e.status_code >= 500
+                if busy:
+                    logger.warning("the model service is busy or your account is at its limit (%s)", e.status_code)
+                if wait is None or not busy:
                     raise ModelError("the model service answered with an error", cost=0.0) from e
             except self._errors.APIConnectionError as e:
                 if type(e.__cause__).__name__ not in ("ConnectError", "ConnectTimeout"):  # it may have done the work

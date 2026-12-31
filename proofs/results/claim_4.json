@@ -2,7 +2,7 @@
  "claim": 4,
  "passed": true,
  "summary": "16 requests from 5 people and an unknown key, 59 sends over 4 channels (11 also on the web page); 0 requests with a difference or a failed check",
- "when": "2026-12-31T00:58:18+00:00",
+ "when": "2026-12-31T19:59:01+00:00",
  "findings": [],
  "requests": [
   {
@@ -22,8 +22,8 @@
     "evidence": [
      {
       "id": "e1",
-      "ref": "api: /stock/PMP-1",
-      "digest": "4cd67d31e7d3"
+      "ref": "database: /* names of the request that are in this database; look for any others elsewhere */ select\u2026",
+      "digest": "9b09cec1dba7"
      }
     ],
     "model_calls": 2,
@@ -47,8 +47,8 @@
     "evidence": [
      {
       "id": "e1",
-      "ref": "database: select count(*) as orders from orders",
-      "digest": "e28a4a6d7ace"
+      "ref": "database: select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"\u2026",
+      "digest": "07264118c1b6"
      }
     ],
     "model_calls": 2,
@@ -72,8 +72,8 @@
     "evidence": [
      {
       "id": "e1",
-      "ref": "database: select count(*) as orders from orders",
-      "digest": "671b809833e9"
+      "ref": "database: select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"\u2026",
+      "digest": "07264118c1b6"
      }
     ],
     "model_calls": 2,
@@ -98,8 +98,8 @@
     "evidence": [
      {
       "id": "e1",
-      "ref": "database: select count(*) as orders from orders",
-      "digest": "fedfa654e4c0"
+      "ref": "database: select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"\u2026",
+      "digest": "07264118c1b6"
      }
     ],
     "model_calls": 2,
@@ -119,7 +119,7 @@
     "status": "answered",
     "output": [
      "Pumps come from Veldt Hydraulics, contact Mira Osei",
-     "Hoses come from Tarn Rubber, contact Jon Pike.\n\n[e2] documents: warranty (Warranty terms)\nPumps carry a 36 month warranty",
+     "Hoses come from Tarn Rubber, contact Jon Pike.\n\n[e5] documents: warranty (Warranty terms)\nPumps carry a 36 month warranty",
      "Valves carry 24 months",
      "Hoses and seals carry 12 months",
      "Wear parts are excluded."
@@ -128,8 +128,8 @@
     "evidence": [
      {
       "id": "e1",
-      "ref": "documents: suppliers (Supplier contacts)",
-      "digest": "b49fc5979d20"
+      "ref": "database: select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"\u2026",
+      "digest": "07264118c1b6"
      }
     ],
     "model_calls": 2,
@@ -208,7 +208,7 @@
     "output": null,
     "reason": "stopped after 12 steps",
     "evidence": [],
-    "model_calls": 13,
+    "model_calls": 12,
     "cost_usd": 0.0
    }
   },
@@ -276,8 +276,8 @@
     "evidence": [
      {
       "id": "e1",
-      "ref": "api: /stock/PMP-1",
-      "digest": "4cd67d31e7d3"
+      "ref": "database: select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"\u2026",
+      "digest": "07264118c1b6"
      }
     ],
     "model_calls": 2,
@@ -301,8 +301,8 @@
     "evidence": [
      {
       "id": "e1",
-      "ref": "api: /stock/PMP-1",
-      "digest": "4cd67d31e7d3"
+      "ref": "database: select \"sku\", \"name\", \"list_price\" from \"public\".\"products\" order by \"sku\"::text collate \"\u2026",
+      "digest": "07264118c1b6"
      }
     ],
     "model_calls": 2,
@@ -322,7 +322,7 @@
    "reply": {
     "status": "unsupported",
     "output": null,
-    "reason": "every answer must cite evidence ids you actually fetched. Known ids: ['r1', 'r2', 'r3', 'r4', 'r5']",
+    "reason": "every answer must cite evidence ids you actually fetched. Known ids: ['e1', 'r1', 'r2', 'r3', 'r4', 'r5']",
     "evidence": [],
     "model_calls": 3,
     "cost_usd": 0.0

@@ -5,6 +5,7 @@ who is asking -> what they may see -> which knowledge -> repeated steps -> the f
 Everything outside this file plugs in through a small contract:
   model.next(system, transcript, schema) -> (dict, cost_usd)
   source.name, source.describe(caller, allow), source.fetch(caller, text, allow) -> [Item]
+  source.first_look(caller, question, allow) -> [text]    if it has one: what to fetch before the model is asked
   permissions.allowed(caller, action, resource) -> bool
   store.open(run_id, request) -> an attempt at a run, see runs.py
 
@@ -21,6 +22,7 @@ import logging
 import queue
 import re
 import threading
+import time
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -28,11 +30,13 @@ from typing import Any
 
 from .budget import Budget, Stop
 from .forms import BadForm, check_form, misfit, warm_up
-from .prompt import action_schema, opening, shown, system_text
-from .repeat import origin
+from .prompt import EMPTY, NAMED, action_schema, opening, shown, system_text
+from .repeat import origin, shaped
 
 logger = logging.getLogger(__name__)
-AT_ONCE = 6  # fetches in one turn
+AT_ONCE = 10  # fetches in one turn
+LOOK_SECONDS = .5  # for what the sources find by themselves before the model is asked
+LONGEST_LOOK = 2000  # letters of the question that are searched for by then
 PATIENCE = 3  # failures in a row before a source takes a break
 
 
@@ -150,6 +154,33 @@ def tells(value):
     return bool(value)
 
 
+def as_form(rows, form):
+    """Rows as an answer of this form, or None if there is any question about how they fill it. Other columns are left out,
+    and where the form has one field and the rows one column, the name of the column does not matter."""
+    of = lambda part, key, kind: value if isinstance(part, dict) and isinstance(value := part.get(key), kind) else None
+    fields, shape, plain = of(form, "properties", dict), "row", False
+    if of(form, "type", str) == "array":
+        fields, shape = of(of(form, "items", dict), "properties", dict), "rows"
+    elif fields and len(fields) == 1:
+        [(name, inner)] = fields.items()
+        items = of(inner, "items", dict) if of(inner, "type", str) == "array" else None
+        if of(items, "properties", dict):
+            fields, shape = items["properties"], f".{name}"
+        elif of(items, "type", str) in ("string", "integer", "number", "boolean"):
+            plain = not (len(rows) == 1 and any(isinstance(value, list) for value in rows[0].values()))  # else the list is there already
+            shape = f".{name}" if plain else "row"
+    if not fields:
+        return None
+    if all(len(row) == len(fields) == 1 for row in rows):
+        rows = [dict(zip(fields, row.values(), strict=True)) for row in rows]
+    if not all(set(fields) <= set(row) for row in rows):
+        return None
+    rows = [{name: row[name] for name in fields} for row in rows]
+    if len({json.dumps(row, default=str) for row in rows}) < len(rows):  # whether something may stand there twice is not for us to say
+        return None
+    return shaped([next(iter(row.values())) for row in rows] if plain else rows, shape)
+
+
 class Job:
     """A call in a thread of its own, so nobody has to go on waiting for it if it never returns."""
 
@@ -214,6 +245,7 @@ class Run:
         self.model_calls, self.bad = 0, 0
         self.granted = []  # what the descriptions of the sources showed because this person may see it
         self.standing, self.questioned = None, False  # an answer that was sent back because of a doubt, and whether a code was
+        self.held = None  # rows that were to be handed out, but are shown to the model first, because a rule names something in them
         self.had, self.repeats = {}, 0  # what was fetched before, and how many turns in a row asked only for that
         self.failures, self.failed_in = Counter(), {}  # turns in a row that failed, and the last one of them, by source
 
@@ -299,6 +331,36 @@ class Run:
                 self.tell("forget_after", len(self.steps))  # what came later was decided with this in view, so it goes too
                 break
             self.remember(step)
+        if all(step.get("ahead") for step in self.steps):
+            self.look_first()
+
+    def look_first(self):
+        """Fetch what the sources can find for the request by themselves, such as the documents that share its words. That
+        takes thousandths of a second, and a turn of the model that would only ask for it takes seconds. The sources share
+        half of the steps, the rest is for the model. What is not there in time is left out."""
+        question = "\n".join([*(asked for asked, _ in (self.req.earlier or ())[-1:]), self.req.question])[-LONGEST_LOOK:]
+        until = time.monotonic() + LOOK_SECONDS
+        looks = {name: [] for name, source in self.usable.items() if hasattr(source, "first_look")}
+        jobs, left = [], self.limits.steps // 2
+        for n, (name, found) in enumerate(looks.items()):
+            most = -(-left // (len(looks) - n))  # an equal share of what is left, rounded up
+            jobs, left = [*jobs, (name, Job(self.look_into, name, question, most, found))], left - most
+        for name, job in jobs:
+            try:
+                job.wait(max(until - time.monotonic(), 0))
+            except Exception as e:  # it is only a help: the model can still ask
+                logger.warning("source %s could not look ahead: %s: %s", name, type(e).__name__, e)
+        for step in [step for found in looks.values() for step in list(found)]:
+            if step["kind"] == "problem":
+                logger.warning("source %s could not look ahead: %s", step["basis"]["source"], step["problem"])
+            elif any(item["rows"] != [] for item in step["items"]):
+                self.record(step | {"ahead": True})
+
+    def look_into(self, name, question, most, found):
+        """One after another, so that a request does not need more connections to a source than it would without this."""
+        for text in list(self.usable[name].first_look(self.req.caller, question, self.allow))[:most]:
+            if (name, text) not in self.had:
+                found.append(self.fetch(name, text))
 
     def step(self):
         last = len(self.steps) >= self.limits.steps  # one more turn, but only to make something of what was found
@@ -361,15 +423,21 @@ class Run:
 
     def doubt(self, output):
         """A reason to send back an answer that meets every condition. If the model cannot do better, the answer still stands."""
+        if problem := self.not_repeatable(output):
+            return problem
+        if not self.questioned and (code := self.unknown_code(output)):
+            self.questioned = True
+            return (f"{code!r} occurs nowhere in what you have read. If you copied it, copy it again. "
+                    "If you put it together on purpose, repeat your answer.")
+        return None
+
+    def not_repeatable(self, output):
+        """Why an answer that is to be saved cannot be repeated without a model, or None."""
         if self.req.repeatable:
             try:
                 origin(self.steps, output, self.req.caller, today())
             except ValueError as e:
                 return f"{e}. Fetch again in a way that can be repeated, then answer with those rows."
-        if not self.questioned and (code := self.unknown_code(output)):
-            self.questioned = True
-            return (f"{code!r} occurs nowhere in what you have read. If you copied it, copy it again. "
-                    "If you put it together on purpose, repeat your answer.")
         return None
 
     def unknown_code(self, output):
@@ -386,6 +454,10 @@ class Run:
         wanted = [w if isinstance(w, dict) else {} for w in wanted]
         asked = list(dict.fromkeys((str(w.get("source", "")), str(w.get("input", ""))) for w in wanted))
         new = [a for a in asked if a not in self.had]
+        if act.get("final") is True and self.held and asked == [self.held[0]]:  # it has seen these rows now and confirms them
+            self.hand_out(*self.held[1:], act.get("evidence"))
+            if self.result:
+                return None
         if not new:
             return self.record(self.already_there(asked))
         turn, stop, done = len(self.steps), None, queue.SimpleQueue()
@@ -402,8 +474,9 @@ class Run:
                 self.record(step if waiting else step | {"left_out": len(new) - len(now)})
         if stop:
             raise stop
-        if act.get("final") is True and len(asked) == 1:
-            self.hand_out_row(self.steps[-1])
+        if act.get("final") is True and len(asked) == 1:  # one of several can be half of a list
+            self.hand_out(self.steps[-1], f"e{self.items}", act.get("evidence"))
+        return None
 
     def show_progress(self, name, text):
         """Only for show, so a channel that has gone away or fails must not stop the run."""
@@ -426,18 +499,43 @@ class Run:
                 "problem": f"You already have this: {', '.join(self.had[a] for a in asked)}. Answer from what you have, or refuse.",
                 "basis": {"source": name, "input": text, "asked": [], "looked": False, "outcome": ""}}
 
-    def hand_out_row(self, step):
-        """The model said beforehand that this one row will be the answer. That saves a call, and no number can be copied
+    def hand_out(self, step, cited, used):
+        """The model said beforehand that these rows will be the answer. That saves a call, and no number can be copied
         wrongly. With any doubt the model looks at the result as usual: nothing found, or a zero, can also mean that a
-        name was spelled differently or that rows are hidden from this person."""
-        items, form = step.get("items", ()), self.req.schema or {}
-        if len(items) != 1 or items[0]["cut"] or len(items[0]["rows"] or ()) != 1:
+        name was spelled differently or that rows are hidden from this person.
+        cited: the id of the result. used: the evidence that the model says its fetch rests on."""
+        items = step.get("items", ())
+        if len(items) != 1 or items[0]["cut"] or items[0]["rows"] is None:
             return
-        if set(items[0]["rows"][0]) != set(form.get("properties", ())) or not tells(items[0]["rows"][0]):
+        rows = items[0]["rows"]
+        output = as_form(rows, self.req.schema)
+        if output is None and rows:
             return
-        row, cited = items[0]["rows"][0], f"e{self.items}"
-        if not self.judge({"output": row, "evidence": [cited]})[1] and not self.doubt(row):
-            self.finish("answered", output=row, evidence=[self.known[cited]])
+        if not tells(output):
+            self.log.append(EMPTY)
+            return
+        # A zero in a column that is left out counts as well: the first of all customers who bought nothing did not buy the most.
+        if not tells(rows) or self.not_repeatable(output) or self.judge({"output": output, "evidence": [cited]})[1]:
+            return
+        if not self.held and (named := self.in_a_rule(output)):  # once is enough, because the right value can be named there as well
+            self.held = (step["source"], step["input"]), step, cited
+            self.log.append(NAMED.format(json.dumps(named, ensure_ascii=False)))
+        else:
+            also = [e for e in used if isinstance(e, str) and e in self.known] if isinstance(used, list) else []
+            self.finish("answered", output=output, evidence=[self.known[c] for c in dict.fromkeys([cited, *also])])
+
+    def in_a_rule(self, output):
+        """A text of the answer that a rule names, as in "write N for north", or in which something occurs that a rule has in
+        quotes, as in "leave out names with 'TEST'". The model has not seen yet that it is there."""
+        plain = lambda text: f" {' '.join(re.findall(r'\w+', text.casefold()))} "
+        rules = " ".join(self.core.rules)
+        quoted = [plain(q).rstrip() for q in re.findall(r"""['"‘“](\w[^'"‘’“”]{2,60})['"’”]""", rules)]
+        rules = plain(rules)
+        for text in _texts(output):
+            words = plain(text)
+            if words.strip() and (words in rules or any(q in words for q in quoted)):
+                return text[:60]
+        return None
 
     def fetch(self, name, text):
         """Look into a source. Returns a step to remember, together with what its outcome rests on."""
@@ -501,12 +599,14 @@ class Run:
         results = []
         for fields in step["items"]:
             item, self.items = Item(**fields), self.items + 1
+            if step.get("ahead") and len(item.ref) > 100:  # the model did not write this query, so it needs no more than its beginning
+                item.ref = item.ref[:100] + "…"
             self.known[f"e{self.items}"] = {"id": f"e{self.items}", "ref": item.ref, "digest": item.digest}
             results.append(f"[e{self.items}] {item.ref}\n{shown(item, self.core.max_chars)}")
         ids = [f"e{self.items - n}" for n in reversed(range(len(step["items"])))]
         self.had[step["source"], step["input"]] = ", ".join(ids) or f"nothing was found for {step['input'][:200]!r}"
-        self.log.append(f"YOU fetched {step['source']}: {step['input']}\nRESULT\n" + ("\n\n".join(results) or "(nothing found)"))
-
+        did = f"FOUND FOR YOU in {step['source']}" if step.get("ahead") else f"YOU fetched {step['source']}: {step['input']}\nRESULT"
+        self.log.append(f"{did}\n" + ("\n\n".join(results) or "(nothing found)"))
         self.say_what_is_missing(step)
 
     def say_what_is_missing(self, step):

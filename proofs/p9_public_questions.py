@@ -26,6 +26,7 @@ from pandas.testing import assert_frame_equal, assert_series_equal
 
 from culver.core import Caller, Core, Request
 from culver.knowledge import Postgres
+from culver.knowledge.postgres import NAMES
 from culver.permissions import Everyone
 from proofs.claude_cli import ClaudeCLI
 from proofs.company import CACHE, DB, HOST
@@ -110,9 +111,14 @@ def show(frame):
     return {"rows": len(frame), "columns": list(frame.columns), "first": frame.head(5).astype(str).values.tolist()}
 
 
+def queries(evidence):
+    """The queries an answer cites, without those that the source made by itself to look for names."""
+    return [q for e in evidence if not (q := e["ref"].removeprefix("database: ")).startswith(NAMES)]
+
+
 def ask(case, cores):
     r = cores[case["db_name"]].handle(Request(Caller("analyst"), ASK.format(**case), FORM))
-    cited = [e["ref"].removeprefix("database: ") for e in r.evidence]
+    cited = queries(r.evidence)
     return {"question": case["question"], "instructions": case["instructions"], "database": case["db_name"], "category": case["query_category"],
             "status": r.status, "answer": r.output, "reason": r.reason, "sql": cited[-1] if cited else None, "reference": case["query"],
             "tried": [s.get("input") or s["tried"] for s in r.steps], "calls": r.model_calls, "seconds": r.seconds, "cost": r.cost_usd}

@@ -357,3 +357,35 @@ def test_odd_characters_break_nothing(setup, odd):
     assert first.run_id and setup.steps(first.run_id) == 1
     r = setup.go(Model({**ANSWER, "output": odd}), first.run_id, req=req)
     assert (r.status, r.output, r.run_id) == ("answered", odd, first.run_id)
+
+
+class Finds(Papers):
+    """Papers that are found before the model is asked."""
+    broken = False
+
+    def first_look(self, caller, question, allow):
+        return ["bands", "canteen"]
+
+    def fetch(self, caller, text, allow):
+        if self.broken and text == "canteen":
+            raise SourceError("not now")
+        return super().fetch(caller, text, allow)
+
+
+def test_what_was_found_ahead_is_kept_and_what_is_missing_is_made_up_for(setup):
+    setup.papers = Finds()
+    setup.papers.broken = True
+    first = setup.go(Model())
+    assert first.status == "model_error" and [s["input"] for s in first.steps] == ["bands"]
+    setup.papers.broken = False
+    r = setup.go(Model(ANSWER), first.run_id)
+    assert r.status == "answered" and [s["input"] for s in r.steps] == ["bands", "canteen"] and setup.steps(first.run_id) == 2
+
+
+def test_what_was_found_ahead_is_dropped_when_access_is_lost(setup):
+    setup.papers = Finds()
+    first = setup.go(Model(fetch("table", "salaries")), permissions=grants("canteen", "bands"))
+    model = Model(REFUSE)
+    r = setup.go(model, first.run_id, grants("canteen"))
+    assert "content of bands" not in model.read[0] and "rows of salaries" not in model.read[0] and "content of canteen" in model.read[0]
+    assert [s["input"] for s in r.steps] == ["canteen"]

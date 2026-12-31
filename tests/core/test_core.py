@@ -6,9 +6,10 @@ from types import SimpleNamespace
 import pytest
 
 from culver.budget import Budget, Stop
-from culver.core import Caller, Core, Item, Limits, Request, SourceError, tells, today
+from culver.core import Caller, Core, Item, Limits, Request, SourceError, as_form, tells, today
 from culver.models import Scripted
 from culver.permissions import Everyone, RuleFile
+from culver.prompt import EMPTY
 
 TOTAL = {"type": "object", "properties": {"total": {"type": "number"}}, "required": ["total"]}
 FETCH = {"action": "fetch", "source": "facts", "input": "x"}
@@ -253,12 +254,245 @@ def test_a_row_that_is_the_answer_is_handed_out_without_another_call():
 
 @pytest.mark.parametrize("rows, options", [
     ([{"total": 0}], {}), ([{"total": None}], {}), ([], {}), (None, {}), ([{"total": 4}, {"total": 5}], {}), ([{"total": "4"}], {}),
-    ([{"sum": 4}], {}), ([{"total": 4, "more": 1}], {}), ([{"total": 4}], {"cut": True}), ([{"total": 4}], {"fetches": ("x", "y")}),
+    ([{"sum": 4, "more": 1}], {}), ([{"total": 4}], {"cut": True}), ([{"total": 4}], {"fetches": ("x", "y")}),
     ([{"total": 4}], {"checks": (lambda output: "too small",)}),
 ])
 def test_with_any_doubt_the_model_looks_at_the_row_first(rows, options):
     r = run_final(rows, **options)
     assert (r.status, r.reason, r.model_calls) == ("refused", "looked", 2)
+
+
+@pytest.mark.parametrize("rows", [[{"total": 4, "more": 1}], [{"sum": 4}]])
+def test_only_what_was_asked_for_is_handed_out(rows):
+    r = run_final(rows)
+    assert (r.status, r.output, r.model_calls) == ("answered", {"total": 4}, 1)
+
+
+def a_list(of, name="found"):
+    return {"type": "object", "properties": {name: {"type": "array", "items": of}}, "required": [name], "additionalProperties": False}
+
+
+PAIR = {"type": "object", "properties": {"sku": {"type": "string"}, "pieces": {"type": "integer"}}, "required": ["sku", "pieces"], "additionalProperties": False}
+TEXT = {"type": "string"}
+
+
+@pytest.mark.parametrize("form, rows, output", [
+    (a_list(TEXT), [{"name": "a"}, {"name": "b"}], {"found": ["a", "b"]}),
+    (a_list(TEXT), [{"found": "a", "id": 1}, {"found": "b", "id": 2}], {"found": ["a", "b"]}),
+    (a_list(PAIR), [{"pieces": 4, "sku": "a", "id": 1}], {"found": [{"sku": "a", "pieces": 4}]}),
+    ({"type": "array", "items": PAIR}, [{"sku": "a", "pieces": 4}, {"sku": "b", "pieces": 5}], [{"sku": "a", "pieces": 4}, {"sku": "b", "pieces": 5}]),
+    (a_list(TEXT), [{"name": "a"}, {"name": "a"}], None),  # is it meant to stand there twice?
+    (a_list(TEXT), [{"name": "a", "id": 1}], None),  # which column is meant?
+    (a_list(PAIR), [{"sku": "a"}], None),
+    (a_list(PAIR), [{"sku": "a", "pieces": 4, "id": 1}, {"sku": "a", "pieces": 4, "id": 2}], None),  # the same twice, once the id is gone
+    (a_list(TEXT), [{"found": ["a", "b"]}], {"found": ["a", "b"]}),  # the list is there already
+    (a_list({}), [{"found": ["a", "b"]}], {"found": ["a", "b"]}),
+    (a_list({}), [{"a": 1}, {"a": 3}], None),  # nobody said what the list should hold
+    ({"type": "array", "items": True}, [{"a": 1}], None),
+    ({"type": "array", "items": [TEXT]}, [{"a": 1}], None),
+    ({"type": "object", "properties": {"total": True}}, [{"total": 4}], {"total": 4}),
+    ({"type": ["object", "null"], "properties": {"total": {"type": ["integer", "null"]}}}, [{"total": 4}], {"total": 4}),
+    ({}, [{"total": 4}], None),
+    (True, [{"total": 4}], None),
+    (None, [{"total": 4}], None),
+    (TEXT, [{"name": "a"}], None),
+])
+def test_rows_are_put_into_the_form(form, rows, output):
+    assert as_form(rows, form) == output
+
+
+def test_what_a_final_fetch_rests_on_is_named_as_well():
+    class Rows(Facts):
+        def fetch(self, caller, text, allow):
+            return [Item(f"facts: {text}", "", rows=[{"total": 4}])]
+
+    script = Scripted([{**several("x"), "final": True, "evidence": ["r1", "e1", "e9", 3]}])
+    r = Core(script, [Rows()], Everyone(), ["Count in pairs."]).handle(Request(Caller("ana"), "q", TOTAL))
+    assert [e["ref"] for e in r.evidence] == ["facts: x", "rule"]
+
+
+def test_the_model_is_told_why_nothing_was_handed_out():
+    seen = []
+
+    class Rows(Facts):
+        def fetch(self, caller, text, allow):
+            return [Item(f"facts: {text}", "0", rows=[{"total": 0}])]
+
+    def script(calls, system, transcript):
+        seen.append(transcript)
+        return {**several("x"), "final": True} if calls == 1 else {"action": "answer", "output": {"total": 0}, "evidence": ["e1"]}
+
+    r = Core(Scripted(script), [Rows()], Everyone()).handle(Request(Caller("ana"), "q", TOTAL))
+    assert r.output == {"total": 0} and r.model_calls == 2 and EMPTY in seen[1]
+
+
+def test_a_long_list_handed_back_does_not_use_up_the_check_for_slips():
+    rows = [{"sku": f"PMP-{n:04}-{'x' * 40}", "pieces": n} for n in range(1, 201)]
+
+    class Rows(Facts):
+        def fetch(self, caller, text, allow):
+            return [Item(f"facts: {text}", "\n".join(map(str, rows)), rows=rows)]
+
+    r = Core(Scripted([{**several("x"), "final": True}]), [Rows()], Everyone()).handle(Request(Caller("ana"), "q", a_list(PAIR)))
+    assert r.status == "answered" and r.output == {"found": rows} and r.model_calls == 1
+
+
+@pytest.mark.parametrize("rows, output", [([{"found": "Oak Farm", "spent": 0}], "nobody"), ([{"found": "Oak Farm", "spent": None}], "nobody"),
+                                          ([{"found": "Oak Farm", "spent": 9}], ["Oak Farm"])])
+def test_the_first_of_those_who_bought_nothing_did_not_buy_the_most(rows, output):
+    class Rows(Facts):
+        def fetch(self, caller, text, allow):
+            return [Item(f"facts: {text}", str(rows), rows=rows)]
+
+    looks = []
+
+    def script(calls, system, transcript):
+        looks.append(transcript)
+        return {**several("x"), "final": True} if calls == 1 else {"action": "answer", "output": {"found": ["nobody"]}, "evidence": ["e1"]}
+
+    r = Core(Scripted(script), [Rows()], Everyone()).handle(Request(Caller("ana"), "who bought the most?", a_list(TEXT)))
+    assert r.output == {"found": [output] if output == "nobody" else output} and EMPTY not in looks[-1]
+
+
+RULES = ["Write N for north, S for south.", "Customers whose name starts with 'TEST' are not real, and that's that."]
+
+
+class Same(Facts):
+    """Finds the same rows whatever it is asked."""
+    def __init__(self, *found):
+        self.found = found
+
+    def fetch(self, caller, text, allow):
+        return [Item(f"facts: {text}", str(self.found), rows=[{"found": f} for f in self.found])]
+
+
+@pytest.mark.parametrize("found, calls", [("north", 2), ("TEST account 14", 2), ("Testing Ltd", 2), ("North West", 1), ("east", 1), ("northern", 1), ("", 2)])
+def test_a_value_that_a_rule_names_is_looked_at_first(found, calls):
+    script = Scripted([{**several("x"), "final": True}, {"action": "answer", "output": {"found": ["seen"]}, "evidence": ["e1"]}])
+    r = Core(script, [Same(found)], Everyone(), RULES).handle(Request(Caller("ana"), "where?", a_list(TEXT)))
+    assert r.model_calls == calls and r.output == {"found": ["seen" if calls == 2 else found]}
+
+
+def test_a_value_that_a_rule_names_is_held_back_only_once():
+    """The right value can be named in the rule as well, and a long list is not shown in full, so the model must be able to insist."""
+    found, final = [f"{n} N" for n in range(1, 180)] + ["N"], {"final": True}
+    for again in ("x", "x in other words"):
+        r = Core(Scripted([{**several("x"), **final}, {**several(again), **final}]), [Same(*found)], Everyone(), RULES).handle(
+            Request(Caller("ana"), "which?", a_list(TEXT)))
+        assert (r.status, r.model_calls, r.output) == ("answered", 2, {"found": found}), again
+        assert len(r.steps) == (1 if again == "x" else 2) and r.evidence[0]["ref"] == f"facts: {again}"
+
+
+def test_insisting_on_something_else_is_no_answer():
+    script = Scripted([{**several("x"), "final": True}, several("x"), {**several("x", "y"), "final": True}, {"action": "refuse", "reason": "over"}])
+    r = Core(script, [Same("north")], Everyone(), RULES).handle(Request(Caller("ana"), "where?", a_list(TEXT)))
+    assert (r.status, r.model_calls) == ("refused", 4)
+
+
+class Ahead(Facts):
+    """A source that knows by itself what a request needs."""
+    asked = ()
+
+    def first_look(self, caller, question, allow):
+        self.asked = (*self.asked, question)
+        if question == "broken":
+            raise RuntimeError("no")
+        return ["one", "two"] if allow("read", {"type": "thing", "id": "a"}) else []
+
+    def fetch(self, caller, text, allow):
+        if text == "two":
+            raise SourceError("not here")
+        return [Item(f"facts: {text}" + "!" * 200, f"content of {text}", rows=[] if text == "nothing" else None)]
+
+
+def ask_ahead(question="q", permissions=None, source=None, **options):
+    seen = []
+
+    def script(calls, system, transcript):
+        seen.append(transcript)
+        known = "e1" if "[e1]" in transcript else "r1"
+        return {"action": "answer", "output": "yes", "evidence": [known]}
+
+    return Core(Scripted(script), [source or Ahead()], permissions or Everyone(), ["rule"]).handle(Request(Caller("ana"), question, **options)), seen[0]
+
+
+def test_what_a_source_finds_by_itself_is_there_before_the_model_is_asked():
+    r, transcript = ask_ahead()
+    assert "FOUND FOR YOU in facts" in transcript and "content of one" in transcript and "not here" not in transcript
+    assert r.model_calls == 1 and len(r.evidence) == 1 and len(r.evidence[0]["ref"]) < 110
+
+
+@pytest.mark.parametrize("limit, taken", [(1, ["a"]), (2, ["one", "a"]), (3, ["one", "a", "b"])])
+def test_looking_ahead_counts_and_leaves_the_model_half_of_the_steps(limit, taken):
+    script = Scripted([several("a", "b", "c"), {"action": "refuse", "reason": "no"}])
+    r = Core(script, [Ahead()], Everyone()).handle(Request(Caller("ana"), "q", limits=Limits(steps=limit)))
+    assert (r.status, r.reason) == ("refused", "no") and [s["input"] for s in r.steps] == taken
+
+
+def test_looking_ahead_is_only_a_help():
+    r, transcript = ask_ahead("broken")
+    assert r.status == "answered" and "FOUND FOR YOU" not in transcript
+
+
+class SlowAhead(Ahead):
+    """Finds one thing at once, and nothing after that."""
+    def fetch(self, caller, text, allow):
+        if text == "two":
+            time.sleep(3)
+        return super().fetch(caller, text, allow)
+
+
+class Hangs(Ahead):
+    def first_look(self, caller, question, allow):
+        time.sleep(3)
+
+
+@pytest.mark.parametrize("source, found", [(SlowAhead(), True), (Hangs(), False)])
+def test_nobody_waits_long_for_looking_ahead(source, found):
+    began = time.monotonic()
+    r, transcript = ask_ahead(source=source)
+    assert r.status == "answered" and time.monotonic() - began < 1.5 and ("content of one" in transcript) is found
+
+
+@pytest.mark.parametrize("how_many, looks", [(1, 2), (3, 6), (6, 6), (9, 6)])
+def test_many_sources_still_look_ahead(how_many, looks):
+    class Finds(Facts):
+        def first_look(self, caller, question, allow):
+            return ["one", "two"]
+
+    sources = [Finds() for _ in range(how_many)]
+    for n, source in enumerate(sources):
+        source.name = f"facts{n}"
+    r = Core(Scripted([{"action": "refuse", "reason": "no"}]), sources, Everyone()).handle(Request(Caller("ana"), "q"))
+    assert len(r.steps) == looks
+
+
+def test_the_sources_share_the_steps_for_looking_ahead():
+    other = Ahead()
+    other.name = "others"
+    r = Core(Scripted([{"action": "refuse", "reason": "no"}]), [Ahead(), other], Everyone()).handle(Request(Caller("ana"), "q", limits=Limits(steps=4)))
+    assert [(s["source"], s["input"]) for s in r.steps] == [("facts", "one"), ("others", "one")]
+
+
+def test_looking_ahead_asks_for_permission():
+    class Some:
+        def allowed(self, caller, action, resource):
+            return resource["type"] == "source"
+
+    assert "FOUND FOR YOU" not in ask_ahead(permissions=Some())[1]
+
+    class Nobody:
+        def allowed(self, caller, action, resource):
+            return False
+
+    source = Ahead()
+    assert "FOUND FOR YOU" not in ask_ahead(permissions=Nobody(), source=source)[1] and source.asked == ()
+
+
+def test_in_a_conversation_the_question_before_counts_too():
+    source = Ahead()
+    ask_ahead("and in May?", source=source, earlier=(("old", "x"), ("sales in April?", "5")))
+    assert source.asked == ("sales in April?\nand in May?",)
 
 
 def test_asking_again_for_the_same_thing_leads_to_an_answer():

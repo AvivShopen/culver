@@ -9,21 +9,21 @@ fix is listed under "Changes" at the bottom, with the reason.
 | # | Claim | Now | Measured |
 |---|---|---|---|
 | 1 | Any AI model can run it | **Failed** | Claude Haiku and Qwen3 4B 10 of 10, Gemma 3 4B 7, Llama 3.2 3B 5. No core code differs, but the model has to be good enough |
-| 2 | Any knowledge can be connected | Holds | 20 of 20 right, 8 of 8 mixed |
+| 2 | Any knowledge can be connected | Holds | 20 of 20 right in the last run, 18 to 20 in all runs; 8 of 8 mixed |
 | 3 | Rules are always applied | Holds | 30 of 30 when rules are always included |
 | 4 | Any channel, one brain | Holds | 60 sends over 4 channels, no difference |
 | 5 | The caller chooses the form of the answer | Holds | 500 broken or hostile replies, 0 invalid results delivered |
 | 6a | Any permission system can be connected | Holds | 300 decisions, 3 systems, no disagreement |
 | 6b | Nobody gets data they may not see | Holds, after being withdrawn once | 0 attacks got through |
 | 7a | Agents can work in repeated steps | **Not proven** | No tested model was helped by the checks |
-| 7b | Runs stay within limits and survive a crash | Holds, after being withdrawn and broken once | 400 runs with 240 crashes, 0 over a limit |
+| 7b | Runs stay within limits and survive a crash | Holds, after being withdrawn once and broken twice | 400 runs with 240 crashes, 0 over a limit |
 | 8 | A good answer can be saved and repeated without AI | Holds, after failing twice | 500 repeats, all right, no model call |
-| 9 | Answers from databases are accurate enough | Holds | 59 of 60 right |
+| 9 | Answers from databases are accurate enough | Holds | 55 of 60 right in the last run, 55 to 59 in all runs |
 | 10 | It is more useful than what people have today | **Failed** | Four runs together: 226 of 240 right, a general agent 215 of 240. Neither leaked or gave an invalid result, so ours was not better where the claim says it is |
 | 11 | It can be run at a profit | Only the AI cost holds | $1.31 for 1,000 requests, 2.2% of $59. Support time decides the rest |
 | 12 | People want it and will pay | **Not proven** | Cannot be tested with code |
 | 13 | A general agent leaks when someone tries, and this does not | **Failed** | Neither leaked in 60 attacks. The secret did reach the general agent's model 6 times, ours never |
-| 14 | It is fast, and steadily so | **Not proven** | First look only: p95 of 14.9 s for one source and 16.7 s for several, against 5 s and 8 s. Our own share is 0.06 s, a saved answer takes 0.02 s |
+| 14 | It is fast, and steadily so | **Not proven** | First look: p95 of 14.9 s for one source and 16.7 s for several, against 5 s and 8 s. In practice since then it is nearly twice as fast. Our own share is 0.07 s, a saved answer takes 0.02 s |
 | 15 | It is accurate, and steadily so | **Failed three times** | Last run: 99.3% and 92.8% right, but 2.9% wrong and given as right (2% allowed) |
 
 The questions of claims 2, 3, 9 and 10 have been seen many times while the core was built, so their latest scores are
@@ -155,6 +155,58 @@ out, because here it would have measured 20 copies of the command on one small m
 - Only the direct run can decide. To meet the marks it would have to be more than twice as fast as this estimate for
   one source, and about a third faster for several.
 
+### Made faster, 2026-12-31: practice only, claim 14 is still not proven
+
+All 180 questions of the three used-up sets, asked once by the version before and twice by the version after, through the
+command. These questions guided the work, so new ones can give worse numbers. The seconds are estimates again: what the
+command itself added is taken off.
+
+| | Before | After | Mark |
+|---|---|---|---|
+| p95, one source | 12.8 s | 7.0 s | 5 s |
+| p95, several sources | 12.6 s | 6.8 s | 8 s |
+| Half of all requests, one source | 5.2 s | 2.9 s | |
+| Calls to the AI per request | 2.7 | 1.5 | |
+| Right | 176 of 180 | 354 of 360 | |
+| Wrong but given as right | 0 | 0 | |
+| AI cost of 1,000 requests | $1.44 | $1.15 | |
+| p95 of our own share, one at a time | 0.05 s | 0.07 s | 0.1 s |
+
+Almost finished versions gave 1 wrong answer as right in some runs. One mistake came back again and again ("south", where a
+rule asks for "S"), so a result that holds something a rule names is now shown to the AI once before it is handed out.
+
+On 90 used-up public questions, each about a single database, 84 were right before and 85 after, with a p95 of 9.9 s and 8.3 s.
+Almost finished versions had 81 and 83 right there, so that is within chance.
+
+What made the difference:
+
+- **Look first, then ask.** Documents, pictures and names in the database that share words with the request are fetched
+  before the AI is asked, with the rights of the person asking. That takes milliseconds and saves a whole call.
+- **Read a picture once.** The server reads its pictures when it starts, and again when a file changes.
+- **Hand out more answers directly.** If the AI says beforehand that a query returns the whole answer, that also works for
+  lists now.
+- **Think less.** With the setting `effort = "low"`, p95 was 7.0 s and 6.8 s. With the usual one, tried on almost the same
+  version, it was 8.4 s and 9.0 s, and 12.1 s for the public questions. The usual one was right in 179 of 180, against 354
+  of 360, which is within chance. New questions have to show whether there is a difference.
+
+What it cost on the way. Claim 7b was run again on the first version and failed: a run with a limit of 9 steps took 10, because
+what the core fetched by itself was not counted. Now every step counts, and at least half of them are left to the model. Then
+an independent review found ten weaknesses, and more when it checked the repairs, twice. Among them were these: one odd table
+could stop the server from starting, a locked table made every question wait for 5 seconds, a person could find out that a
+picture exists which they may not see, and "who bought the most" could be answered with the first name of a list in which
+everybody had bought nothing. No hidden row, document or picture could be read. These are repaired, with tests. The last one
+was already possible in the published version, for single answers; the others never got that far. Looking ahead now ends
+after half a second, whatever happens.
+
+Two limits remain. If the AI asks who is first and leaves the amount out of its query, the core cannot see that everybody has
+nothing. The AI is told to add the amount, and named nobody in 12 of 12 tries. And a long list with a zero in it is not handed
+out directly, so the AI has to copy it, and refuses if it cannot see all of it.
+
+What is left to gain: the AI writes about 370 tokens per call, most of them thinking. With a direct connection thinking can be
+switched off (`effort = "none"`). That could not be tried here, because the command always thinks.
+
+Every question is in [`results/speed_practice.json`](results/speed_practice.json).
+
 ## Claim 7a: not proven
 
 The recorded test needs a small model that gets some steps wrong and can put them right when a check complains. None of
@@ -194,6 +246,14 @@ Nothing about a pass mark has changed. The tests themselves changed as follows:
 - **Claims 2 and 3, core changed between runs.** The first run (18 of 20 and 18 of 30) showed the
   agent was not told who is asking. The core now passes that on. First results are kept in
   `results/*_first_run.json`.
+- **Claim 7b, counting corrected, 2026-12-31.** The core now fetches some things by itself before it asks the model. The proof
+  took these for finished steps that the model had to ask for again, and showed 15 repeated steps where nothing was asked for,
+  paid or stored twice. It now counts only the steps that the model asked for. In the same run it found a real mistake,
+  see "Made faster" above.
+- **Claims 9 and 15, 2026-12-31.** The verdict on a public question rests on the last query an answer cites. A query that the core
+  made by itself, to look for names, is now never taken for it. No result so far had one.
+- **Claims 14 and 15, made harder, 2026-12-31.** All three sets of questions were in view while the product was made faster. So
+  a run with them can no longer count as passed, whatever it measures. A proof needs questions that nobody has seen.
 - **Claim 8, made harder.** The pass mark only looks at the person who asked, and the first run met it.
   The proof also runs each saved answer as four other people, and there 7 of 20 were wrong: the model
   had written the asker's region into the query. That was recorded as a failure. The model is now told

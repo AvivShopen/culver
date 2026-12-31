@@ -19,13 +19,13 @@ files = ["culver/models/"]
 files = ["culver/knowledge/postgres.py", "culver/knowledge/__init__.py"]
 
 [features.documents]
-files = ["culver/knowledge/documents.py"]
+files = ["culver/knowledge/documents.py", "culver/knowledge/words.py"]
 
 [features.web_api]
 files = ["culver/knowledge/web_api.py"]
 
 [features.images]
-files = ["culver/knowledge/images.py"]
+files = ["culver/knowledge/images.py", "culver/knowledge/words.py"]
 
 [features.permissions]
 files = ["culver/permissions/"]
@@ -45,7 +45,7 @@ files = ["culver/start.py", "culver/settings.py", "culver/__main__.py", "culver/
 
 [features.gate]
 # The scripts that decide whether speed and accuracy are good enough. A mistake there would make every result worthless.
-files = ["proofs/p14_speed.py", "proofs/p15_accuracy.py", "proofs/gate_questions.py", "proofs/claude_cli.py", "proofs/gate_questions_2.py", "proofs/gate_questions_3.py"]
+files = ["proofs/p14_speed.py", "proofs/p15_accuracy.py", "proofs/practice.py", "proofs/gate_questions.py", "proofs/claude_cli.py", "proofs/gate_questions_2.py", "proofs/gate_questions_3.py"]
 
 [features.checks]
 files = ["scripts/check.py", ".github/workflows/checks.yml"]
