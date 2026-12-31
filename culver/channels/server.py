@@ -2,6 +2,7 @@
 import asyncio
 import json
 import logging
+import math
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from importlib.resources import files
@@ -46,10 +47,19 @@ def sendable(result):
     return json.loads(json.dumps(result.public(), ensure_ascii=False).encode("utf-8", "replace"))
 
 
+def exact(value):
+    """A browser would show 123456789012345678 as ...680, and cannot read an infinite number at all, so both go as text."""
+    if isinstance(value, int) and abs(value) > 2**53 or isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    return value
+
+
 def with_sources(reply, result):
     """The reply with what was read for each piece of its evidence. This person may see all of it, or it would not be there."""
     items = [item for step in result.steps for item in step.get("items", ())]
-    read = {f"e{n}": {"content": item["content"][:4000], "rows": (item["rows"] or [])[:50]} for n, item in enumerate(items, 1)}
+    read = {f"e{n}": {"content": item["content"][:4000],
+                      "rows": [{k: exact(v) for k, v in row.items()} for row in (item["rows"] or [])[:50]]}
+            for n, item in enumerate(items, 1)}
     return {**reply, "evidence": [e | read.get(e["id"], {}) for e in reply["evidence"]]}
 
 

@@ -37,7 +37,7 @@ files = ["culver/runs.py"]
 files = ["culver/channels/"]
 
 [features.tables]
-files = ["culver/knowledge/tables.py", "culver/knowledge/folder.py"]
+files = ["culver/knowledge/tables.py", "culver/knowledge/_query.py", "culver/knowledge/folder.py"]
 
 [features.start]
 # Everything between a newcomer and their first answer: the command, the settings file and the demo.

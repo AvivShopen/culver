@@ -4,6 +4,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from culver.channels import make_app
+from culver.channels.server import exact
 from culver.core import Caller, Core, Item, Result
 from culver.models import Scripted
 from culver.permissions import Everyone
@@ -65,6 +66,11 @@ def test_what_was_read_is_sent_only_to_who_asks_for_it():
     assert set(shelf({}).json()["evidence"][0]) == {"id", "ref", "digest"}
     evidence, = shelf({"show_sources": True}).json()["evidence"]
     assert evidence["content"] == "a red book" and evidence["rows"] == [{"colour": "red"}]
+
+
+def test_a_browser_is_shown_the_same_digits_as_were_read():
+    assert exact(123456789012345678) == "123456789012345678" and exact(float("inf")) == "inf"
+    assert [exact(v) for v in (2**53, 1.5, "x", None)] == [2**53, 1.5, "x", None]
 
 
 def test_somebody_who_watches_sees_each_look_and_then_the_reply():

@@ -287,5 +287,13 @@ checks that the page names all evidence. It still demands the same replies on ev
 
 Nothing is claimed about CSV tables yet. A test against public questions, as in claim 9, is still to be written. What was
 found while building: a person who may see only one of two shops asked "how much did we take?" and was given the amount of that
-shop as if it were all. Now the evidence itself says which part it covers, on every channel, and in 12 of 12 repeats the
-answer said so too. PostgreSQL sources cannot know what their rows leave out, so the same can still happen there.
+shop as if it were all. Now the evidence itself says which part it covers, on every channel: in 45 of 45 answers. The model's own
+sentence said so in 44 of the 45, so rely on the evidence and not on the sentence. PostgreSQL sources cannot know what their rows
+leave out, so the same can still happen there.
+
+An independent reviewer then attacked the prototype and found twelve defects before it was published. No clever SQL reached
+another person's row. These did: an empty `own_rows` let everybody see all rows, a folder for a few inside a folder for everybody
+was read with it, and two owners called 1.1 and 1.10 were taken for the same number. One question could use 7 GB of memory or run
+on after its time limit. And some totals were wrong without a word: 3 divided by 2 gave 1 in a column that also held 2.5, and
+1.250 was read as a thousand. All of it is fixed, with tests that fail on the code as it was. A query now runs in a process of its
+own that can be stopped, which costs about 0.04 seconds.

@@ -1,5 +1,6 @@
 """A whole setup from one settings file, culver.toml. The demo's own file explains every part: culver/demo/culver.toml."""
 import os
+import re
 import secrets
 import tomllib
 from dataclasses import dataclass
@@ -26,6 +27,7 @@ KNOWLEDGE = {
     "web": ({"url", "paths"}, {"headers"}),
 }
 OWN_ROWS = ({"column", "same_as"}, {"all_for"})
+NAME = re.compile(r"\w[\w -]{0,39}")  # of a piece of knowledge
 
 
 class SettingsError(ValueError):
@@ -55,6 +57,12 @@ def _kind(part, where, kinds, always=frozenset()):
         raise SettingsError(f"{where} needs a kind, one of: {', '.join(kinds)}")
     needed, possible = kinds[part["kind"]]
     _check(part, where, needed | always | {"kind"}, possible)
+
+
+def _parts(value, where):
+    if not isinstance(value, list):
+        raise SettingsError(f"{where} must be a list, written as [[{where}]]")
+    return value
 
 
 def _texts(value, where):
@@ -101,9 +109,11 @@ def _source(part, where, base, model):
         if kind == "pictures":
             return Images(found, model, name)
         own = part.get("own_rows")
-        return Tables(found, name, own_rows=(own["column"], own["same_as"]) if own else None)
+        return Tables(found, name, own_rows=None if own is None else (own["column"], own["same_as"]))
     if kind == "postgres":
         return Postgres(part["url"], part.get("secret"), name, notes=part.get("notes", ""), open_tables=part.get("open_tables", ()))
+    for number, path in enumerate(_parts(part["paths"], "paths"), 1):
+        _check(path, f"path {number} of {where}", {"path", "about"})
     endpoints = [{"id": p["path"], **p} for p in part["paths"]]
     return WebAPI(part["url"], endpoints, name, headers=part.get("headers"))
 
@@ -118,6 +128,8 @@ def _people(parts):
             raise SettingsError(f"{where}: name and key must be texts")
         if part["key"] in keys:
             raise SettingsError(f"{where} has the same key as somebody else")
+        if part["name"] in {c.id for c in keys.values()}:  # a database or a web service would take one for the other
+            raise SettingsError(f"{where} has the same name as somebody else")
         _texts(part.get("groups", []), f"the groups of {part['name']}")
         keys[part["key"]] = Caller(part["name"], {k: v for k, v in part.items() if k not in ("name", "key")})
     if not keys:
@@ -133,27 +145,46 @@ def _audience(part, field, where, groups):
     return wanted
 
 
+def _keep_apart(parts, base):
+    """A folder is read with everything below it. So a folder for a few inside a folder for everybody would be for everybody."""
+    seen = []
+    for part in parts:
+        if "folder" in part:
+            folder, access = (base / Path(part["folder"]).expanduser()).resolve(), (sorted(part["for"]), part.get("own_rows"))
+            for other, kind, other_access, name in seen:
+                if kind == part["kind"] and access != other_access and (folder.is_relative_to(other) or other.is_relative_to(folder)):
+                    raise SettingsError(f"the folders of {name!r} and {part['name']!r} lie inside one another, but are not for the same "
+                                        "people. Put them side by side")
+            seen.append((folder, part["kind"], access, part["name"]))
+
+
 def build(settings, base, model=None):
     """A Setup from settings that were read already. base: the folder that other folders are relative to."""
     _check(settings, FILE, *TOP)
     settings = _filled(settings)
-    keys = _people(settings["people"])
+    keys = _people(_parts(settings["people"], "people"))
     groups = {"everyone"} | {g for c in keys.values() for g in c.claims.get("groups", [])}
     model = model or make_model(settings.get("model", CLAUDE))
     # The core asks first who may use a source. Whoever may use one may read all of it, apart from rows that belong to others.
     grants = [{"groups": ["everyone"], "action": "read", "type": t, "ids": ["*"]} for t in ("document", "table", "image", "api")]
     sources = {}
-    for number, part in enumerate(settings["knowledge"], 1):
+    for number, part in enumerate(_parts(settings["knowledge"], "knowledge"), 1):
         where = f"knowledge {number}"
         _kind(part, where, KNOWLEDGE, {"name", "for"})
+        if not isinstance(part["name"], str) or not NAME.fullmatch(part["name"]):
+            raise SettingsError(f"{where} needs a short name of letters, digits, spaces and hyphens")
         where = f"the knowledge {part['name']!r}"
         if part["name"] in sources:
             raise SettingsError(f"{where} is there twice")
         grants.append({"groups": _audience(part, "for", where, groups), "action": "use", "type": "source", "ids": [part["name"]]})
-        if own := part.get("own_rows"):
+        if "own_rows" in part:  # also an empty one, which would otherwise let everybody see all rows
+            own = part["own_rows"]
             _check(own, f"own_rows of {where}", *OWN_ROWS)
             grants.append({"groups": _audience({"all_for": [], **own}, "all_for", where, groups), "action": "read_all", "type": "source",
                            "ids": [part["name"]]})
+        if "folder" in part and not isinstance(part["folder"], str):
+            raise SettingsError(f"the folder of {where} must be a text")
+        _keep_apart(settings["knowledge"][:number], base)
         try:
             sources[part["name"]] = _source(part, where, base, model)
         except SettingsError:
@@ -178,10 +209,13 @@ def load(path, model=None):
 
 def from_folder(folder, model=None):
     """A Setup for one person and their own files, without any settings. The key is new each time."""
-    documents, tables = read_documents(folder), read_tables(folder)
+    documents, tables = read_documents(folder), read_tables(folder, skip_broken=True)
     if not documents and not tables:
         raise SettingsError(f"there is nothing to read in {folder}: put .md, .txt, .pdf or .csv files there")
-    sources = [Documents(documents)] * bool(documents) + [Tables(tables)] * bool(tables)
+    try:
+        sources = [Documents(documents)] * bool(documents) + ([Tables(tables)] if tables else [])
+    except ValueError as e:
+        raise SettingsError(str(e)) from None
     parts = [f"{len({d['id'].split(', ')[0] for d in documents})} documents"] * bool(documents) + [f"{len(tables)} tables"] * bool(tables)
     about = {"title": folder.resolve().name or "Culver", "about": f"Ready to answer from {' and '.join(parts)}."}
     return Setup(Core(model or make_model(CLAUDE), sources, Everyone()), {secrets.token_urlsafe(16): Caller("you")}, about)

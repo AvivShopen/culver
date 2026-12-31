@@ -92,11 +92,39 @@ def test_the_smallest_settings(base):
     (('[[people]]\nname = "ana"\nkey = "k"\ngroups = ["hr"]', 'people = []'), "nobody can ask"),
     (('[[people]]', 'swich_people = true\n[[people]]'), "does not exist: swich_people"),
     (('[[people]]', '[[people]]\nname = "ben"\nkey = "k"\n[[people]]'), "same key"),
+    (('[[people]]', '[[people]]\nname = "ana"\nkey = "other"\n[[people]]'), "same name"),
+    (('name = "docs"', 'name = "*"'), "short name"),
+    (('[[people]]', '[people]'), r"written as \[\[people\]\]"),
+    (('kind = "documents"\nfolder = "docs"', 'kind = "web"\nurl = "http://127.0.0.1:9"\npaths = [{ path = "/x" }]'), "needs: about"),
 ])
 def test_a_mistake_is_named_and_stops_the_start(base, change, problem):
     assert change[0] in FINE
     with pytest.raises(SettingsError, match=problem):
         built(FINE.replace(*change), base)
+
+
+@contract
+@pytest.mark.parametrize("nothing", ["{}", "[]", "false", '""'])
+def test_an_empty_own_rows_never_lets_everybody_see_all(base, nothing):
+    with pytest.raises(SettingsError, match="own_rows"):
+        built(FINE.replace('kind = "documents"\nfolder = "docs"', f'kind = "tables"\nfolder = "csv"\nown_rows = {nothing}'), base)
+
+
+@contract
+def test_a_folder_for_a_few_cannot_lie_in_a_folder_for_everybody(base):
+    (base / "docs" / "office").mkdir()
+    (base / "docs" / "office" / "wages.md").write_text("wages")
+    office = '\n[[knowledge]]\nname = "office"\nkind = "documents"\nfolder = "docs/../docs/office"\nfor = ["hr"]\n'
+    built(FINE + office, base)  # the same people, so nobody gets to see more
+    with pytest.raises(SettingsError, match="inside one another"):
+        built(FINE.replace('for = ["hr"]', 'for = ["everyone"]') + office, base)
+    with pytest.raises(SettingsError, match="inside one another"):
+        built(office + FINE.replace('for = ["hr"]', 'for = ["everyone"]'), base)
+
+
+def test_an_untidy_file_in_a_folder_of_ones_own_is_left_out(base, caplog):
+    (base / "csv" / "bad.csv").write_text("A title\na,b\n1,2\n")
+    assert "1 tables" in start.set_up(base, Scripted([])).about["about"] and "bad.csv" in caplog.text
 
 
 def test_the_same_name_twice(base):

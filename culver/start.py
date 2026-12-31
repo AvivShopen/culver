@@ -84,6 +84,8 @@ def serve(setup, port, browser=True):
     logging.getLogger("mcp").setLevel(logging.WARNING)
     server = uvicorn.Server(uvicorn.Config(app_of(setup), log_level="warning", timeout_graceful_shutdown=1))
     print(f"\n{setup.about['title']} is ready:\n\n    {url}\n\nStop with Ctrl+C.", flush=True)
+    if setup.about.get("people"):
+        print("Whoever opens this page can be any of its people. For real use, take out switch_people and change the keys.", flush=True)
     if browser:
         threading.Timer(1, webbrowser.open, [url]).start()
     with contextlib.suppress(KeyboardInterrupt):

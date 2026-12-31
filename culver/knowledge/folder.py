@@ -4,6 +4,8 @@ import io
 import logging
 import re
 
+from .tables import Table
+
 logger = logging.getLogger(__name__)
 
 TEXTS, TABLES, PICTURES = (".md", ".txt", ".pdf"), (".csv", ".tsv"), (".png", ".jpg", ".jpeg", ".gif", ".webp")
@@ -14,6 +16,17 @@ def files(folder, endings):
     """Every file below a folder with one of these endings, except hidden ones."""
     found = [p for p in sorted(folder.rglob("*")) if p.suffix.lower() in endings and p.is_file()]
     return [p for p in found if not any(part.startswith(".") for part in p.relative_to(folder).parts)]
+
+
+def _decoded(path):
+    """The text of a file, whichever program wrote it."""
+    raw = path.read_bytes()
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16", "replace")
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:  # older programs on Windows
+        return raw.decode("cp1252", "replace")
 
 
 # --- texts ---
@@ -46,7 +59,7 @@ def _pdf(path):
 
 
 def _text(path):
-    parts = pieces(path.read_text(encoding="utf-8-sig", errors="replace"))
+    parts = pieces(_decoded(path).replace("\r\n", "\n"))
     return [(f"part {n}" if len(parts) > 1 else "", part) for n, part in enumerate(parts, 1)]
 
 
@@ -64,65 +77,46 @@ def read_documents(folder):
 
 # --- tables ---
 
-PLAIN = re.compile(r"-?(0|[1-9]\d{0,17})(\.\d+)?")  # "007" is a code, and stays a text
-WITH_COMMAS = re.compile(r"-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?")  # 1,200.50
-DECIMAL_COMMA = re.compile(r"-?(0|[1-9]\d{0,2}(\.\d{3})+|[1-9]\d{0,17})(,\d+)?")  # 1.200,50
-
-
-def _number(text, decimal_comma):
-    if decimal_comma and DECIMAL_COMMA.fullmatch(text):
-        text = text.replace(".", "").replace(",", ".")
-    elif not decimal_comma and WITH_COMMAS.fullmatch(text):
-        text = text.replace(",", "")
-    elif not PLAIN.fullmatch(text):
-        return None
-    return float(text) if "." in text else int(text)
-
-
-def _typed(values, decimal_comma):
-    """A column as numbers if every value in it is one, otherwise as it was written. An empty field is no value."""
-    numbers = [_number(v, decimal_comma) if v else None for v in values]
-    if any(v and n is None for v, n in zip(values, numbers, strict=True)):
-        return [v or None for v in values]
-    return numbers
-
-
 def read_table(path):
-    """(columns, rows) of a CSV file, however its fields are separated."""
-    raw = path.read_bytes()
-    try:
-        text = raw.decode("utf-8-sig")
-    except UnicodeDecodeError:  # older spreadsheet programs
-        text = raw.decode("cp1252", "replace")
+    """A Table from a CSV file, however its fields are separated. Every value is a text still, or None where there is none."""
+    text = _decoded(path)
     first = text.split("\n", 1)[0]
     separator = max("\t;,|", key=first.count) if any(s in first for s in "\t;,|") else ","
     lines = csv.reader(io.StringIO(text, newline=""), delimiter=separator)
     columns = []
     for number, name in enumerate(next(lines, []), 1):
-        name = name.strip() or f"column {number}"
-        taken = {c.lower() for c in columns}
-        columns.append(name if name.lower() not in taken else f"{name} {number}")
+        name = " ".join(name.split())[:60] or f"column {number}"  # on one line and short, because a model reads it as well
+        while name.lower() in {c.lower() for c in columns}:
+            name += f" {number}"
+        columns.append(name)
     rows = []
     for line in lines:
-        fields = [f.strip() for f in line]
+        fields = [f.strip() or None for f in line]
         if any(fields[len(columns):]):
-            raise ValueError(f"{path}, line {lines.line_num}: more fields than the first line has names")
+            raise ValueError(f"{path}, line {lines.line_num}: there are more fields than the first line has names. "
+                             "The first line of a table must hold the names of its columns")
         if any(fields):
-            rows.append(fields[:len(columns)] + [""] * (len(columns) - len(fields)))
-    typed = [_typed(list(column), decimal_comma=separator == ";") for column in zip(*rows, strict=True)]
-    return columns, list(zip(*typed, strict=True))
+            rows.append(tuple(fields[:len(columns)] + [None] * (len(columns) - len(fields))))
+    return Table(columns, rows, separator)
 
 
-def read_tables(folder):
+def read_tables(folder, skip_broken=False):
     """The CSV files of a folder, as Tables takes them: the file sales-2026.csv becomes the table sales_2026."""
     tables = {}
     for path in files(folder, TABLES):
         name = re.sub(r"\W+", "_", path.stem).strip("_").lower() or "table"
-        if name in tables:
-            raise ValueError(f"{path}: there is already a table called {name}, so give this file another name")
-        columns, rows = read_table(path)
-        if columns:
-            tables[name] = columns, rows
+        name = f"table_{name}" if name.startswith("sqlite_") else name  # SQLite keeps those names for itself
+        try:
+            if name in tables:
+                raise ValueError(f"{path}: there is already a table called {name}, so give this file another name")
+            table = read_table(path)
+        except (ValueError, csv.Error) as e:
+            if not skip_broken:
+                raise ValueError(str(e) if str(path) in str(e) else f"{path}: {e}") from None
+            logger.warning("left out: %s", e)
+            continue
+        if table.columns:
+            tables[name] = table
     return tables
 
 
