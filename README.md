@@ -47,7 +47,7 @@ The page is the same as before, and the whole change is 16 lines. [See the shop 
 
 You need a Mac or Linux, [uv](https://docs.astral.sh/uv/) and a model.
 
-    git clone https://github.com/AvivShopen/culver && cd culver
+    git clone https://github.com/culverplatform/culver && cd culver
     ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
     uv run --extra claude culver demo
 
