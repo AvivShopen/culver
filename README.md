@@ -1,11 +1,11 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-    <img src="docs/logo.svg" alt="Culver: AI agents on your own data" height="96">
-  </picture>
-</h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-white.svg">
+  <img src="docs/logo-black.svg" alt="" height="96">
+</picture>
 
-You ask. It goes, and comes back with the answer and the proof.
+# Culver
+
+**AI agents on your own data.** You ask. It goes, and comes back with the answer and the proof.
 
 Culver lets people and software ask any knowledge source, with the asker's own permissions.
 
