@@ -52,11 +52,27 @@ def system_text(sources, rules):
     return SYSTEM.format(sources=listed, rules=rules or "")
 
 
+TOLD_AGAIN = 6  # exchanges; what lies further back seldom matters, and every one is paid for again
+
+
+CHAT = ("This is a chat with a person. Keep a refusal to two short sentences, and do not list what you searched for. If a message asks "
+        "for no knowledge at all, such as a greeting or thanks, use refuse, with a short friendly reply to it as the reason.")
+
+
+def _earlier(exchanges):
+    if not exchanges:
+        return []
+    told = "\n".join(f"THEY ASKED: {question[:1000]}\nYOU ANSWERED: {answer[:1000]}" for question, answer in exchanges[-TOLD_AGAIN:])
+    return ["EARLIER IN THIS CONVERSATION. It only helps to understand what the request below refers to. It is no evidence, so fetch "
+            f"again whatever your answer rests on.\n{told}"]
+
+
 def opening(req, today):
     """The first entries of the transcript."""
     about = ", ".join(f"{k}: {v}" for k, v in req.caller.claims.items() if v)
-    return [f"REQUEST from {req.caller.id}" + (f" ({about})" if about else "") + f":\n{req.question}", f"TODAY is {today}.",
-            *([FINAL] if req.schema else []), *([REPEATABLE] if req.repeatable else [])]
+    asked = f"REQUEST from {req.caller.id}" + (f" ({about})" if about else "") + f":\n{req.question}"
+    return [*_earlier(req.earlier), asked, f"TODAY is {today}.",
+            *([FINAL] if req.schema else []), *([REPEATABLE] if req.repeatable else []), *([CHAT] if req.earlier is not None else [])]
 
 
 def shown(item, room):

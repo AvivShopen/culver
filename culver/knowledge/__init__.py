@@ -8,6 +8,7 @@ Contract:
 from .documents import Documents
 from .images import Images
 from .postgres import Postgres
+from .tables import Tables
 from .web_api import WebAPI
 
-__all__ = ["Documents", "Images", "Postgres", "WebAPI"]
+__all__ = ["Documents", "Images", "Postgres", "Tables", "WebAPI"]

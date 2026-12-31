@@ -1,24 +1,30 @@
 """Web API, web page and MCP, in one app."""
+import asyncio
 import json
 import logging
 from contextlib import asynccontextmanager
 from dataclasses import replace
+from importlib.resources import files
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
-from starlette.responses import HTMLResponse, JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse, StreamingResponse
 from starlette.routing import Mount, Route
 
-from ..core import Limits, Request
-from .page import PAGE
+from ..core import Job, Limits, Request
 
 log = logging.getLogger(__name__)
 
 UNKNOWN_KEY = {"status": "refused", "error": "unknown access key"}
 FAILED = {"status": "error", "error": "the request could not be completed"}
+PAGE = (files(__package__) / "page.html").read_text(encoding="utf-8")
+# The page may talk to this server only, so even a mistake in it could not send an answer anywhere else.
+PAGE_HEADERS = {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; "
+                                           "base-uri 'none'; form-action 'none'; frame-ancestors 'none'", "Referrer-Policy": "no-referrer"}
+LINES = "application/x-ndjson"
 
 
 def problem_with(body):
@@ -29,6 +35,10 @@ def problem_with(body):
         return "limits must be an object"
     if not isinstance(body.get("schema") or {}, dict):
         return "schema must be an object"
+    earlier = body.get("earlier")
+    if earlier is not None and not (isinstance(earlier, list) and all(
+            isinstance(e, dict) and isinstance(e.get("question"), str) and isinstance(e.get("answer"), str) for e in earlier)):
+        return "earlier must be a list of objects with a question and an answer"
 
 
 def sendable(result):
@@ -36,8 +46,16 @@ def sendable(result):
     return json.loads(json.dumps(result.public(), ensure_ascii=False).encode("utf-8", "replace"))
 
 
-def answer(core, caller, body):
-    """The one way in for every channel. Returns an HTTP status and the reply."""
+def with_sources(reply, result):
+    """The reply with what was read for each piece of its evidence. This person may see all of it, or it would not be there."""
+    items = [item for step in result.steps for item in step.get("items", ())]
+    read = {f"e{n}": {"content": item["content"][:4000], "rows": (item["rows"] or [])[:50]} for n, item in enumerate(items, 1)}
+    return {**reply, "evidence": [e | read.get(e["id"], {}) for e in reply["evidence"]]}
+
+
+def answer(core, caller, body, notice=None):
+    """The one way in for every channel. Returns an HTTP status and the reply.
+    notice: called with what is going on while the answer is not there yet."""
     if not caller:
         return 401, UNKNOWN_KEY
     if problem := problem_with(body):
@@ -46,13 +64,29 @@ def answer(core, caller, body):
     lim = {k: v for k, v in (body.get("limits") or {}).items()
            if k in ("steps", "seconds", "cost_usd") and isinstance(v, (int, float)) and v < getattr(top, k)}
     try:
-        result = core.handle(Request(caller, body["question"], body.get("schema"), replace(top, **lim)))
+        told = body.get("earlier")  # an empty list is the beginning of a conversation, and nothing at all is a single question
+        earlier = None if told is None else tuple((e["question"], e["answer"]) for e in told)
+        result = core.handle(Request(caller, body["question"], body.get("schema"), replace(top, **lim), earlier=earlier, notice=notice))
         if result.status == "invalid" and not result.model_calls:  # the form cannot be used
             return 400, {"status": "invalid", "error": result.reason}
-        return 200, sendable(result)
+        return 200, with_sources(sendable(result), result) if body.get("show_sources") is True else sendable(result)
     except Exception:  # details go to the server log, not to the caller
         log.exception("request failed")
         return 500, FAILED
+
+
+async def answer_in_lines(core, caller, body):
+    """The same answer for somebody who watches: a line of JSON for each look into a source, and the reply as the last one."""
+    loop, lines = asyncio.get_running_loop(), asyncio.Queue()
+
+    def tell(line):
+        loop.call_soon_threadsafe(lines.put_nowait, line)
+
+    Job(lambda: tell({"reply": answer(core, caller, body, lambda step: tell({"step": step}))[1]}))
+    line = {}
+    while "reply" not in line:
+        line = await lines.get()
+        yield json.dumps(line, default=str) + "\n"
 
 
 def repeat(saved, caller, name):
@@ -68,9 +102,12 @@ def repeat(saved, caller, name):
         return 500, FAILED
 
 
-def make_app(core, keys, saved=None, hosts=()):
+def make_app(core, keys, saved=None, hosts=(), about=None):
     """keys: access key -> Caller. A real deployment would check a login token here instead.
-    hosts: the public names of this server. Without them MCP answers only on this machine."""
+    hosts: the public names of this server. Without them MCP answers only on this machine.
+    about: what the page shows: {"title", "about", "examples"} and "people", as [{"name", "role", "key"}], if everybody who
+    opens the page may be any of them. That is only for trying things out."""
+    about = {"title": "Culver", "about": "", "examples": [], "people": [], **(about or {})}
 
     def who(headers):
         return keys.get((headers or {}).get("authorization", "").removeprefix("Bearer "))
@@ -80,7 +117,10 @@ def make_app(core, keys, saved=None, hosts=()):
             body = json.loads(await request.body())
         except (ValueError, RecursionError):
             body = None
-        status, reply = await run_in_threadpool(answer, core, who(request.headers), body)
+        caller = who(request.headers)
+        if LINES in request.headers.get("accept", "") and caller and not problem_with(body):
+            return StreamingResponse(answer_in_lines(core, caller, body), media_type=LINES, headers={"Cache-Control": "no-store"})
+        status, reply = await run_in_threadpool(answer, core, caller, body)
         return JSONResponse(reply, status)
 
     async def run(request):
@@ -104,7 +144,13 @@ def make_app(core, keys, saved=None, hosts=()):
             yield
 
     async def page(_):
-        return HTMLResponse(PAGE)
+        return HTMLResponse(PAGE, headers=PAGE_HEADERS)
 
-    return Starlette(lifespan=life, routes=[Route("/", page), Route("/ask", ask, methods=["POST"]),
+    async def tell_about(request):
+        """What the page needs to start. Somebody without a key learns only the title."""
+        caller = who(request.headers)
+        known = {"you": caller.id, "about": about["about"], "examples": about["examples"]} if caller else {}
+        return JSONResponse({"title": about["title"], "people": about["people"], **known}, headers={"Cache-Control": "no-store"})
+
+    return Starlette(lifespan=life, routes=[Route("/", page), Route("/about", tell_about), Route("/ask", ask, methods=["POST"]),
                                             Route("/run/{name}", run, methods=["POST"]), Mount("/", mcp_app)])

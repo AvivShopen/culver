@@ -37,7 +37,8 @@ def check_form(form):
 def misfit(output, form):
     """Why the output does not have this form, or None. A form of None asks for plain text."""
     if form is None:
-        return None if isinstance(output, str) and output else "the output must be a text that is not empty"
+        fine = isinstance(output, str) and output.strip()
+        return None if fine else "the output must be a text that is not empty; if you found no answer, refuse"
     try:
         json.dumps(output, allow_nan=False)
     except ValueError:

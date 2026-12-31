@@ -1,8 +1,10 @@
+import json
+
 import pytest
 from starlette.testclient import TestClient
 
 from culver.channels import make_app
-from culver.core import Caller, Core, Result
+from culver.core import Caller, Core, Item, Result
 from culver.models import Scripted
 from culver.permissions import Everyone
 
@@ -29,8 +31,55 @@ def test_bad_requests(web, body):
     assert web.post("/ask", content=body, headers={"Authorization": "Bearer key-1"}).status_code == 400
 
 
-def test_page(web):
-    assert "<label>Question" in web.get("/").text
+def test_the_page_may_talk_to_this_server_only(web):
+    r = web.get("/")
+    assert "Your question" in r.text and "connect-src 'self'" in r.headers["content-security-policy"]
+
+
+def test_a_stranger_learns_only_the_title(web):
+    assert web.get("/about").json() == {"title": "Culver", "people": []}
+    assert web.get("/about", headers={"Authorization": "Bearer key-1"}).json()["you"] == "ana"
+
+
+class Shelf:
+    """A source with one thing on it."""
+    name = "shelf"
+
+    def describe(self, caller, allow):
+        return "one thing"
+
+    def fetch(self, caller, text, allow):
+        return [Item("shelf: it", "a red book", [{"colour": "red"}])]
+
+
+LOOK_AND_ANSWER = [{"action": "fetch", "source": "shelf", "input": "colour"}, {"action": "answer", "output": "red", "evidence": ["e1"]}]
+
+
+def shelf(body, **headers):
+    app = make_app(Core(Scripted(LOOK_AND_ANSWER), [Shelf()], Everyone()), {"key-1": Caller("ana")})
+    with TestClient(app) as c:
+        return c.post("/ask", json={"question": "q", **body}, headers={"Authorization": "Bearer key-1", **headers})
+
+
+def test_what_was_read_is_sent_only_to_who_asks_for_it():
+    assert set(shelf({}).json()["evidence"][0]) == {"id", "ref", "digest"}
+    evidence, = shelf({"show_sources": True}).json()["evidence"]
+    assert evidence["content"] == "a red book" and evidence["rows"] == [{"colour": "red"}]
+
+
+def test_somebody_who_watches_sees_each_look_and_then_the_reply():
+    lines = [json.loads(line) for line in shelf({}, Accept="application/x-ndjson").text.splitlines()]
+    assert lines[0] == {"step": {"source": "shelf", "input": "colour"}}
+    assert lines[1]["reply"]["output"] == "red" and len(lines) == 2
+
+
+def test_an_unknown_key_cannot_watch_either(web):
+    assert web.post("/ask", json={"question": "q"}, headers={"Accept": "application/x-ndjson"}).status_code == 401
+
+
+@pytest.mark.parametrize("earlier", ["text", [1], [{"question": "q"}], [{"question": "q", "answer": 3}]])
+def test_a_conversation_must_have_its_form(web, earlier):
+    assert web.post("/ask", json={"question": "q", "earlier": earlier}, headers={"Authorization": "Bearer key-1"}).status_code == 400
 
 
 def post(app, body):

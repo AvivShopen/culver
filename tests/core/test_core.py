@@ -525,3 +525,47 @@ def test_an_answer_that_cannot_be_repeated_is_sent_back_when_it_should_be(replie
     core = Core(Scripted(script), [Rows()], Everyone())
     r = core.handle(Request(Caller("ana", {"region": "north"}), "q", TOTAL, repeatable=True))
     assert (r.status, r.output, r.model_calls) == ("answered", {"total": 4}, model_calls)
+
+
+# --- conversations ---
+
+def heard(**request):
+    """What the model is shown for a request."""
+    seen = []
+
+    def reply(calls, system, transcript):
+        seen.append(transcript)
+        return {"action": "refuse", "reason": "no"}
+
+    Core(Scripted(reply), [], Everyone()).handle(Request(Caller("ana"), "And in May?", **request))
+    return seen[0]
+
+
+def test_a_single_question_is_told_nothing_about_conversations():
+    assert "EARLIER" not in heard() and "chat" not in heard()
+
+
+def test_a_conversation_is_retold_from_its_last_part():
+    told = heard(earlier=tuple((f"question {n}", f"answer {n}") for n in range(9)))
+    assert "question 8" in told and "answer 3" in told and "question 2" not in told
+    assert told.index("answer 8") < told.index("REQUEST from ana") and "chat" in told
+    assert "EARLIER" not in heard(earlier=()) and "chat" in heard(earlier=())  # its first message
+
+
+def test_an_earlier_answer_is_no_evidence():
+    core = Core(Scripted([{"action": "answer", "output": "12", "evidence": ["earlier"]}]), [], Everyone())
+    assert core.handle(Request(Caller("ana"), "Again?", earlier=(("How many?", "12"),))).status == "unsupported"
+
+
+def test_an_empty_answer_with_a_reason_is_a_refusal():
+    core = Core(Scripted([{"action": "answer", "output": "", "reason": "I found nothing."}]), [], Everyone())
+    r = core.handle(Request(Caller("ana"), "q"))
+    assert (r.status, r.reason, r.model_calls) == ("refused", "I found nothing.", 1)
+
+
+def test_a_watcher_that_fails_does_not_stop_the_run():
+    def broken(step):
+        raise RuntimeError("the window was closed")
+
+    core = Core(Scripted([FETCH, {"action": "answer", "output": "x", "evidence": ["e1"]}]), [Facts()], Everyone())
+    assert core.handle(Request(Caller("ana"), "q", notice=broken)).status == "answered"

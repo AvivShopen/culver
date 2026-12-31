@@ -76,6 +76,8 @@ class Request:
     limits: Limits = field(default_factory=Limits)
     checks: tuple = ()  # functions that take the output and return a problem as text, or None
     repeatable: bool = False  # ask for an answer that can be saved and rerun without a model
+    earlier: tuple | None = None  # in a conversation: the (question, answer) pairs so far, so that "and in May?" can be understood
+    notice: Any = None  # called with {"source": ..., "input": ...} when a source is asked, so a channel can show what is going on
 
 
 @dataclass
@@ -310,7 +312,8 @@ class Run:
         if kind == "fetch" and (act.get("fetches") or "source" in act):
             self.standing = self.standing if self.req.repeatable else None
             return self.fetch_all(act.get("fetches"), act)
-        if kind == "refuse":
+        # Small models sometimes "answer" with an empty text and say in the reason that they found nothing.
+        if kind == "refuse" or kind == "answer" and not self.req.schema and not act.get("output") and act.get("reason"):
             raise Stop("refused", str(act.get("reason") or "")[:1000])
         status, problem = self.judge(act) if kind == "answer" else ("invalid", "that was not a complete fetch, answer or refuse action")
         may_ask_again = not last and self.bad < self.limits.corrections
@@ -388,6 +391,7 @@ class Run:
         turn, stop, done = len(self.steps), None, queue.SimpleQueue()
         now = new[:min(AT_ONCE, int(self.limits.steps) - turn)]
         for name, text in now:
+            self.show_progress(name, text)
             Job(self.fetch, name, text, then=done.put)
         for waiting in reversed(range(len(now))):
             try:
@@ -400,6 +404,14 @@ class Run:
             raise stop
         if act.get("final") is True and len(asked) == 1:
             self.hand_out_row(self.steps[-1])
+
+    def show_progress(self, name, text):
+        """Only for show, so a channel that has gone away or fails must not stop the run."""
+        if self.req.notice and name in self.usable:
+            try:
+                self.req.notice({"source": name, "input": text})
+            except Exception:
+                logger.exception("the progress of a request could not be shown")
 
     def offered(self):
         """The sources to choose from. One that keeps failing takes a break until another has brought something, because

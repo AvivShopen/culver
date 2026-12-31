@@ -36,8 +36,12 @@ files = ["culver/runs.py"]
 [features.channels]
 files = ["culver/channels/"]
 
-[features.examples]
-files = ["examples/"]
+[features.tables]
+files = ["culver/knowledge/tables.py", "culver/knowledge/folder.py"]
+
+[features.start]
+# Everything between a newcomer and their first answer: the command, the settings file and the demo.
+files = ["culver/start.py", "culver/settings.py", "culver/__main__.py", "culver/demo/"]
 
 [features.gate]
 # The scripts that decide whether speed and accuracy are good enough. A mistake there would make every result worthless.

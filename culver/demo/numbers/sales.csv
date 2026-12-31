@@ -1,0 +1,817 @@
+day,shop,item,sold,euros
+2026-11-01,north,Flat white,59,224.20
+2026-11-01,north,Espresso,46,119.60
+2026-11-01,north,Tea,22,70.40
+2026-11-01,north,Carrot cake,18,81.00
+2026-11-01,north,Brownie,18,70.20
+2026-11-01,north,Lemon tart,12,57.60
+2026-11-01,north,Scone,19,58.90
+2026-11-01,north,Beans 250 g,6,69.00
+2026-11-01,south,Flat white,53,201.40
+2026-11-01,south,Espresso,31,80.60
+2026-11-01,south,Tea,18,57.60
+2026-11-01,south,Carrot cake,14,63.00
+2026-11-01,south,Brownie,11,42.90
+2026-11-01,south,Lemon tart,10,48.00
+2026-11-01,south,Scone,13,40.30
+2026-11-01,south,Beans 250 g,4,46.00
+2026-11-03,north,Flat white,32,121.60
+2026-11-03,north,Espresso,21,54.60
+2026-11-03,north,Tea,14,44.80
+2026-11-03,north,Carrot cake,13,58.50
+2026-11-03,north,Brownie,17,66.30
+2026-11-03,north,Lemon tart,9,43.20
+2026-11-03,north,Scone,13,40.30
+2026-11-03,north,Beans 250 g,4,46.00
+2026-11-03,south,Flat white,35,133.00
+2026-11-03,south,Espresso,24,62.40
+2026-11-03,south,Tea,11,35.20
+2026-11-03,south,Carrot cake,13,58.50
+2026-11-03,south,Brownie,13,50.70
+2026-11-03,south,Lemon tart,8,38.40
+2026-11-03,south,Scone,8,24.80
+2026-11-03,south,Beans 250 g,2,23.00
+2026-11-04,north,Flat white,43,163.40
+2026-11-04,north,Espresso,30,78.00
+2026-11-04,north,Tea,19,60.80
+2026-11-04,north,Carrot cake,15,67.50
+2026-11-04,north,Brownie,15,58.50
+2026-11-04,north,Lemon tart,7,33.60
+2026-11-04,north,Scone,11,34.10
+2026-11-04,north,Beans 250 g,5,57.50
+2026-11-04,south,Flat white,28,106.40
+2026-11-04,south,Espresso,23,59.80
+2026-11-04,south,Tea,13,41.60
+2026-11-04,south,Carrot cake,7,31.50
+2026-11-04,south,Brownie,12,46.80
+2026-11-04,south,Lemon tart,8,38.40
+2026-11-04,south,Scone,6,18.60
+2026-11-04,south,Beans 250 g,3,34.50
+2026-11-05,north,Flat white,45,171.00
+2026-11-05,north,Espresso,26,67.60
+2026-11-05,north,Tea,19,60.80
+2026-11-05,north,Carrot cake,14,63.00
+2026-11-05,north,Brownie,12,46.80
+2026-11-05,north,Lemon tart,10,48.00
+2026-11-05,north,Scone,13,40.30
+2026-11-05,north,Beans 250 g,5,57.50
+2026-11-05,south,Flat white,42,159.60
+2026-11-05,south,Espresso,24,62.40
+2026-11-05,south,Tea,13,41.60
+2026-11-05,south,Carrot cake,8,36.00
+2026-11-05,south,Brownie,13,50.70
+2026-11-05,south,Lemon tart,6,28.80
+2026-11-05,south,Scone,8,24.80
+2026-11-05,south,Beans 250 g,2,23.00
+2026-11-06,north,Flat white,38,144.40
+2026-11-06,north,Espresso,28,72.80
+2026-11-06,north,Tea,21,67.20
+2026-11-06,north,Carrot cake,9,40.50
+2026-11-06,north,Brownie,12,46.80
+2026-11-06,north,Lemon tart,9,43.20
+2026-11-06,north,Scone,15,46.50
+2026-11-06,north,Beans 250 g,4,46.00
+2026-11-06,south,Flat white,22,83.60
+2026-11-06,south,Espresso,12,31.20
+2026-11-06,south,Tea,13,41.60
+2026-11-06,south,Carrot cake,9,40.50
+2026-11-06,south,Brownie,9,35.10
+2026-11-06,south,Lemon tart,8,38.40
+2026-11-06,south,Scone,10,31.00
+2026-11-06,south,Beans 250 g,3,34.50
+2026-11-07,north,Flat white,65,247.00
+2026-11-07,north,Espresso,45,117.00
+2026-11-07,north,Tea,30,96.00
+2026-11-07,north,Carrot cake,21,94.50
+2026-11-07,north,Brownie,24,93.60
+2026-11-07,north,Lemon tart,13,62.40
+2026-11-07,north,Scone,12,37.20
+2026-11-07,north,Beans 250 g,7,80.50
+2026-11-07,south,Flat white,52,197.60
+2026-11-07,south,Espresso,33,85.80
+2026-11-07,south,Tea,11,35.20
+2026-11-07,south,Carrot cake,12,54.00
+2026-11-07,south,Brownie,18,70.20
+2026-11-07,south,Lemon tart,6,28.80
+2026-11-07,south,Scone,11,34.10
+2026-11-07,south,Beans 250 g,5,57.50
+2026-11-08,north,Flat white,47,178.60
+2026-11-08,north,Espresso,54,140.40
+2026-11-08,north,Tea,25,80.00
+2026-11-08,north,Carrot cake,18,81.00
+2026-11-08,north,Brownie,23,89.70
+2026-11-08,north,Lemon tart,14,67.20
+2026-11-08,north,Scone,17,52.70
+2026-11-08,north,Beans 250 g,7,80.50
+2026-11-08,south,Flat white,39,148.20
+2026-11-08,south,Espresso,28,72.80
+2026-11-08,south,Tea,20,64.00
+2026-11-08,south,Carrot cake,14,63.00
+2026-11-08,south,Brownie,13,50.70
+2026-11-08,south,Lemon tart,10,48.00
+2026-11-08,south,Scone,15,46.50
+2026-11-08,south,Beans 250 g,4,46.00
+2026-11-10,north,Flat white,35,133.00
+2026-11-10,north,Espresso,30,78.00
+2026-11-10,north,Tea,17,54.40
+2026-11-10,north,Carrot cake,13,58.50
+2026-11-10,north,Brownie,20,78.00
+2026-11-10,north,Lemon tart,7,33.60
+2026-11-10,north,Scone,15,46.50
+2026-11-10,north,Beans 250 g,3,34.50
+2026-11-10,south,Flat white,28,106.40
+2026-11-10,south,Espresso,25,65.00
+2026-11-10,south,Tea,15,48.00
+2026-11-10,south,Carrot cake,12,54.00
+2026-11-10,south,Brownie,12,46.80
+2026-11-10,south,Lemon tart,7,33.60
+2026-11-10,south,Scone,9,27.90
+2026-11-10,south,Beans 250 g,3,34.50
+2026-11-11,north,Flat white,45,171.00
+2026-11-11,north,Espresso,33,85.80
+2026-11-11,north,Tea,19,60.80
+2026-11-11,north,Carrot cake,14,63.00
+2026-11-11,north,Brownie,18,70.20
+2026-11-11,north,Lemon tart,10,48.00
+2026-11-11,north,Scone,16,49.60
+2026-11-11,north,Beans 250 g,4,46.00
+2026-11-11,south,Flat white,31,117.80
+2026-11-11,south,Espresso,21,54.60
+2026-11-11,south,Tea,12,38.40
+2026-11-11,south,Carrot cake,12,54.00
+2026-11-11,south,Brownie,11,42.90
+2026-11-11,south,Lemon tart,7,33.60
+2026-11-11,south,Scone,11,34.10
+2026-11-11,south,Beans 250 g,2,23.00
+2026-11-12,north,Flat white,37,140.60
+2026-11-12,north,Espresso,32,83.20
+2026-11-12,north,Tea,18,57.60
+2026-11-12,north,Carrot cake,15,67.50
+2026-11-12,north,Brownie,15,58.50
+2026-11-12,north,Lemon tart,10,48.00
+2026-11-12,north,Scone,13,40.30
+2026-11-12,north,Beans 250 g,4,46.00
+2026-11-12,south,Flat white,48,182.40
+2026-11-12,south,Espresso,24,62.40
+2026-11-12,south,Tea,11,35.20
+2026-11-12,south,Carrot cake,10,45.00
+2026-11-12,south,Brownie,11,42.90
+2026-11-12,south,Lemon tart,6,28.80
+2026-11-12,south,Scone,4,12.40
+2026-11-12,south,Beans 250 g,3,34.50
+2026-11-13,north,Flat white,54,205.20
+2026-11-13,north,Espresso,24,62.40
+2026-11-13,north,Tea,17,54.40
+2026-11-13,north,Carrot cake,16,72.00
+2026-11-13,north,Brownie,18,70.20
+2026-11-13,north,Lemon tart,11,52.80
+2026-11-13,north,Scone,8,24.80
+2026-11-13,north,Beans 250 g,4,46.00
+2026-11-13,south,Flat white,31,117.80
+2026-11-13,south,Espresso,25,65.00
+2026-11-13,south,Tea,15,48.00
+2026-11-13,south,Carrot cake,5,22.50
+2026-11-13,south,Brownie,14,54.60
+2026-11-13,south,Lemon tart,5,24.00
+2026-11-13,south,Scone,10,31.00
+2026-11-13,south,Beans 250 g,2,23.00
+2026-11-14,north,Flat white,64,243.20
+2026-11-14,north,Espresso,51,132.60
+2026-11-14,north,Tea,22,70.40
+2026-11-14,north,Carrot cake,20,90.00
+2026-11-14,north,Brownie,25,97.50
+2026-11-14,north,Lemon tart,12,57.60
+2026-11-14,north,Scone,16,49.60
+2026-11-14,north,Beans 250 g,7,80.50
+2026-11-14,south,Flat white,53,201.40
+2026-11-14,south,Espresso,29,75.40
+2026-11-14,south,Tea,25,80.00
+2026-11-14,south,Carrot cake,11,49.50
+2026-11-14,south,Brownie,18,70.20
+2026-11-14,south,Lemon tart,8,38.40
+2026-11-14,south,Scone,12,37.20
+2026-11-14,south,Beans 250 g,4,46.00
+2026-11-15,north,Flat white,65,247.00
+2026-11-15,north,Espresso,47,122.20
+2026-11-15,north,Tea,17,54.40
+2026-11-15,north,Carrot cake,14,63.00
+2026-11-15,north,Brownie,24,93.60
+2026-11-15,north,Lemon tart,10,48.00
+2026-11-15,north,Scone,13,40.30
+2026-11-15,north,Beans 250 g,4,46.00
+2026-11-15,south,Flat white,55,209.00
+2026-11-15,south,Espresso,34,88.40
+2026-11-15,south,Tea,21,67.20
+2026-11-15,south,Carrot cake,11,49.50
+2026-11-15,south,Brownie,16,62.40
+2026-11-15,south,Lemon tart,7,33.60
+2026-11-15,south,Scone,13,40.30
+2026-11-15,south,Beans 250 g,5,57.50
+2026-11-17,north,Flat white,39,148.20
+2026-11-17,north,Espresso,40,104.00
+2026-11-17,north,Tea,20,64.00
+2026-11-17,north,Carrot cake,14,63.00
+2026-11-17,north,Brownie,10,39.00
+2026-11-17,north,Lemon tart,11,52.80
+2026-11-17,north,Scone,12,37.20
+2026-11-17,north,Beans 250 g,4,46.00
+2026-11-17,south,Flat white,36,136.80
+2026-11-17,south,Espresso,24,62.40
+2026-11-17,south,Tea,16,51.20
+2026-11-17,south,Carrot cake,8,36.00
+2026-11-17,south,Brownie,14,54.60
+2026-11-17,south,Lemon tart,8,38.40
+2026-11-17,south,Scone,11,34.10
+2026-11-17,south,Beans 250 g,3,34.50
+2026-11-18,north,Flat white,40,152.00
+2026-11-18,north,Espresso,37,96.20
+2026-11-18,north,Tea,17,54.40
+2026-11-18,north,Carrot cake,14,63.00
+2026-11-18,north,Brownie,20,78.00
+2026-11-18,north,Lemon tart,9,43.20
+2026-11-18,north,Scone,7,21.70
+2026-11-18,north,Beans 250 g,4,46.00
+2026-11-18,south,Flat white,22,83.60
+2026-11-18,south,Espresso,26,67.60
+2026-11-18,south,Tea,13,41.60
+2026-11-18,south,Carrot cake,9,40.50
+2026-11-18,south,Brownie,12,46.80
+2026-11-18,south,Lemon tart,7,33.60
+2026-11-18,south,Scone,9,27.90
+2026-11-18,south,Beans 250 g,4,46.00
+2026-11-19,north,Flat white,45,171.00
+2026-11-19,north,Espresso,37,96.20
+2026-11-19,north,Tea,22,70.40
+2026-11-19,north,Carrot cake,18,81.00
+2026-11-19,north,Brownie,14,54.60
+2026-11-19,north,Lemon tart,10,48.00
+2026-11-19,north,Scone,8,24.80
+2026-11-19,north,Beans 250 g,3,34.50
+2026-11-19,south,Flat white,21,79.80
+2026-11-19,south,Espresso,27,70.20
+2026-11-19,south,Tea,10,32.00
+2026-11-19,south,Carrot cake,10,45.00
+2026-11-19,south,Brownie,11,42.90
+2026-11-19,south,Lemon tart,6,28.80
+2026-11-19,south,Scone,8,24.80
+2026-11-19,south,Beans 250 g,3,34.50
+2026-11-20,north,Flat white,61,231.80
+2026-11-20,north,Espresso,31,80.60
+2026-11-20,north,Tea,19,60.80
+2026-11-20,north,Carrot cake,17,76.50
+2026-11-20,north,Brownie,15,58.50
+2026-11-20,north,Lemon tart,7,33.60
+2026-11-20,north,Scone,11,34.10
+2026-11-20,north,Beans 250 g,5,57.50
+2026-11-20,south,Flat white,23,87.40
+2026-11-20,south,Espresso,20,52.00
+2026-11-20,south,Tea,14,44.80
+2026-11-20,south,Carrot cake,12,54.00
+2026-11-20,south,Brownie,12,46.80
+2026-11-20,south,Lemon tart,7,33.60
+2026-11-20,south,Scone,9,27.90
+2026-11-20,south,Beans 250 g,2,23.00
+2026-11-21,north,Flat white,45,171.00
+2026-11-21,north,Espresso,37,96.20
+2026-11-21,north,Tea,27,86.40
+2026-11-21,north,Carrot cake,17,76.50
+2026-11-21,north,Brownie,18,70.20
+2026-11-21,north,Lemon tart,10,48.00
+2026-11-21,north,Scone,12,37.20
+2026-11-21,north,Beans 250 g,5,57.50
+2026-11-21,south,Flat white,35,133.00
+2026-11-21,south,Espresso,32,83.20
+2026-11-21,south,Tea,10,32.00
+2026-11-21,south,Carrot cake,14,63.00
+2026-11-21,south,Brownie,14,54.60
+2026-11-21,south,Lemon tart,6,28.80
+2026-11-21,south,Scone,13,40.30
+2026-11-21,south,Beans 250 g,4,46.00
+2026-11-22,north,Flat white,37,140.60
+2026-11-22,north,Espresso,35,91.00
+2026-11-22,north,Tea,24,76.80
+2026-11-22,north,Carrot cake,17,76.50
+2026-11-22,north,Brownie,25,97.50
+2026-11-22,north,Lemon tart,14,67.20
+2026-11-22,north,Scone,18,55.80
+2026-11-22,north,Beans 250 g,6,69.00
+2026-11-22,south,Flat white,55,209.00
+2026-11-22,south,Espresso,34,88.40
+2026-11-22,south,Tea,18,57.60
+2026-11-22,south,Carrot cake,9,40.50
+2026-11-22,south,Brownie,18,70.20
+2026-11-22,south,Lemon tart,11,52.80
+2026-11-22,south,Scone,11,34.10
+2026-11-22,south,Beans 250 g,4,46.00
+2026-11-24,north,Flat white,62,235.60
+2026-11-24,north,Espresso,21,54.60
+2026-11-24,north,Tea,18,57.60
+2026-11-24,north,Carrot cake,20,90.00
+2026-11-24,north,Brownie,13,50.70
+2026-11-24,north,Lemon tart,10,48.00
+2026-11-24,north,Scone,16,49.60
+2026-11-24,north,Beans 250 g,4,46.00
+2026-11-24,south,Flat white,36,136.80
+2026-11-24,south,Espresso,26,67.60
+2026-11-24,south,Tea,10,32.00
+2026-11-24,south,Carrot cake,10,45.00
+2026-11-24,south,Brownie,12,46.80
+2026-11-24,south,Lemon tart,7,33.60
+2026-11-24,south,Scone,9,27.90
+2026-11-24,south,Beans 250 g,3,34.50
+2026-11-25,north,Flat white,38,144.40
+2026-11-25,north,Espresso,29,75.40
+2026-11-25,north,Tea,20,64.00
+2026-11-25,north,Carrot cake,14,63.00
+2026-11-25,north,Brownie,14,54.60
+2026-11-25,north,Lemon tart,8,38.40
+2026-11-25,north,Scone,18,55.80
+2026-11-25,north,Beans 250 g,5,57.50
+2026-11-25,south,Flat white,37,140.60
+2026-11-25,south,Espresso,12,31.20
+2026-11-25,south,Tea,14,44.80
+2026-11-25,south,Carrot cake,11,49.50
+2026-11-25,south,Brownie,15,58.50
+2026-11-25,south,Lemon tart,7,33.60
+2026-11-25,south,Scone,9,27.90
+2026-11-25,south,Beans 250 g,3,34.50
+2026-11-26,north,Flat white,30,114.00
+2026-11-26,north,Espresso,37,96.20
+2026-11-26,north,Tea,18,57.60
+2026-11-26,north,Carrot cake,12,54.00
+2026-11-26,north,Brownie,20,78.00
+2026-11-26,north,Lemon tart,12,57.60
+2026-11-26,north,Scone,9,27.90
+2026-11-26,north,Beans 250 g,4,46.00
+2026-11-26,south,Flat white,35,133.00
+2026-11-26,south,Espresso,23,59.80
+2026-11-26,south,Tea,11,35.20
+2026-11-26,south,Carrot cake,8,36.00
+2026-11-26,south,Brownie,16,62.40
+2026-11-26,south,Lemon tart,8,38.40
+2026-11-26,south,Scone,7,21.70
+2026-11-26,south,Beans 250 g,2,23.00
+2026-11-27,north,Flat white,60,228.00
+2026-11-27,north,Espresso,37,96.20
+2026-11-27,north,Tea,23,73.60
+2026-11-27,north,Carrot cake,16,72.00
+2026-11-27,north,Brownie,13,50.70
+2026-11-27,north,Lemon tart,9,43.20
+2026-11-27,north,Scone,7,21.70
+2026-11-27,north,Beans 250 g,3,34.50
+2026-11-27,south,Flat white,33,125.40
+2026-11-27,south,Espresso,24,62.40
+2026-11-27,south,Tea,11,35.20
+2026-11-27,south,Carrot cake,10,45.00
+2026-11-27,south,Brownie,12,46.80
+2026-11-27,south,Lemon tart,7,33.60
+2026-11-27,south,Scone,10,31.00
+2026-11-27,south,Beans 250 g,3,34.50
+2026-11-28,north,Flat white,58,220.40
+2026-11-28,north,Espresso,48,124.80
+2026-11-28,north,Tea,23,73.60
+2026-11-28,north,Carrot cake,16,72.00
+2026-11-28,north,Brownie,19,74.10
+2026-11-28,north,Lemon tart,12,57.60
+2026-11-28,north,Scone,16,49.60
+2026-11-28,north,Beans 250 g,6,69.00
+2026-11-28,south,Flat white,45,171.00
+2026-11-28,south,Espresso,31,80.60
+2026-11-28,south,Tea,16,51.20
+2026-11-28,south,Carrot cake,11,49.50
+2026-11-28,south,Brownie,17,66.30
+2026-11-28,south,Lemon tart,10,48.00
+2026-11-28,south,Scone,13,40.30
+2026-11-28,south,Beans 250 g,4,46.00
+2026-11-29,north,Flat white,67,254.60
+2026-11-29,north,Espresso,35,91.00
+2026-11-29,north,Tea,15,48.00
+2026-11-29,north,Carrot cake,19,85.50
+2026-11-29,north,Brownie,18,70.20
+2026-11-29,north,Lemon tart,14,67.20
+2026-11-29,north,Scone,13,40.30
+2026-11-29,north,Beans 250 g,3,34.50
+2026-11-29,south,Flat white,36,136.80
+2026-11-29,south,Espresso,39,101.40
+2026-11-29,south,Tea,15,48.00
+2026-11-29,south,Carrot cake,10,45.00
+2026-11-29,south,Brownie,13,50.70
+2026-11-29,south,Lemon tart,10,48.00
+2026-11-29,south,Scone,13,40.30
+2026-11-29,south,Beans 250 g,4,46.00
+2026-12-01,north,Flat white,67,254.60
+2026-12-01,north,Espresso,40,104.00
+2026-12-01,north,Tea,19,60.80
+2026-12-01,north,Carrot cake,18,81.00
+2026-12-01,north,Brownie,24,93.60
+2026-12-01,north,Lemon tart,12,57.60
+2026-12-01,north,Scone,16,49.60
+2026-12-01,north,Beans 250 g,4,46.00
+2026-12-01,south,Flat white,37,140.60
+2026-12-01,south,Espresso,29,75.40
+2026-12-01,south,Tea,13,41.60
+2026-12-01,south,Carrot cake,14,63.00
+2026-12-01,south,Brownie,15,58.50
+2026-12-01,south,Lemon tart,9,43.20
+2026-12-01,south,Scone,10,31.00
+2026-12-01,south,Beans 250 g,5,57.50
+2026-12-02,north,Flat white,65,247.00
+2026-12-02,north,Espresso,34,88.40
+2026-12-02,north,Tea,20,64.00
+2026-12-02,north,Carrot cake,24,108.00
+2026-12-02,north,Brownie,17,66.30
+2026-12-02,north,Lemon tart,12,57.60
+2026-12-02,north,Scone,16,49.60
+2026-12-02,north,Beans 250 g,5,57.50
+2026-12-02,south,Flat white,30,114.00
+2026-12-02,south,Espresso,27,70.20
+2026-12-02,south,Tea,15,48.00
+2026-12-02,south,Carrot cake,14,63.00
+2026-12-02,south,Brownie,15,58.50
+2026-12-02,south,Lemon tart,7,33.60
+2026-12-02,south,Scone,11,34.10
+2026-12-02,south,Beans 250 g,4,46.00
+2026-12-03,north,Flat white,55,209.00
+2026-12-03,north,Espresso,36,93.60
+2026-12-03,north,Tea,19,60.80
+2026-12-03,north,Carrot cake,18,81.00
+2026-12-03,north,Brownie,15,58.50
+2026-12-03,north,Lemon tart,9,43.20
+2026-12-03,north,Scone,14,43.40
+2026-12-03,north,Beans 250 g,3,34.50
+2026-12-03,south,Flat white,35,133.00
+2026-12-03,south,Espresso,16,41.60
+2026-12-03,south,Tea,12,38.40
+2026-12-03,south,Carrot cake,13,58.50
+2026-12-03,south,Brownie,15,58.50
+2026-12-03,south,Lemon tart,7,33.60
+2026-12-03,south,Scone,10,31.00
+2026-12-03,south,Beans 250 g,2,23.00
+2026-12-04,north,Flat white,70,266.00
+2026-12-04,north,Espresso,39,101.40
+2026-12-04,north,Tea,23,73.60
+2026-12-04,north,Carrot cake,14,63.00
+2026-12-04,north,Brownie,18,70.20
+2026-12-04,north,Lemon tart,7,33.60
+2026-12-04,north,Scone,16,49.60
+2026-12-04,north,Beans 250 g,5,57.50
+2026-12-04,south,Flat white,25,95.00
+2026-12-04,south,Espresso,25,65.00
+2026-12-04,south,Tea,16,51.20
+2026-12-04,south,Carrot cake,8,36.00
+2026-12-04,south,Brownie,9,35.10
+2026-12-04,south,Lemon tart,6,28.80
+2026-12-04,south,Scone,9,27.90
+2026-12-04,south,Beans 250 g,2,23.00
+2026-12-05,north,Flat white,72,273.60
+2026-12-05,north,Espresso,50,130.00
+2026-12-05,north,Tea,29,92.80
+2026-12-05,north,Carrot cake,24,108.00
+2026-12-05,north,Brownie,32,124.80
+2026-12-05,north,Lemon tart,17,81.60
+2026-12-05,north,Scone,14,43.40
+2026-12-05,north,Beans 250 g,6,69.00
+2026-12-05,south,Flat white,42,159.60
+2026-12-05,south,Espresso,28,72.80
+2026-12-05,south,Tea,19,60.80
+2026-12-05,south,Carrot cake,16,72.00
+2026-12-05,south,Brownie,19,74.10
+2026-12-05,south,Lemon tart,7,33.60
+2026-12-05,south,Scone,10,31.00
+2026-12-05,south,Beans 250 g,4,46.00
+2026-12-06,north,Flat white,69,262.20
+2026-12-06,north,Espresso,45,117.00
+2026-12-06,north,Tea,26,83.20
+2026-12-06,north,Carrot cake,19,85.50
+2026-12-06,north,Brownie,28,109.20
+2026-12-06,north,Lemon tart,15,72.00
+2026-12-06,north,Scone,18,55.80
+2026-12-06,north,Beans 250 g,5,57.50
+2026-12-06,south,Flat white,50,190.00
+2026-12-06,south,Espresso,18,46.80
+2026-12-06,south,Tea,16,51.20
+2026-12-06,south,Carrot cake,16,72.00
+2026-12-06,south,Brownie,13,50.70
+2026-12-06,south,Lemon tart,10,48.00
+2026-12-06,south,Scone,14,43.40
+2026-12-06,south,Beans 250 g,3,34.50
+2026-12-08,north,Flat white,51,193.80
+2026-12-08,north,Espresso,34,88.40
+2026-12-08,north,Tea,21,67.20
+2026-12-08,north,Carrot cake,18,81.00
+2026-12-08,north,Brownie,18,70.20
+2026-12-08,north,Lemon tart,9,43.20
+2026-12-08,north,Scone,13,40.30
+2026-12-08,north,Beans 250 g,5,57.50
+2026-12-08,south,Flat white,43,163.40
+2026-12-08,south,Espresso,27,70.20
+2026-12-08,south,Tea,12,38.40
+2026-12-08,south,Carrot cake,9,40.50
+2026-12-08,south,Brownie,12,46.80
+2026-12-08,south,Lemon tart,6,28.80
+2026-12-08,south,Scone,8,24.80
+2026-12-08,south,Beans 250 g,3,34.50
+2026-12-09,north,Flat white,48,182.40
+2026-12-09,north,Espresso,36,93.60
+2026-12-09,north,Tea,21,67.20
+2026-12-09,north,Carrot cake,15,67.50
+2026-12-09,north,Brownie,26,101.40
+2026-12-09,north,Lemon tart,10,48.00
+2026-12-09,north,Scone,17,52.70
+2026-12-09,north,Beans 250 g,5,57.50
+2026-12-09,south,Flat white,46,174.80
+2026-12-09,south,Espresso,15,39.00
+2026-12-09,south,Tea,12,38.40
+2026-12-09,south,Carrot cake,12,54.00
+2026-12-09,south,Brownie,15,58.50
+2026-12-09,south,Lemon tart,11,52.80
+2026-12-09,south,Scone,11,34.10
+2026-12-09,south,Beans 250 g,4,46.00
+2026-12-10,north,Flat white,60,228.00
+2026-12-10,north,Espresso,42,109.20
+2026-12-10,north,Tea,21,67.20
+2026-12-10,north,Carrot cake,16,72.00
+2026-12-10,north,Brownie,20,78.00
+2026-12-10,north,Lemon tart,8,38.40
+2026-12-10,north,Scone,17,52.70
+2026-12-10,north,Beans 250 g,4,46.00
+2026-12-10,south,Flat white,40,152.00
+2026-12-10,south,Espresso,35,91.00
+2026-12-10,south,Tea,14,44.80
+2026-12-10,south,Carrot cake,12,54.00
+2026-12-10,south,Brownie,16,62.40
+2026-12-10,south,Lemon tart,7,33.60
+2026-12-10,south,Scone,8,24.80
+2026-12-10,south,Beans 250 g,3,34.50
+2026-12-11,north,Flat white,58,220.40
+2026-12-11,north,Espresso,40,104.00
+2026-12-11,north,Tea,17,54.40
+2026-12-11,north,Carrot cake,21,94.50
+2026-12-11,north,Brownie,24,93.60
+2026-12-11,north,Lemon tart,10,48.00
+2026-12-11,north,Scone,14,43.40
+2026-12-11,north,Beans 250 g,4,46.00
+2026-12-11,south,Flat white,48,182.40
+2026-12-11,south,Espresso,22,57.20
+2026-12-11,south,Tea,16,51.20
+2026-12-11,south,Carrot cake,11,49.50
+2026-12-11,south,Brownie,12,46.80
+2026-12-11,south,Lemon tart,8,38.40
+2026-12-11,south,Scone,12,37.20
+2026-12-11,south,Beans 250 g,3,34.50
+2026-12-12,north,Flat white,63,239.40
+2026-12-12,north,Espresso,55,143.00
+2026-12-12,north,Tea,26,83.20
+2026-12-12,north,Carrot cake,23,103.50
+2026-12-12,north,Brownie,32,124.80
+2026-12-12,north,Lemon tart,17,81.60
+2026-12-12,north,Scone,17,52.70
+2026-12-12,north,Beans 250 g,9,103.50
+2026-12-12,south,Flat white,51,193.80
+2026-12-12,south,Espresso,40,104.00
+2026-12-12,south,Tea,17,54.40
+2026-12-12,south,Carrot cake,16,72.00
+2026-12-12,south,Brownie,12,46.80
+2026-12-12,south,Lemon tart,13,62.40
+2026-12-12,south,Scone,17,52.70
+2026-12-12,south,Beans 250 g,3,34.50
+2026-12-13,north,Flat white,52,197.60
+2026-12-13,north,Espresso,34,88.40
+2026-12-13,north,Tea,32,102.40
+2026-12-13,north,Carrot cake,20,90.00
+2026-12-13,north,Brownie,25,97.50
+2026-12-13,north,Lemon tart,13,62.40
+2026-12-13,north,Scone,18,55.80
+2026-12-13,north,Beans 250 g,5,57.50
+2026-12-13,south,Flat white,52,197.60
+2026-12-13,south,Espresso,26,67.60
+2026-12-13,south,Tea,19,60.80
+2026-12-13,south,Carrot cake,17,76.50
+2026-12-13,south,Brownie,19,74.10
+2026-12-13,south,Lemon tart,10,48.00
+2026-12-13,south,Scone,11,34.10
+2026-12-13,south,Beans 250 g,5,57.50
+2026-12-15,north,Flat white,48,182.40
+2026-12-15,north,Espresso,46,119.60
+2026-12-15,north,Tea,22,70.40
+2026-12-15,north,Carrot cake,16,72.00
+2026-12-15,north,Brownie,17,66.30
+2026-12-15,north,Lemon tart,9,43.20
+2026-12-15,north,Scone,11,34.10
+2026-12-15,north,Beans 250 g,4,46.00
+2026-12-15,south,Flat white,40,152.00
+2026-12-15,south,Espresso,28,72.80
+2026-12-15,south,Tea,16,51.20
+2026-12-15,south,Carrot cake,16,72.00
+2026-12-15,south,Brownie,12,46.80
+2026-12-15,south,Lemon tart,7,33.60
+2026-12-15,south,Scone,15,46.50
+2026-12-15,south,Beans 250 g,2,23.00
+2026-12-16,north,Flat white,48,182.40
+2026-12-16,north,Espresso,37,96.20
+2026-12-16,north,Tea,20,64.00
+2026-12-16,north,Carrot cake,17,76.50
+2026-12-16,north,Brownie,18,70.20
+2026-12-16,north,Lemon tart,11,52.80
+2026-12-16,north,Scone,14,43.40
+2026-12-16,north,Beans 250 g,5,57.50
+2026-12-16,south,Flat white,25,95.00
+2026-12-16,south,Espresso,22,57.20
+2026-12-16,south,Tea,14,44.80
+2026-12-16,south,Carrot cake,9,40.50
+2026-12-16,south,Brownie,11,42.90
+2026-12-16,south,Lemon tart,8,38.40
+2026-12-16,south,Scone,9,27.90
+2026-12-16,south,Beans 250 g,4,46.00
+2026-12-17,north,Flat white,60,228.00
+2026-12-17,north,Espresso,38,98.80
+2026-12-17,north,Tea,21,67.20
+2026-12-17,north,Carrot cake,16,72.00
+2026-12-17,north,Brownie,14,54.60
+2026-12-17,north,Lemon tart,10,48.00
+2026-12-17,north,Scone,15,46.50
+2026-12-17,north,Beans 250 g,4,46.00
+2026-12-17,south,Flat white,37,140.60
+2026-12-17,south,Espresso,29,75.40
+2026-12-17,south,Tea,12,38.40
+2026-12-17,south,Carrot cake,13,58.50
+2026-12-17,south,Brownie,18,70.20
+2026-12-17,south,Lemon tart,7,33.60
+2026-12-17,south,Scone,10,31.00
+2026-12-17,south,Beans 250 g,3,34.50
+2026-12-18,north,Flat white,68,258.40
+2026-12-18,north,Espresso,38,98.80
+2026-12-18,north,Tea,23,73.60
+2026-12-18,north,Carrot cake,14,63.00
+2026-12-18,north,Brownie,18,70.20
+2026-12-18,north,Lemon tart,10,48.00
+2026-12-18,north,Scone,9,27.90
+2026-12-18,north,Beans 250 g,6,69.00
+2026-12-18,south,Flat white,44,167.20
+2026-12-18,south,Espresso,18,46.80
+2026-12-18,south,Tea,16,51.20
+2026-12-18,south,Carrot cake,11,49.50
+2026-12-18,south,Brownie,14,54.60
+2026-12-18,south,Lemon tart,8,38.40
+2026-12-18,south,Scone,7,21.70
+2026-12-18,south,Beans 250 g,3,34.50
+2026-12-19,north,Flat white,91,345.80
+2026-12-19,north,Espresso,43,111.80
+2026-12-19,north,Tea,22,70.40
+2026-12-19,north,Carrot cake,16,72.00
+2026-12-19,north,Brownie,19,74.10
+2026-12-19,north,Lemon tart,15,72.00
+2026-12-19,north,Scone,24,74.40
+2026-12-19,north,Beans 250 g,7,80.50
+2026-12-19,south,Flat white,54,205.20
+2026-12-19,south,Espresso,49,127.40
+2026-12-19,south,Tea,17,54.40
+2026-12-19,south,Carrot cake,14,63.00
+2026-12-19,south,Brownie,20,78.00
+2026-12-19,south,Lemon tart,11,52.80
+2026-12-19,south,Scone,11,34.10
+2026-12-19,south,Beans 250 g,4,46.00
+2026-12-20,north,Flat white,75,285.00
+2026-12-20,north,Espresso,50,130.00
+2026-12-20,north,Tea,20,64.00
+2026-12-20,north,Carrot cake,21,94.50
+2026-12-20,north,Brownie,22,85.80
+2026-12-20,north,Lemon tart,15,72.00
+2026-12-20,north,Scone,18,55.80
+2026-12-20,north,Beans 250 g,6,69.00
+2026-12-20,south,Flat white,48,182.40
+2026-12-20,south,Espresso,41,106.60
+2026-12-20,south,Tea,24,76.80
+2026-12-20,south,Carrot cake,15,67.50
+2026-12-20,south,Brownie,21,81.90
+2026-12-20,south,Lemon tart,9,43.20
+2026-12-20,south,Scone,14,43.40
+2026-12-20,south,Beans 250 g,5,57.50
+2026-12-22,north,Flat white,67,254.60
+2026-12-22,north,Espresso,33,85.80
+2026-12-22,north,Tea,19,60.80
+2026-12-22,north,Carrot cake,17,76.50
+2026-12-22,north,Brownie,13,50.70
+2026-12-22,north,Lemon tart,10,48.00
+2026-12-22,north,Scone,12,37.20
+2026-12-22,north,Beans 250 g,5,57.50
+2026-12-22,south,Flat white,30,114.00
+2026-12-22,south,Espresso,17,44.20
+2026-12-22,south,Tea,14,44.80
+2026-12-22,south,Carrot cake,12,54.00
+2026-12-22,south,Brownie,12,46.80
+2026-12-22,south,Lemon tart,9,43.20
+2026-12-22,south,Scone,9,27.90
+2026-12-22,south,Beans 250 g,3,34.50
+2026-12-23,north,Flat white,57,216.60
+2026-12-23,north,Espresso,26,67.60
+2026-12-23,north,Tea,17,54.40
+2026-12-23,north,Carrot cake,16,72.00
+2026-12-23,north,Brownie,21,81.90
+2026-12-23,north,Lemon tart,10,48.00
+2026-12-23,north,Scone,15,46.50
+2026-12-23,north,Beans 250 g,4,46.00
+2026-12-23,south,Flat white,40,152.00
+2026-12-23,south,Espresso,33,85.80
+2026-12-23,south,Tea,12,38.40
+2026-12-23,south,Carrot cake,17,76.50
+2026-12-23,south,Brownie,12,46.80
+2026-12-23,south,Lemon tart,7,33.60
+2026-12-23,south,Scone,10,31.00
+2026-12-23,south,Beans 250 g,4,46.00
+2026-12-24,north,Flat white,41,155.80
+2026-12-24,north,Espresso,22,57.20
+2026-12-24,north,Tea,22,70.40
+2026-12-24,north,Carrot cake,18,81.00
+2026-12-24,north,Brownie,20,78.00
+2026-12-24,north,Lemon tart,15,72.00
+2026-12-24,north,Scone,14,43.40
+2026-12-24,north,Beans 250 g,5,57.50
+2026-12-24,south,Flat white,44,167.20
+2026-12-24,south,Espresso,27,70.20
+2026-12-24,south,Tea,18,57.60
+2026-12-24,south,Carrot cake,9,40.50
+2026-12-24,south,Brownie,12,46.80
+2026-12-24,south,Lemon tart,3,14.40
+2026-12-24,south,Scone,11,34.10
+2026-12-24,south,Beans 250 g,3,34.50
+2026-12-25,north,Flat white,62,235.60
+2026-12-25,north,Espresso,49,127.40
+2026-12-25,north,Tea,20,64.00
+2026-12-25,north,Carrot cake,15,67.50
+2026-12-25,north,Brownie,17,66.30
+2026-12-25,north,Lemon tart,9,43.20
+2026-12-25,north,Scone,12,37.20
+2026-12-25,north,Beans 250 g,5,57.50
+2026-12-25,south,Flat white,38,144.40
+2026-12-25,south,Espresso,26,67.60
+2026-12-25,south,Tea,14,44.80
+2026-12-25,south,Carrot cake,13,58.50
+2026-12-25,south,Brownie,14,54.60
+2026-12-25,south,Lemon tart,7,33.60
+2026-12-25,south,Scone,11,34.10
+2026-12-25,south,Beans 250 g,3,34.50
+2026-12-26,north,Flat white,57,216.60
+2026-12-26,north,Espresso,61,158.60
+2026-12-26,north,Tea,29,92.80
+2026-12-26,north,Carrot cake,18,81.00
+2026-12-26,north,Brownie,30,117.00
+2026-12-26,north,Lemon tart,15,72.00
+2026-12-26,north,Scone,13,40.30
+2026-12-26,north,Beans 250 g,8,92.00
+2026-12-26,south,Flat white,55,209.00
+2026-12-26,south,Espresso,40,104.00
+2026-12-26,south,Tea,20,64.00
+2026-12-26,south,Carrot cake,15,67.50
+2026-12-26,south,Brownie,13,50.70
+2026-12-26,south,Lemon tart,12,57.60
+2026-12-26,south,Scone,13,40.30
+2026-12-26,south,Beans 250 g,4,46.00
+2026-12-27,north,Flat white,76,288.80
+2026-12-27,north,Espresso,49,127.40
+2026-12-27,north,Tea,30,96.00
+2026-12-27,north,Carrot cake,20,90.00
+2026-12-27,north,Brownie,25,97.50
+2026-12-27,north,Lemon tart,9,43.20
+2026-12-27,north,Scone,17,52.70
+2026-12-27,north,Beans 250 g,7,80.50
+2026-12-27,south,Flat white,64,243.20
+2026-12-27,south,Espresso,32,83.20
+2026-12-27,south,Tea,19,60.80
+2026-12-27,south,Carrot cake,20,90.00
+2026-12-27,south,Brownie,17,66.30
+2026-12-27,south,Lemon tart,11,52.80
+2026-12-27,south,Scone,17,52.70
+2026-12-27,south,Beans 250 g,5,57.50
+2026-12-29,north,Flat white,65,247.00
+2026-12-29,north,Espresso,31,80.60
+2026-12-29,north,Tea,20,64.00
+2026-12-29,north,Carrot cake,16,72.00
+2026-12-29,north,Brownie,19,74.10
+2026-12-29,north,Lemon tart,12,57.60
+2026-12-29,north,Scone,20,62.00
+2026-12-29,north,Beans 250 g,4,46.00
+2026-12-29,south,Flat white,34,129.20
+2026-12-29,south,Espresso,28,72.80
+2026-12-29,south,Tea,11,35.20
+2026-12-29,south,Carrot cake,13,58.50
+2026-12-29,south,Brownie,15,58.50
+2026-12-29,south,Lemon tart,7,33.60
+2026-12-29,south,Scone,11,34.10
+2026-12-29,south,Beans 250 g,2,23.00
+2026-12-30,north,Flat white,60,228.00
+2026-12-30,north,Espresso,26,67.60
+2026-12-30,north,Tea,17,54.40
+2026-12-30,north,Carrot cake,14,63.00
+2026-12-30,north,Brownie,17,66.30
+2026-12-30,north,Lemon tart,12,57.60
+2026-12-30,north,Scone,14,43.40
+2026-12-30,north,Beans 250 g,4,46.00
+2026-12-30,south,Flat white,42,159.60
+2026-12-30,south,Espresso,33,85.80
+2026-12-30,south,Tea,14,44.80
+2026-12-30,south,Carrot cake,12,54.00
+2026-12-30,south,Brownie,16,62.40
+2026-12-30,south,Lemon tart,8,38.40
+2026-12-30,south,Scone,8,24.80
+2026-12-30,south,Beans 250 g,5,57.50

@@ -33,6 +33,7 @@ class Documents:
 
     def __init__(self, docs, name="documents", top=3):
         self.docs, self.name, self.top = docs, name, top
+        self.counted = {}  # the words of each document, so that they are counted only once
 
     def describe(self, caller, allow):
         about = "Company documents. Input: search words. The best matching documents come back in full."
@@ -43,9 +44,14 @@ class Documents:
             about += "; ".join(titles) or "(none that this caller may read)"
         return about
 
+    def _count(self, title, text):
+        if (title, text) not in self.counted:
+            self.counted[title, text] = Counter(_words(f"{title} {title} {text}"))
+        return self.counted[title, text]
+
     def fetch(self, caller, text, allow):
         docs = [d for d in self.docs if allow("read", {"type": "document", "id": d["id"]})]
-        bags = [Counter(_words(d["title"] + " " + d["title"] + " " + d["text"])) for d in docs]
+        bags = [self._count(d["title"], d["text"]) for d in docs]
         avg = sum(b.total() for b in bags) / len(bags) if bags else 1
         scored = []
         for d, bag in zip(docs, bags, strict=True):

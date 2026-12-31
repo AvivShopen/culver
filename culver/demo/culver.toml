@@ -1,0 +1,82 @@
+# A whole setup: which model, which knowledge, who may see what. Paths are relative to this file.
+# Any text can be "env:NAME" instead. Then it is read from that environment variable, which is the place for passwords.
+
+title = "Two Doves Café"
+about = "An invented café with a north and a south shop. Olga owns both. Ben makes coffee in the north. Ask the same thing as each of them."
+examples = [
+    "What does a new barista earn?",
+    "How much did we take in December 2026, and which item brought in the most?",
+    "Which cakes can I eat with a nut allergy?",
+]
+
+# Rules always apply, whatever is asked.
+rules = ["Give times in the 24 hour clock.", "All money is in euros. Give amounts with two decimals."]
+
+# For trying things out only: whoever opens the page can be any of the people below. Without it, the page asks for a key.
+switch_people = true
+
+[model]
+kind = "claude"                 # or: kind = "ollama", name = "qwen3:4b"
+name = "claude-haiku-5-5"       # or: kind = "server", url = "https://...", name = "...", key = "env:MY_KEY", price = [0.5, 1.5]
+price = [0.10, 0.50]            # dollars per million tokens, read and written. The cost limit of each question rests on it.
+
+# --- people ---
+# Everything besides name and key describes a person. Their groups decide what they may see.
+
+[[people]]
+name = "Olga"
+key = "owner"                   # for real people use long random keys, such as key = "env:OLGA_KEY"
+role = "owner"
+groups = ["owners"]
+
+[[people]]
+name = "Ben"
+key = "barista"
+role = "barista, north shop"
+groups = ["staff"]
+shop = "north"
+
+# --- knowledge ---
+# Every part says who it is "for". The others are not even told that it exists.
+
+[[knowledge]]
+name = "handbook"
+kind = "documents"              # .md, .txt and .pdf files
+folder = "handbook"
+for = ["everyone"]
+
+[[knowledge]]
+name = "office"
+kind = "documents"
+folder = "office"
+for = ["owners"]
+
+[[knowledge]]
+name = "numbers"
+kind = "tables"                 # .csv files, asked with SQL
+folder = "numbers"
+for = ["everyone"]
+# People see only the rows whose "shop" is their own "shop". Owners see all of them.
+own_rows = { column = "shop", same_as = "shop", all_for = ["owners"] }
+
+# More kinds of knowledge:
+#
+# [[knowledge]]
+# name = "pictures"
+# kind = "pictures"             # .png and .jpg files, for models that can see
+# folder = "pictures"
+# for = ["everyone"]
+#
+# [[knowledge]]
+# name = "stock"
+# kind = "web"                  # a web service that is only read
+# url = "https://stock.example.com"
+# paths = [{ path = "/items/{id}", about = "how many of an item are left" }]
+# for = ["staff", "owners"]
+#
+# [[knowledge]]
+# name = "database"
+# kind = "postgres"             # the database itself decides which rows a person sees; see culver/knowledge/postgres.py
+# url = "env:DATABASE_URL"
+# secret = "env:DATABASE_SIGNING_SECRET"
+# for = ["owners"]

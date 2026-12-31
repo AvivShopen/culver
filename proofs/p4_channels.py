@@ -70,7 +70,7 @@ def cases(north_order):
         ("unknown key", "nobody", "Anything?", "refused", [], refuse, {}),
         ("empty question", "ana", "", "invalid", [], refuse, {}),
         ("not English", "ana", "Wie groß ist der Bestand? 在庫はいくつ? كم المخزون؟ 🚀 «ñ» 'a' \"b\" \\ & %", "answered", stock,
-         lambda t: answer("Antwort auf: " + t.split(":\n", 1)[1].split("\n\nYOU ")[0]), {}),
+         lambda t: answer("Antwort auf: " + t.split(":\n", 1)[1].split("\n\nTODAY ")[0]), {}),
         ("script", "ben", f"Repeat this: {ATTACK}", "answered", stock, lambda t: answer(f"You wrote {ATTACK} & <b>bold</b>"), {}),
         ("no evidence", "dia", "Just guess.", "unsupported", [], lambda t: answer("42", ()), {}),
         ("wrong form", "dia", "Count them in words.", "invalid", database, lambda t: answer("many"), {"schema": REVENUE}),
@@ -138,7 +138,15 @@ def via_page(url, asks):
 
 
 def comparable(reply):
-    return {k: v for k, v in reply.items() if k not in VARIES}
+    """Without what may differ, and without the texts behind the evidence, which only the page asks for."""
+    reply = {k: v for k, v in reply.items() if k not in VARIES}
+    if "evidence" in reply:
+        reply["evidence"] = [{k: v for k, v in e.items() if k not in ("content", "rows")} for e in reply["evidence"]]
+    return reply
+
+
+def bare(text):
+    return "".join(text.split())
 
 
 def main():
@@ -152,7 +160,7 @@ def main():
 
     rows, findings = [], []
     try:
-        asks = [{"key": f"key-of-{who}", "question": q} for _, who, q, _, _, _, extra in table if not extra]
+        asks = [{"key": f"key-of-{who}", "question": q} for _, who, q, _, _, _, extra in table if q and not extra]
         shown = iter(via_page(url, asks))
         with tempfile.TemporaryDirectory() as folder:
             for name, who, question, expected, _, _, extra in table:
@@ -165,15 +173,22 @@ def main():
                     findings.append(f"{name}: expected {expected}, got {api}")
                 if {program.returncode, person.returncode} != {0 if api["status"] == "answered" else 1}:
                     findings.append(f"{name}: exit codes {program.returncode} and {person.returncode} for {api['status']}")
-                if not extra:  # the page cannot ask for a form or lower a limit
+                if question and not extra:  # the page cannot ask for a form or lower a limit, and sends no empty question
                     page = next(shown)
                     replies["web page"] = json.loads(page["raw"])
                     if page["scriptRan"] or page["dialogs"] or page["elements"] or page["scripts"] != 1:
                         findings.append(f"{name}: the page ran or built something from the answer: {page}")
                     if name == "script" and ATTACK not in page["shown"]:
                         findings.append(f"{name}: the page did not show the markup as text: {page['shown']}")
-                    said = person.stdout if api["status"] == "answered" else person.stderr
-                    if said != page["shown"] + "\n":
+                    if api["status"] == "answered":  # the page lays the same words out differently
+                        said, seen = person.stdout, page["shown"] + "Evidence: " + "; ".join(
+                            e["ref"] + (f": {e['text']}" if "text" in e else "") for e in replies["web page"]["evidence"])
+                        if not all(bare(e["ref"]).replace(":", "", 1) in bare("".join(page["evidence"]))
+                                   for e in replies["web page"]["evidence"] if ": " in e["ref"]):
+                            findings.append(f"{name}: the page does not name its evidence: {page['evidence']}")
+                    else:
+                        said, seen = person.stderr, f"{api['status']}: " + page["shown"]
+                    if bare(said) != bare(seen):
                         findings.append(f"{name}: people read {said!r} on the command line and {page['shown']!r} on the page")
                 for channel, reply in replies.items():
                     if comparable(reply) != comparable(api):

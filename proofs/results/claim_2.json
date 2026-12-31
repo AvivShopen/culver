@@ -1,9 +1,34 @@
 {
  "claim": "2",
  "passed": true,
- "summary": "20 of 20 right, 8 of 8 mixed; 0 wrong answers given as if right; average $0.0015, 2.1 model calls, 7.9 s per question",
- "when": "2026-12-30T21:13:11+00:00",
- "wrong": [],
+ "summary": "19 of 20 right, 8 of 8 mixed; 0 wrong answers given as if right; average $0.0018, 2.2 model calls, 8.1 s per question",
+ "when": "2026-12-31T00:39:13+00:00",
+ "wrong": [
+  {
+   "id": "img3",
+   "ok": false,
+   "status": "refused",
+   "got": null,
+   "want": {
+    "month": "May",
+    "visitors": 640
+   },
+   "reason": "I can't give the full-year answer. The only visitor source, the \"Shop visitors 2026\" chart, covers January through June only. Its counts are Jan 310, Feb 280, Mar 420, Apr 510, May 640, Jun 455. July ",
+   "calls": 3,
+   "seconds": 15.496,
+   "cost": 0.00339996,
+   "steps": [
+    [
+     "images",
+     "visitors | Which month in 2026 had the most shop visitors, and how many visitors were there? List every month's visitor count."
+    ],
+    [
+     "images",
+     "visitors | Show visitor counts for every month of 2026, including July, August, September, October, November and December, and state which month had the most visitors and how many."
+    ]
+   ]
+  }
+ ],
  "runs": [
   {
    "id": "db1",
@@ -16,13 +41,13 @@
     "revenue": 24370
    },
    "reason": "",
-   "calls": 1,
-   "seconds": 5.95,
-   "cost": 0.0010766,
+   "calls": 2,
+   "seconds": 8.904,
+   "cost": 0.00172433,
    "steps": [
     [
      "database",
-     "SELECT ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.region = 'north' AND o.status = 'delivered' AND o.placed_on >= DATE '2026-04-01' AND o.placed_on < DATE '2026-07-01' AND UPPER(c.name) NOT LIKE 'TEST%'"
+     "SELECT COALESCE(ROUND(SUM(o.total)), 0)::int AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.region = 'north' AND o.placed_on >= DATE '2026-04-01' AND o.placed_on < DATE '2026-07-01' AND c.name NOT LIKE 'TEST%'"
     ]
    ]
   },
@@ -37,13 +62,13 @@
     "pending": 33
    },
    "reason": "",
-   "calls": 2,
-   "seconds": 8.27,
-   "cost": 0.00150569,
+   "calls": 1,
+   "seconds": 6.041,
+   "cost": 0.0011068,
    "steps": [
     [
      "database",
-     "SELECT COUNT(*) AS pending_orders FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'south' AND COALESCE(c.name, '') NOT LIKE 'TEST%'"
+     "SELECT COUNT(*) AS pending FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending' AND o.region = 'south' AND c.name NOT LIKE 'TEST%'"
     ]
    ]
   },
@@ -61,12 +86,12 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 8.444,
-   "cost": 0.00172311,
+   "seconds": 9.569,
+   "cost": 0.00186041,
    "steps": [
     [
      "database",
-     "SELECT CASE o.region WHEN 'north' THEN 'N' WHEN 'south' THEN 'S' WHEN 'west' THEN 'W' END AS region, ROUND(SUM(o.total))::integer AS revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-05-01' AND o.placed_on < DATE '2026-06-01' AN"
+     "SELECT CASE o.region WHEN 'north' THEN 'N' WHEN 'south' THEN 'S' WHEN 'west' THEN 'W' END AS region, ROUND(SUM(o.total))::integer AS revenue FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2026-05-01' AND o.placed_on < DATE '2026-06-0"
     ]
    ]
   },
@@ -82,12 +107,12 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 8.597,
-   "cost": 0.001601,
+   "seconds": 9.432,
+   "cost": 0.00173713,
    "steps": [
     [
      "database",
-     "SELECT c.name AS customer, ROUND(SUM(o.total))::int AS revenue_eur FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2025-01-01' AND o.placed_on < DATE '2026-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY SUM(o.total) DESC"
+     "SELECT c.name AS customer, SUM(o.total) AS revenue_eur FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' AND o.placed_on >= DATE '2025-01-01' AND o.placed_on < DATE '2026-01-01' AND c.name NOT LIKE 'TEST%' GROUP BY c.id, c.name ORDER BY revenue_eur DESC LIMIT 1"
     ]
    ]
   },
@@ -103,12 +128,12 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 5.456,
-   "cost": 0.00087372,
+   "seconds": 5.912,
+   "cost": 0.00127661,
    "steps": [
     [
      "documents",
-     "Travel and expenses hotel cap per night Paris"
+     "hotel cap per night Paris"
     ]
    ]
   },
@@ -124,8 +149,8 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 5.27,
-   "cost": 0.00081208,
+   "seconds": 6.099,
+   "cost": 0.00127849,
    "steps": [
     [
      "documents",
@@ -145,8 +170,8 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 7.64,
-   "cost": 0.00140084,
+   "seconds": 6.269,
+   "cost": 0.00161275,
    "steps": [
     [
      "documents",
@@ -170,8 +195,8 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 5.308,
-   "cost": 0.00112403,
+   "seconds": 4.523,
+   "cost": 0.00126513,
    "steps": [
     [
      "api",
@@ -191,8 +216,8 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 5.326,
-   "cost": 0.00111181,
+   "seconds": 4.801,
+   "cost": 0.00130122,
    "steps": [
     [
      "api",
@@ -212,12 +237,12 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 7.682,
-   "cost": 0.00142661,
+   "seconds": 6.704,
+   "cost": 0.00167203,
    "steps": [
     [
      "images",
-     "note-7|how many pieces were received, read the quantity on the scanned delivery note"
+     "note-7 | how many pieces were received? Give the total piece count written on the scanned delivery note."
     ]
    ]
   },
@@ -233,35 +258,36 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 7.761,
-   "cost": 0.00140442,
+   "seconds": 7.284,
+   "cost": 0.00181678,
    "steps": [
     [
      "images",
-     "whiteboard | promo price shown for VLV-2"
+     "whiteboard | What promo price does the whiteboard show for VLV-2?"
     ]
    ]
   },
   {
    "id": "img3",
-   "ok": true,
-   "status": "answered",
-   "got": {
-    "month": "May",
-    "visitors": 640
-   },
+   "ok": false,
+   "status": "refused",
+   "got": null,
    "want": {
     "month": "May",
     "visitors": 640
    },
-   "reason": "",
-   "calls": 2,
-   "seconds": 9.188,
-   "cost": 0.00206438,
+   "reason": "I can't give the full-year answer. The only visitor source, the \"Shop visitors 2026\" chart, covers January through June only. Its counts are Jan 310, Feb 280, Mar 420, Apr 510, May 640, Jun 455. July ",
+   "calls": 3,
+   "seconds": 15.496,
+   "cost": 0.00339996,
    "steps": [
     [
      "images",
-     "visitors | Read the chart of shop visitors per month in 2026. Which month had the most visitors, and how many visitors did it have? Give the visitor count for every month shown."
+     "visitors | Which month in 2026 had the most shop visitors, and how many visitors were there? List every month's visitor count."
+    ],
+    [
+     "images",
+     "visitors | Show visitor counts for every month of 2026, including July, August, September, October, November and December, and state which month had the most visitors and how many."
     ]
    ]
   },
@@ -277,8 +303,8 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 5.682,
-   "cost": 0.00135751,
+   "seconds": 4.616,
+   "cost": 0.00133081,
    "steps": [
     [
      "documents",
@@ -306,8 +332,8 @@
    },
    "reason": "",
    "calls": 3,
-   "seconds": 10.553,
-   "cost": 0.00217456,
+   "seconds": 9.211,
+   "cost": 0.00215076,
    "steps": [
     [
      "database",
@@ -333,8 +359,8 @@
    },
    "reason": "",
    "calls": 3,
-   "seconds": 10.69,
-   "cost": 0.00229236,
+   "seconds": 11.051,
+   "cost": 0.00249126,
    "steps": [
     [
      "documents",
@@ -342,11 +368,11 @@
     ],
     [
      "database",
-     "SELECT o.id AS order_id, c.name AS customer_name, o.status, o.placed_on, o.delivered_on, o.region, o.sku, o.total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1119"
+     "SELECT o.id, o.customer_id, c.name, o.region, o.status, o.placed_on, o.delivered_on, o.sku, o.qty, o.total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1119"
     ],
     [
      "database",
-     "SELECT c.id AS customer_id, c.name AS customer_name, c.segment, o.id AS order_id, o.delivered_on FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1119"
+     "SELECT c.id AS customer_id, c.name, c.segment, o.id AS order_id, o.delivered_on, p.sku, p.name AS product_name FROM orders o JOIN customers c ON c.id = o.customer_id JOIN products p ON p.sku = o.sku WHERE o.id = 1119"
     ]
    ]
   },
@@ -363,9 +389,9 @@
     "last_day": "2025-12-16"
    },
    "reason": "",
-   "calls": 3,
-   "seconds": 12.121,
-   "cost": 0.00234216,
+   "calls": 2,
+   "seconds": 6.963,
+   "cost": 0.00168808,
    "steps": [
     [
      "documents",
@@ -373,11 +399,7 @@
     ],
     [
      "database",
-     "SELECT o.id, o.customer_id, c.name AS customer_name, c.region AS customer_region, o.region AS order_region, o.sku, o.qty, o.total, o.status, o.placed_on, o.delivered_on FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1039"
-    ],
-    [
-     "database",
-     "SELECT c.id, c.name, c.segment, c.region, p.name AS product_name FROM orders o JOIN customers c ON c.id = o.customer_id JOIN products p ON p.sku = o.sku WHERE o.id = 1039"
+     "SELECT o.id, o.placed_on, o.delivered_on, o.status, o.region, o.sku, c.name AS customer_name, c.segment FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1039 AND c.name ILIKE '%Grey Harbour%'"
     ]
    ]
   },
@@ -397,16 +419,20 @@
    },
    "reason": "",
    "calls": 3,
-   "seconds": 12.065,
-   "cost": 0.00255444,
+   "seconds": 12.963,
+   "cost": 0.00286274,
    "steps": [
     [
      "images",
-     "note-7| What order number, SKU and quantity of pieces received does this scanned delivery note show?"
+     "note-7| Which order does this delivery note belong to (order number or id), and how many pieces were ordered, received and missing, with SKU if shown?"
     ],
     [
      "database",
-     "SELECT o.id, o.sku, o.qty, o.region, o.status, c.name AS customer_name FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1001"
+     "SELECT o.id AS order_id, o.sku, o.qty AS ordered_qty, o.status, o.region, o.customer_id FROM orders o WHERE o.id = 1001"
+    ],
+    [
+     "database",
+     "SELECT o.qty AS ordered, 20 AS received, o.qty - 20 AS missing FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1001 AND c.name NOT LIKE 'TEST%'"
     ]
    ]
   },
@@ -425,9 +451,9 @@
     "short": 219
    },
    "reason": "",
-   "calls": 2,
-   "seconds": 6.858,
-   "cost": 0.00159882,
+   "calls": 3,
+   "seconds": 11.872,
+   "cost": 0.00251434,
    "steps": [
     [
      "api",
@@ -435,7 +461,11 @@
     ],
     [
      "database",
-     "SELECT COALESCE(SUM(o.qty), 0) AS pending FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.sku = 'PMP-1' AND o.status = 'pending' AND (c.name IS NULL OR c.name NOT LIKE 'TEST%')"
+     "SELECT COALESCE(SUM(o.qty),0) AS pending FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.sku = 'PMP-1' AND o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
+    ],
+    [
+     "database",
+     "SELECT COALESCE(SUM(o.qty),0) AS pending, 14 AS on_hand, COALESCE(SUM(o.qty),0) - 14 AS short FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.sku = 'PMP-1' AND o.status = 'pending' AND c.name NOT LIKE 'TEST%'"
     ]
    ]
   },
@@ -451,8 +481,8 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 5.521,
-   "cost": 0.00092786,
+   "seconds": 5.133,
+   "cost": 0.00096216,
    "steps": [
     [
      "documents",
@@ -476,8 +506,8 @@
    },
    "reason": "",
    "calls": 2,
-   "seconds": 8.689,
-   "cost": 0.00159982,
+   "seconds": 9.213,
+   "cost": 0.00177282,
    "steps": [
     [
      "documents",
@@ -485,10 +515,10 @@
     ],
     [
      "images",
-     "whiteboard | what is the promo price for PMP-1 on the whiteboard"
+     "whiteboard|photo of the promo price whiteboard: what is the promo price for PMP-1 and any conditions shown"
     ]
    ]
   }
  ],
- "cost_per_request": 0.001548591
+ "cost_per_request": 0.0017912305
 }
