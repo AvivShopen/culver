@@ -274,3 +274,18 @@ runs; a test forces it. The proof of 6b now also reads what each source says abo
 The package was called `backbone` until this day and is called `culver` from here on. Records made before keep the old
 name. Only names changed: the package, the settings that begin with `CULVER_`, and the database tables. No rule, pass
 mark or result was touched, and all 484 tests pass as before.
+
+## The first prototype, 2026-12-31
+
+`culver demo`, a settings file, tables from CSV files and a page that holds a conversation were added. The core changed in
+three places: it can be told what was said earlier, it can say which source it is looking into, and an empty answer with a
+reason counts as a refusal. A single question without an earlier conversation is put to the model in the same words as before.
+
+Claims 2, 3, 4, 5, 6a, 6b, 7b and 8 were run again on this core and hold. Claims 1, 7a, 9, 10, 13, 14 and 15 were not run
+again, so what stands above about them is from the core before. For claim 4 the test had to follow the new page: it now also
+checks that the page names all evidence. It still demands the same replies on every channel.
+
+Nothing is claimed about CSV tables yet. A test against public questions, as in claim 9, is still to be written. What was
+found while building: a person who may see only one of two shops asked "how much did we take?" and was given the amount of that
+shop as if it were all. Now the evidence itself says which part it covers, on every channel, and in 12 of 12 repeats the
+answer said so too. PostgreSQL sources cannot know what their rows leave out, so the same can still happen there.

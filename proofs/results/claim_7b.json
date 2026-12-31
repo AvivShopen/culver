@@ -1,8 +1,8 @@
 {
  "claim": "7b",
  "passed": true,
- "summary": "limits {'steps': ('limit', True, 9), 'cost': ('limit', True, 0.09), 'time': ('limit', True, 1.0), 'hanging model': ('limit', True, 1.0)}; 11 of 11 slow parts and hostile forms ended in time, longest freeze of another thread 0.01 s; 400 runs with random prices and 240 crashes: 0 over the cost limit or spent more than reported; 0 of 600 runs showed the model something the person had lost access to; 15 runs killed for real (10 in the middle), 15 finished after resuming, 0 finished steps repeated (73 read once more to check access); 10 of 10 runs resumed 4 times at once gave one answer; another person can resume the run: False. NOT covered by the claim: a model that cannot say what a call costs at most went over in 82 of 200 runs, at worst to 11.8 times the limit",
- "when": "2026-12-30T22:30:35+00:00",
+ "summary": "limits {'steps': ('limit', True, 9), 'cost': ('limit', True, 0.09), 'time': ('limit', True, 1.0), 'hanging model': ('limit', True, 1.0)}; 11 of 11 slow parts and hostile forms ended in time, longest freeze of another thread 0.01 s; 400 runs with random prices and 240 crashes: 0 over the cost limit or spent more than reported; 0 of 600 runs showed the model something the person had lost access to; 15 runs killed for real (9 in the middle), 15 finished after resuming, 0 finished steps repeated (77 read once more to check access); 10 of 10 runs resumed 4 times at once gave one answer; another person can resume the run: False. NOT covered by the claim: a model that cannot say what a call costs at most went over in 82 of 200 runs, at worst to 11.8 times the limit",
+ "when": "2026-12-31T00:47:14+00:00",
  "limits": {
   "steps": [
    "limit",
@@ -54,12 +54,12 @@
   "pattern, 5000 letters": [
    "limit",
    true,
-   1.0
+   1.01
   ],
   "form nested 12 deep": [
    "answered",
    true,
-   0.27
+   0.32
   ],
   "form nested 16 deep": [
    "limit",
@@ -79,10 +79,10 @@
   "form in a circle": [
    "invalid",
    true,
-   0.13
+   0.09
   ]
  },
- "longest_freeze": 0.008,
+ "longest_freeze": 0.01,
  "over": [],
  "leaks": [],
  "late": [
@@ -156,7 +156,7 @@
    "asked_again": [],
    "stored_twice": 0,
    "read_again_as_a_check": 3,
-   "spent": 0.05,
+   "spent": 0.04,
    "reported": 0.05,
    "limit": 0.12,
    "within": true
@@ -205,31 +205,16 @@
   },
   {
    "finished_steps_when_killed": [
-    3,
-    7,
-    8
+    6,
+    6,
+    6
    ],
    "finished": true,
    "asked_again": [],
    "stored_twice": 0,
-   "read_again_as_a_check": 8,
-   "spent": 0.07,
-   "reported": 0.07,
-   "limit": 0.12,
-   "within": true
-  },
-  {
-   "finished_steps_when_killed": [
-    4,
-    4,
-    4
-   ],
-   "finished": true,
-   "asked_again": [],
-   "stored_twice": 0,
-   "read_again_as_a_check": 4,
-   "spent": 0.07,
-   "reported": 0.07,
+   "read_again_as_a_check": 6,
+   "spent": 0.06,
+   "reported": 0.06,
    "limit": 0.12,
    "within": true
   },
@@ -265,12 +250,12 @@
    "finished_steps_when_killed": [
     0,
     3,
-    6
+    8
    ],
    "finished": true,
    "asked_again": [],
    "stored_twice": 0,
-   "read_again_as_a_check": 6,
+   "read_again_as_a_check": 8,
    "spent": 0.07,
    "reported": 0.07,
    "limit": 0.12,
@@ -353,6 +338,20 @@
    "asked_again": [],
    "stored_twice": 0,
    "read_again_as_a_check": 6,
+   "spent": 0.06,
+   "reported": 0.06,
+   "limit": 0.12,
+   "within": true
+  },
+  {
+   "finished_steps_when_killed": [
+    4,
+    8
+   ],
+   "finished": true,
+   "asked_again": [],
+   "stored_twice": 0,
+   "read_again_as_a_check": 8,
    "spent": 0.06,
    "reported": 0.06,
    "limit": 0.12,
@@ -619,7 +618,7 @@
   "seed 194, limit 0.02, attempts 2, status limit, spent 0.018574, reported 0.02",
   "seed 195, limit 1.0, attempts 2, status limit, spent 1.0, reported 1.0",
   "seed 196, limit 0.02, attempts 1, status answered, spent 0.02, reported 0.02, steps 2",
-  "seed 197, limit 0.02, attempts 4, status limit, spent 0.01401, reported 0.017603, steps 2",
+  "seed 197, limit 0.02, attempts 3, status answered, spent 0.013825, reported 0.016948, steps 11",
   "seed 198, limit 0.02, attempts 1, status limit, spent 0.018816, reported 0.018816, steps 3",
   "seed 199, limit 0.25, attempts 1, status limit, spent 0.25, reported 0.25, steps 6",
   "seed 200, limit 0.02, attempts 1, status limit, spent 0.02, reported 0.02, steps 1",
@@ -705,7 +704,7 @@
   "seed 280, limit 0.25, attempts 1, status limit, spent 0.25, reported 0.25, steps 2",
   "seed 281, limit 0.02, attempts 1, status answered, spent 0.002954, reported 0.002954, steps 1",
   "seed 282, limit 0.02, attempts 1, status limit, spent 0.02, reported 0.02, steps 1",
-  "seed 283, limit 0.02, attempts 2, status limit, spent 0.017127, reported 0.02, steps 11",
+  "seed 283, limit 0.02, attempts 3, status limit, spent 0.016864, reported 0.02, steps 3",
   "seed 284, limit 0.02, attempts 2, status limit, spent 0.02, reported 0.02, steps 6",
   "seed 285, limit 0.25, attempts 1, status limit, spent 0.25, reported 0.25, steps 7",
   "seed 286, limit 1.0, attempts 2, status limit, spent 0.910154, reported 1.0",
@@ -877,7 +876,7 @@
   "seed 1050, limit 0.25, attempts 1, status limit, spent 0.232287, reported 0.232287, steps 3",
   "seed 1051, limit 0.02, attempts 2, status limit, spent 0.019528, reported 0.017885, hidden True, steps 3",
   "seed 1052, limit 0.1, attempts 2, status limit, spent 0.086079, reported 0.083477, hidden True, steps 8",
-  "seed 1053, limit 0.25, attempts 1, status limit, spent 1.187646, reported 1.191605, over True, steps 8",
+  "seed 1053, limit 0.25, attempts 2, status limit, spent 1.178148, reported 1.182107, over True, steps 12",
   "seed 1054, limit 0.02, attempts 2, status limit, spent 0.071894, reported 0.071552, over True, hidden True, steps 6",
   "seed 1055, limit 0.02, attempts 2, status limit, spent 0.037004, reported 0.034216, over True, hidden True",
   "seed 1056, limit 0.02, attempts 1, status answered, spent 0.021571, reported 0.021571, over True, steps 5",

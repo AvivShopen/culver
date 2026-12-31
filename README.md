@@ -13,23 +13,55 @@ not passed yet. Do not put anything behind it that must not leak.
 
 ## Try it
 
-You need [uv](https://docs.astral.sh/uv/) and a model.
+You need a Mac or Linux, [uv](https://docs.astral.sh/uv/) and a model.
 
     git clone https://github.com/AvivShopen/culver && cd culver
     ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-    uv run --extra claude examples/try_it.py
+    uv run --extra claude culver demo
 
-It opens a small invented café on your own machine. Ask *"What does a new barista earn?"* twice, as two people:
+It opens a small invented café in your browser. Olga owns it, Ben makes coffee in the north shop. Ask the same thing as both:
 
-| Key | Answer |
-|---|---|
-| `owner` | 14.20 euros an hour (rising to 15.80 euros an hour after six months). *Evidence: documents: wages (Wages)* |
-| `barista` | *refused:* ... found nothing you can see ... The pay information may exist but be hidden from your access level. |
+| Question | Olga | Ben |
+|---|---|---|
+| What does a new barista earn? | 14.20 euros an hour | Nothing he can see. It may exist but be hidden from him. |
+| How much did we take in December 2026? | 32,431.30 euros | 19,079.30 euros, *shop north only* |
 
-Then ask your own notes, or use a model on your own machine so that nothing leaves it:
+![The same question asked by two people](docs/two-people.png)
 
-    uv run --extra claude examples/try_it.py ~/my-notes     # .md and .txt files
-    uv run examples/try_it.py --ollama qwen3:4b
+Every answer opens to show the exact text or rows it rests on.
+
+### Your own files
+
+    uv run --extra claude culver start ~/my-notes
+
+A folder of `.md`, `.txt`, `.pdf` and `.csv` files, just for you. CSV files are asked with SQL, so sums are added up and not guessed.
+With `--ollama qwen3:4b` the model runs on your machine too, and nothing leaves it.
+
+### Your own setup
+
+    uv run --extra claude culver new my-setup      # a copy of the café
+    uv run --extra claude culver start my-setup
+
+[`culver.toml`](culver/demo/culver.toml) holds all of it: the model, the knowledge, the people and who may see what.
+A piece of knowledge looks like this, and those it is not for are not even told that it exists:
+
+    [[knowledge]]
+    name = "office"
+    kind = "documents"
+    folder = "office"
+    for = ["owners"]
+
+### From code
+
+Everything the page can do, software can do too, with a key of its own:
+
+    curl http://127.0.0.1:8000/ask -H "Authorization: Bearer owner" -H "Content-Type: application/json" -d '{
+      "question": "Takings of each shop in December 2026",
+      "schema": {"type": "array", "items": {"type": "object", "required": ["shop", "euros"], "additionalProperties": false,
+                 "properties": {"shop": {"type": "string"}, "euros": {"type": "number"}}}}}'
+
+`schema` is the form you want the answer in. You get exactly that, or a clear refusal. `/mcp` offers the same to AI assistants,
+and `CULVER_KEY=owner uv run culver ask "..."` to a terminal.
 
 ## How it works
 
@@ -41,12 +73,13 @@ Otherwise the caller gets a clear refusal.
 | Part | Works today | Contract |
 |---|---|---|
 | Models | Claude (official library), any server with the common chat format | `culver/models` |
-| Knowledge | PostgreSQL, documents, web services, pictures, rules | `culver/knowledge` |
+| Knowledge | documents, CSV tables, PostgreSQL, web services, pictures, rules | `culver/knowledge` |
 | Permissions | settings file, OPA, any AuthZEN server | `culver/permissions` |
 | Channels | web API, web page, MCP, command line | `culver/channels` |
 | Runs | resume after a crash, save an answer and repeat it without a model | `culver/runs.py` |
 
-[`examples/try_it.py`](examples/try_it.py) shows how the parts fit together. See [CONTRIBUTING.md](CONTRIBUTING.md) to add to it.
+[`culver/settings.py`](culver/settings.py) shows how the parts fit together, if you would rather do it in Python. For now a server
+answers only on its own machine. See [CONTRIBUTING.md](CONTRIBUTING.md) to add to it.
 
 ## Found a hole?
 
