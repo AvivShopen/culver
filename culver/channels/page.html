@@ -6,17 +6,17 @@
 <title>Culver</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
-/* Dove grey, slate and one olive green. Green is kept for proof: where there is green, there is something to look at. */
+/* The colours of the logo: ink, warm white and olive. Olive is kept for proof: where there is olive, there is something to look at. */
 :root {
   color-scheme: light dark;
-  --ground: #eceef3; --paper: #ffffff; --ink: #1f2430; --soft: #5b6476; --line: #d3d8e2;
-  --leaf: #4f6b17; --leaf-soft: #e8eed8; --focus: #2f5fd0;
+  --ground: #f6f7f2; --paper: #ffffff; --ink: #171715; --soft: #5e5f58; --line: #d9dad3;
+  --leaf: #6b7632; --leaf-text: #566028; --leaf-soft: #e9ecd9; --focus: #171715;
   --text: 1rem/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --code: .8125rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --ground: #14171e; --paper: #1d212b; --ink: #e6e9f0; --soft: #9ba5b8; --line: #333a48;
-          --leaf: #b2cd72; --leaf-soft: #28311b; --focus: #8fb0ff; }
+  :root { --ground: #171715; --paper: #22221f; --ink: #f6f7f2; --soft: #abaca4; --line: #3b3c37;
+          --leaf: #8f9c4c; --leaf-text: #bcc78a; --leaf-soft: #282b1b; --focus: #f6f7f2; }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -66,7 +66,7 @@ main { flex: 1; padding-block: 1rem 2.5rem; }
 .proof summary { display: flex; align-items: baseline; gap: .5rem; padding: .45rem .8rem; cursor: pointer; list-style: none; border-radius: .6rem; min-width: 0; }
 .proof summary::-webkit-details-marker { display: none; }
 .proof summary::before { content: ""; flex: none; width: .55rem; height: .55rem; background: var(--leaf); border-radius: 0 60% 0 60%; }
-.proof summary b { flex: none; color: var(--leaf); font-weight: 650; }
+.proof summary b { flex: none; color: var(--leaf-text); font-weight: 650; }
 .proof summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); }
 .proof details[open] summary span { white-space: normal; overflow-wrap: anywhere; }
 .proof .read { padding: .1rem .8rem .8rem; max-height: 22rem; overflow: auto; }
