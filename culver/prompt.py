@@ -13,7 +13,7 @@ Take one action per turn:
   What stands under FOUND FOR YOU is fetched already: use it like any other result, and do not ask for it again.
 - answer: give the final answer in "output". If it has fields, each holds only the bare value it asks for, such as a
   name, a number or a date: no sentence, no remark, nothing nobody asked for.
-  List in "evidence" the ids of what supports it: results such as "e1", or rules such as "r1" if it follows from them.
+  List in "evidence" the ids of what supports it: {ids}
   It must account for every name and every condition in the request. A name you do not find may belong to another kind
   of thing than you first thought, so look there before you give up: also in what a source can only tell about one thing
   at a time. Never hand out the answer to a part of the request, or to a similar one, as if it were the whole answer.
@@ -65,9 +65,11 @@ def label(name):
 def system_text(sources, rules):
     """sources: name -> description. rules: id -> text."""
     listed = "\n\n".join(f"## {name}\n{about}" for name, about in sources.items())
+    # Named only if there are any: else a model takes "r4" for rule 4 of a document, and its answer has to be sent back.
+    ids = 'results such as "e1", or rules such as "r1" if it follows from them.' if rules else 'results such as "e1".'
     if rules:
         rules = "\nRULES (always apply; cite as evidence with ids r1, r2, ...)\n" + "\n".join(f"{i}. {text}" for i, text in rules.items())
-    return SYSTEM.format(sources=listed, rules=rules or "")
+    return SYSTEM.format(ids=ids, sources=listed, rules=rules or "")
 
 
 TOLD_AGAIN = 6  # exchanges; what lies further back seldom matters, and every one is paid for again

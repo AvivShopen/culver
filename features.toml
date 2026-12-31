@@ -37,11 +37,15 @@ files = ["culver/runs.py"]
 files = ["culver/channels/"]
 
 [features.tables]
-files = ["culver/knowledge/tables.py", "culver/knowledge/_query.py", "culver/knowledge/folder.py"]
+files = ["culver/knowledge/tables.py", "culver/knowledge/_query.py", "culver/knowledge/folder.py", "culver/knowledge/sqlite.py"]
 
 [features.start]
 # Everything between a newcomer and their first answer: the command, the settings file and the demo.
 files = ["culver/start.py", "culver/settings.py", "culver/__main__.py", "culver/demo/"]
+
+[features.app]
+# Culver inside somebody's own app, and the shop that shows how.
+files = ["culver/app.py", "examples/"]
 
 [features.gate]
 # The scripts that decide whether speed and accuracy are good enough. A mistake there would make every result worthless.

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .core import Caller, Core
-from .knowledge import Documents, Images, Postgres, Tables, WebAPI
+from .knowledge import Documents, Images, Postgres, SQLite, Tables, WebAPI
 from .knowledge.folder import read_documents, read_pictures, read_tables
 from .models import Claude, OpenAICompatible
 from .permissions import Everyone, RuleFile
@@ -23,6 +23,7 @@ KNOWLEDGE = {
     "documents": ({"folder"}, set()),
     "tables": ({"folder"}, {"own_rows"}),
     "pictures": ({"folder"}, set()),
+    "sqlite": ({"file", "tables"}, {"own_rows"}),
     "postgres": ({"url"}, {"secret", "notes", "open_tables"}),
     "web": ({"url", "paths"}, {"headers"}),
 }
@@ -97,6 +98,8 @@ def make_model(part):
 
 def _source(part, where, base, model):
     kind, name = part["kind"], part["name"]
+    own = part.get("own_rows")
+    own = None if own is None else (own["column"], own["same_as"])
     if "folder" in part:
         folder = base / Path(part["folder"]).expanduser()
         if not folder.is_dir():
@@ -108,8 +111,9 @@ def _source(part, where, base, model):
             return Documents(found, name)
         if kind == "pictures":
             return Images(found, model, name)
-        own = part.get("own_rows")
-        return Tables(found, name, own_rows=None if own is None else (own["column"], own["same_as"]))
+        return Tables(found, name, own_rows=own)
+    if kind == "sqlite":
+        return SQLite(base / Path(part["file"]).expanduser(), _texts(part["tables"], f'"tables" of {where}'), name, own_rows=own)
     if kind == "postgres":
         return Postgres(part["url"], part.get("secret"), name, notes=part.get("notes", ""), open_tables=part.get("open_tables", ()))
     for number, path in enumerate(_parts(part["paths"], "paths"), 1):

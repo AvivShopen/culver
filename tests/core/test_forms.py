@@ -84,6 +84,7 @@ def test_a_number_that_the_checker_cannot_handle_is_invalid_not_a_crash():
 
 def test_a_checking_process_that_died_is_replaced():
     check_form({"type": "string"})
+    forms._idle.extend(forms._start() for _ in range(2))  # several can have died, such as when the memory ran out
     for process in forms._idle:
         process.kill()
         process.wait()

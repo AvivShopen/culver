@@ -14,7 +14,8 @@ A source can also have these:
 from .documents import Documents
 from .images import Images
 from .postgres import Postgres
+from .sqlite import SQLite
 from .tables import Tables
 from .web_api import WebAPI
 
-__all__ = ["Documents", "Images", "Postgres", "Tables", "WebAPI"]
+__all__ = ["Documents", "Images", "Postgres", "SQLite", "Tables", "WebAPI"]

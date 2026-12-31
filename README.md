@@ -16,6 +16,33 @@ Culver lets people and software ask any knowledge source, with the asker's own p
 pass mark set beforehand. Several hold, such as permissions and answers in the form you ask for. Speed and accuracy have
 not passed yet. Do not put anything behind it that must not leak.
 
+## In your own app
+
+A shop has refund requests, and somebody reads every one. With Culver in it, they are checked against the refund policy and
+the shop's own database:
+
+```python
+from typing import Literal
+
+from pydantic import BaseModel
+
+from culver import Culver, Documents, SQLite
+
+culver = Culver(SQLite("shop.db", tables=["orders", "refund_requests"]), Documents("policy"))
+
+
+class Decision(BaseModel):
+    decision: Literal["refund", "decline", "ask a person"]
+    reason: str
+
+
+answer = culver.ask("Should we accept refund request 7?", form=Decision)
+```
+
+![Eight refund requests, each with a decision and its reason](docs/shop.png)
+
+The page is the same as before, and the whole change is 16 lines. [See the shop before and after](examples/shop).
+
 ## Try it
 
 You need a Mac or Linux, [uv](https://docs.astral.sh/uv/) and a model.
@@ -78,7 +105,7 @@ Otherwise the caller gets a clear refusal.
 | Part | Works today | Contract |
 |---|---|---|
 | Models | Claude (official library), any server with the common chat format | `culver/models` |
-| Knowledge | documents, CSV tables, PostgreSQL, web services, pictures, rules | `culver/knowledge` |
+| Knowledge | documents, CSV tables, SQLite files, PostgreSQL, web services, pictures, rules | `culver/knowledge` |
 | Permissions | settings file, OPA, any AuthZEN server | `culver/permissions` |
 | Channels | web API, web page, MCP, command line | `culver/channels` |
 | Runs | resume after a crash, save an answer and repeat it without a model | `culver/runs.py` |

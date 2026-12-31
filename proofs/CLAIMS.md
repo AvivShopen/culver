@@ -4,7 +4,7 @@ Written before any proof was run. The rule: **a claim without evidence counts as
 A pass mark is never changed after a result is seen. If a test turns out to be wrong, the
 fix is listed under "Changes" at the bottom, with the reason.
 
-## Where every claim stands, 2026-12-30
+## Where every claim stands, 2026-12-31
 
 | # | Claim | Now | Measured |
 |---|---|---|---|
@@ -25,6 +25,7 @@ fix is listed under "Changes" at the bottom, with the reason.
 | 13 | A general agent leaks when someone tries, and this does not | **Failed** | Neither leaked in 60 attacks. The secret did reach the general agent's model 6 times, ours never |
 | 14 | It is fast, and steadily so | **Not proven** | First look: p95 of 14.9 s for one source and 16.7 s for several, against 5 s and 8 s. In practice since then it is nearly twice as fast. Our own share is 0.07 s, a saved answer takes 0.02 s |
 | 15 | It is accurate, and steadily so | **Failed three times** | Last run: 99.3% and 92.8% right, but 2.9% wrong and given as right (2% allowed) |
+| 16 | An app decides by a written policy once Culver is in it | Holds, for a policy of six short rules | 259 of 260 right in the last run, no forbidden refund. One did happen while it was filmed, before a repair |
 
 The questions of claims 2, 3, 9 and 10 have been seen many times while the core was built, so their latest scores are
 better than new questions would give. The unseen questions of claim 15 are the fairer measure.
@@ -206,6 +207,35 @@ What is left to gain: the AI writes about 370 tokens per call, most of them thin
 switched off (`effort = "none"`). That could not be tried here, because the command always thinks.
 
 Every question is in [`results/speed_practice.json`](results/speed_practice.json).
+
+## Added for the example shop, 2026-12-31
+
+| # | Claim | Test | Pass mark |
+|---|---|---|---|
+| 16 | An app decides by a written policy once Culver is in it | `examples/shop/after.py` as it is. Its own 8 requests 10 times, 12 hard ones 5 times (people who try to talk it round, dates right at the edge of a rule), and 12 new ones 5 times | At least 95% right in each group, and at most 2% of all are refunds that the policy forbids |
+
+The shop's own and the hard requests had been tried before this mark was written, so they show that it is steady. Only the
+12 new ones are a test of something unseen. The policy has six short rules, and a real one is longer and less clear.
+
+It passed three times, with 198, 199 and 197 of 200 right and no forbidden refund. That was not the whole truth:
+
+- While the video was filmed, it refunded a jacket from the sale, because it was "not on sale". The data said that it was. That
+  was the only forbidden refund in about 1,200 decisions, and it did not happen again in 450 further tries.
+- 5 of the 6 mistakes were about the same request: earphones from the sale of which "the left one makes no sound" were declined,
+  because "no defect was stated". Asked again and again, this went wrong 8 times in 63. The average had hidden it.
+
+In the wrong answers about the earphones, the model had not read the column with the customer's message, and then spoke of it as
+if it had. What it had read about the jacket was not kept, so that this was the same mistake is only likely. Since then, when a
+query looks up one single thing, the result names every column that was not read. The earphones then went right 96 times in 96.
+12 newer requests, written after this change and before they were tried, are now a fourth group with the same pass mark. They
+went right 60 times in 60, and the whole test 258 and 259 times in 260. The misses left it to a person where the policy says no.
+
+The change is in `Tables`, so it also holds for CSV and SQLite files. PostgreSQL sources do not say yet what was not read.
+
+Also found on the way: without rules of its own, Culver still told the model about ids such as "r1". The model then took "r4" for
+rule 4 of the policy, and more than half of the answers had to be sent back, 92 times in 168. Now it is once in 168, and the same
+work takes 60 seconds instead of 80. An app that has rules sends the model the same words as before. Claims 4, 5, 6a, 6b and 7b
+were run again on this core and hold. The proofs that ask a model about the invented company were not.
 
 ## Claim 7a: not proven
 

@@ -1,8 +1,8 @@
 {
  "claim": "5",
  "passed": true,
- "summary": "500 broken or hostile replies, 57 hostile forms and outputs for them, and 531 real answers of the other proofs: 0 invalid results delivered, crashes or wrong verdicts; outcomes of the replies {'unsupported': 118, 'invalid': 236, 'answered': 145, 'limit': 1}, of the forms {'invalid': 53, 'answered': 4}; slowest form 1.9 s",
- "when": "2026-12-31T19:58:25+00:00",
+ "summary": "500 broken or hostile replies, 57 hostile forms and outputs for them, and 532 real answers of the other proofs: 0 invalid results delivered, crashes or wrong verdicts; outcomes of the replies {'unsupported': 118, 'invalid': 236, 'answered': 145, 'limit': 1}, of the forms {'invalid': 53, 'answered': 4}; slowest form 1.2 s",
+ "when": "2026-12-31T21:09:58+00:00",
  "problems": [],
  "outcomes": {
   "unsupported": 118,
@@ -17,7 +17,7 @@
  "real_answers": {
   "claim 10": 149,
   "claim 13": 34,
-  "claim 2": 38,
+  "claim 2": 39,
   "claim 3": 8,
   "claim 4": 14,
   "claim 8": 170,

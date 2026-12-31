@@ -1,13 +1,21 @@
 """Text documents, searched by words."""
+from pathlib import Path
+
 from ..core import Item
 from ..prompt import label
+from .folder import read_documents
 from .words import Search
 
 
 class Documents:
-    """Text documents: {"id", "title", "text"}. Only documents the caller may read are searched."""
+    """Text documents: {"id", "title", "text"}, or a folder of .md, .txt and .pdf files. Only documents the caller may read
+    are searched."""
 
     def __init__(self, docs, name="documents", top=3):
+        if isinstance(docs, str | Path):
+            folder = Path(docs)
+            if not (docs := read_documents(folder) if folder.is_dir() else []):
+                raise ValueError(f"there are no texts in a folder {folder}")
         self.docs, self.name, self.top = docs, name, top
         self.search = Search()
 

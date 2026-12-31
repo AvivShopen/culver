@@ -2,7 +2,7 @@
 
 SQLite can stop a query only between two steps, and a single step can be made to take minutes or gigabytes. A process has
 a limit that the system enforces, and it can be killed. It gets only what the asker may see, so there is nothing else
-here to find. Reads a line of JSON and then the pickled tables; writes {"columns", "rows", "cut"} or {"problem"}.
+here to find. Reads a line of JSON and then the pickled tables; writes {"columns", "rows", "cut", "unread"} or {"problem"}.
 """
 import json
 import math
@@ -16,6 +16,7 @@ READING = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION}
 LONGEST_VALUE = 1_000_000  # bytes
 LONGEST_QUERY = 20_000
 WIDEST_RESULT = 100  # columns
+COUNTING = {"count", "sum", "avg", "total", "min", "max", "group_concat", "string_agg"}
 MEMORY, DISK = 1 << 30, 100 << 20  # bytes; the system of a Mac does not enforce the first
 
 
@@ -53,10 +54,22 @@ class Average(Sum):
         return float(self.total / self.count) if self.count else None
 
 
-def may(action, _first, second, *_):
-    """What a query may do: read the tables that are there, and nothing else."""
-    allowed = action in READING and second != "load_extension"
-    return sqlite3.SQLITE_OK if allowed else sqlite3.SQLITE_DENY
+class Watch:
+    """What a query may do: read the tables that are there, and nothing else. It also notes what the query reads."""
+
+    def __init__(self, tables):
+        self.tables, self.read, self.counts = tables, {}, False
+
+    def __call__(self, action, first, second, *_):
+        if action == sqlite3.SQLITE_READ and first in self.tables:
+            self.read.setdefault(first, set()).add(second)
+        self.counts |= action == sqlite3.SQLITE_FUNCTION and second.lower() in COUNTING
+        allowed = action in READING and second != "load_extension"
+        return sqlite3.SQLITE_OK if allowed else sqlite3.SQLITE_DENY
+
+    def unread(self):
+        """The columns of the tables it used that it never looked at. Nobody misses them in a sum."""
+        return [] if self.counts else [f"{t}.{c}" for t, read in self.read.items() for c in self.tables[t][0] if c not in read]
 
 
 def quoted(name):
@@ -85,8 +98,9 @@ def database(tables):
     db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, LONGEST_VALUE)
     db.setlimit(sqlite3.SQLITE_LIMIT_SQL_LENGTH, LONGEST_QUERY)
     db.setlimit(sqlite3.SQLITE_LIMIT_COLUMN, max([WIDEST_RESULT, *(len(columns) for columns, _ in tables.values())]))
-    db.set_authorizer(may)
-    return db
+    watch = Watch(tables)
+    db.set_authorizer(watch)
+    return db, watch
 
 
 def plain(value):
@@ -95,7 +109,7 @@ def plain(value):
     return str(value) if isinstance(value, float) and not math.isfinite(value) else value
 
 
-def run(db, query, seconds, max_rows, max_bytes):
+def run(db, watch, query, seconds, max_rows, max_bytes):
     end = time.monotonic() + seconds
     db.set_progress_handler(lambda: time.monotonic() > end, 10_000)
     found = db.execute(query)
@@ -110,16 +124,16 @@ def run(db, query, seconds, max_rows, max_bytes):
         if size > max_bytes and not rows:
             return {"problem": "this row is too big: ask for fewer columns or shorter values"}
         if len(rows) == max_rows or size > max_bytes:
-            return {"columns": columns, "rows": rows, "cut": True}
+            return {"columns": columns, "rows": rows, "cut": True, "unread": []}
         rows.append([plain(v) for v in row])
-    return {"columns": columns, "rows": rows, "cut": False}
+    return {"columns": columns, "rows": rows, "cut": False, "unread": watch.unread() if len(rows) == 1 else []}
 
 
 def main():
     asked = json.loads(sys.stdin.buffer.readline())
     limit_this_process(asked["seconds"])
     try:
-        reply = run(database(pickle.load(sys.stdin.buffer)), **asked)  # noqa: S301 - it comes from tables.py
+        reply = run(*database(pickle.load(sys.stdin.buffer)), **asked)  # noqa: S301 - it comes from tables.py
     except MemoryError:
         reply = {"problem": "this query needs too much memory"}
     except (sqlite3.Error, sqlite3.Warning, ValueError, OverflowError) as e:  # tells only about the query and what is in view

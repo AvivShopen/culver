@@ -24,7 +24,8 @@ COMMA = re.compile(r"-?(0|[1-9]\d{0,17})(,\d+)?|-?[1-9]\d{0,2}(\.\d{3}){1,5}(,\d
 class Table(NamedTuple):
     columns: list
     rows: list  # of tuples; texts are read as numbers where a whole column holds nothing else
-    separator: str = ","  # of the file it came from; one with commas between its fields writes 1.5 and not 1,5
+    # of the file it came from; one with commas between its fields writes 1.5 and not 1,5. None: the numbers are numbers already
+    separator: str | None = ","
 
 
 # --- numbers ---
@@ -62,7 +63,7 @@ def read_columns(table):
         columns.append(name)
         data.append(values)
         texts = [v for v in values if v is not None]
-        if not texts or not all(isinstance(t, str) for t in texts):
+        if table.separator is None or not texts or not all(isinstance(t, str) for t in texts):
             continue
         how = _reading(texts, table.separator)
         if not how:
@@ -155,7 +156,8 @@ class Tables:
                     table = table._replace(rows=[r for r in table.rows if r[at] is not None and str(r[at]) in own])
                 columns, rows, remarks = read_columns(table)
                 tables[name] = columns, rows
-                lines = [self._about(c, [r[i] for r in rows[:500]], remarks.get(c)) for i, c in enumerate(columns)]
+                remark = lambda c, i, table=table, remarks=remarks: remarks.get(c) or self._mixed(table, c, i)
+                lines = [self._about(c, [r[i] for r in rows[:500]], remark(c, i)) for i, c in enumerate(columns)]
                 about.append(f"{_quoted(name)}(\n  " + ",\n  ".join(lines) + ")")
             if len(self.views) >= 50:
                 self.views.clear()
@@ -163,13 +165,24 @@ class Tables:
         return self.views[names, own]
 
     @staticmethod
+    def _mixed(table, column, i):
+        """SQLite takes a text in a column of numbers, and then counts it as greater than any number."""
+        if table.separator is not None or isinstance(next((r[i] for r in table.rows if r[i] is not None), ""), str):
+            return None
+        odd = next((r[i] for r in table.rows if isinstance(r[i], str)), None)
+        if odd is None:
+            return None
+        return f"some rows hold a text such as {odd[:40]!r} instead: leave them out with typeof({_quoted(column)}) <> 'text'"
+
+    @staticmethod
     def _about(column, values, remark):
         """A column with its kind, and how its values are written: without it, a model has to guess whether a region is
         called S or south, or how a date is written, and a wrong guess finds nothing."""
         values = [v for v in values if v is not None]
         if not values or not isinstance(values[0], str):
-            kind = "real" if any(isinstance(v, float) for v in values) else "integer" if values else "empty"
-            return f"{_quoted(column)} {kind}"
+            kind = ("empty" if not values else "blob" if isinstance(values[0], bytes) else
+                    "real" if any(isinstance(v, float) for v in values) else "integer")
+            return f"{_quoted(column)} {kind}" + (f" -- {remark}" if remark else "")
         different = sorted(set(map(str, values)))
         few = len(different) <= 12 and max(map(len, different)) <= 40
         shown = "one of: " + ", ".join(map(repr, different)) if few else f"such as {values[0][:60]!r}"
@@ -210,6 +223,8 @@ class Tables:
         rows = [dict(zip(found["columns"], r, strict=True)) for r in found["rows"]]
         body = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) or "(no rows)"
         body += "\n(more rows were left out)" if found["cut"] else ""
+        if found["unread"]:  # or a model that forgot to read the complaint says that there was none
+            body += f"\n(not read: {', '.join(found['unread'])}. Never say or assume anything about these. If one can matter, read it.)"
         own = self._own(caller, allow)
         if own is None:
             return [Item(f"{self.name}: {query}", body, rows, cut=found["cut"])]

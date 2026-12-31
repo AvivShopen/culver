@@ -180,6 +180,15 @@ def shown_to_the_model(item, max_chars):
     return seen[1]
 
 
+def test_rule_ids_are_named_only_if_there_are_rules():
+    """Or a model takes "r4" for rule 4 of a document, and the answer has to be sent back."""
+    seen = []
+    model = SimpleNamespace(next=lambda system, *_: seen.append(system) or ({"action": "refuse", "reason": "no"}, 0.0))
+    for rules in ([], ["Be kind."]):
+        Core(model, [Facts()], Everyone(), rules).handle(Request(Caller("ana"), "q"))
+    assert ['"r1"' in s for s in seen] == [False, True]
+
+
 def test_a_long_result_ends_at_a_whole_line_and_says_what_is_missing():
     text = shown_to_the_model(Item("facts: x", "\n".join(f"row {i:03}" for i in range(200))), 100)
     assert "row 011\n(NOT COMPLETE: only the first 12 of 200 lines" in text and "row 012" not in text

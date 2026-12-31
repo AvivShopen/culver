@@ -69,6 +69,13 @@ own_rows = { column = "shop", same_as = "shop", all_for = ["owners"] }
 # for = ["everyone"]
 #
 # [[knowledge]]
+# name = "bookings"
+# kind = "sqlite"               # the file behind a small app, read again whenever it has changed
+# file = "bookings.db"
+# tables = ["bookings"]         # only these are read
+# for = ["staff", "owners"]
+#
+# [[knowledge]]
 # name = "stock"
 # kind = "web"                  # a web service that is only read
 # url = "https://stock.example.com"

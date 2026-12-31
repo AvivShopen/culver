@@ -67,11 +67,16 @@ _slots = threading.BoundedSemaphore(os.cpu_count() or 2)
 os.register_at_fork(after_in_child=_idle.clear)  # two servers must never read each other's verdicts
 
 
-def _take():
+def _take(new=False):
     try:
-        return _idle.pop()
-    except IndexError:  # -P: Python must not look for libraries in this folder
-        return subprocess.Popen([sys.executable, "-P", __file__], stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="ascii")
+        return _start() if new else _idle.pop()
+    except IndexError:
+        return _start()
+
+
+def _start():
+    # -P: Python must not look for libraries in this folder
+    return subprocess.Popen([sys.executable, "-P", __file__], stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="ascii")
 
 
 def warm_up():
@@ -81,8 +86,8 @@ def warm_up():
 
 def _ask(*job):
     with _slots:
-        for _ in range(2):  # the second try is for a process that was already gone, which says nothing about the form
-            process = _take()
+        for again in (False, True):  # the first process may have been gone already, which says nothing about the form
+            process = _take(new=again)
             try:
                 process.stdin.write(json.dumps(job) + "\n")
                 process.stdin.flush()

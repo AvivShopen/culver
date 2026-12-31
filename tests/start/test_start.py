@@ -1,4 +1,6 @@
 """From a newcomer's command to an answer. The demo must work, and a mistake in the settings must never let somebody in."""
+import contextlib
+import sqlite3
 import tomllib
 
 import pytest
@@ -52,6 +54,8 @@ def base(tmp_path):
     (tmp_path / "docs" / "a.md").write_text("text")
     (tmp_path / "csv").mkdir()
     (tmp_path / "csv" / "t.csv").write_text("team,x\nred,1\n")
+    with contextlib.closing(sqlite3.connect(tmp_path / "t.db")) as db:
+        db.executescript("create table t (team text, x integer); insert into t values ('red', 1), ('blue', 2)")
     return tmp_path
 
 
@@ -95,12 +99,23 @@ def test_the_smallest_settings(base):
     (('[[people]]', '[[people]]\nname = "ana"\nkey = "other"\n[[people]]'), "same name"),
     (('name = "docs"', 'name = "*"'), "short name"),
     (('[[people]]', '[people]'), r"written as \[\[people\]\]"),
+    (('kind = "documents"\nfolder = "docs"', 'kind = "sqlite"\nfile = "no.db"\ntables = ["t"]'), "no file"),
+    (('kind = "documents"\nfolder = "docs"', 'kind = "sqlite"\nfile = "t.db"\ntables = ["t"]\nown_rows = { column = "taem", same_as = "team" }'), "no column 'taem'"),
+    (('kind = "documents"\nfolder = "docs"', 'kind = "sqlite"\nfile = "t.db"\ntables = "t"'), "list of texts"),
     (('kind = "documents"\nfolder = "docs"', 'kind = "web"\nurl = "http://127.0.0.1:9"\npaths = [{ path = "/x" }]'), "needs: about"),
 ])
 def test_a_mistake_is_named_and_stops_the_start(base, change, problem):
     assert change[0] in FINE
     with pytest.raises(SettingsError, match=problem):
         built(FINE.replace(*change), base)
+
+
+def test_a_sqlite_file_shows_people_only_their_own_rows(base):
+    seen, own = [], 'own_rows = { column = "team", same_as = "team" }'
+    text = FINE.replace('kind = "documents"\nfolder = "docs"', f'kind = "sqlite"\nfile = "t.db"\ntables = ["t"]\n{own}')
+    setup = build(tomllib.loads(text.replace('key = "k"', 'key = "k"\nteam = "red"')), base, looks("docs", "select sum(x) as s from t", seen))
+    setup.core.handle(Request(setup.keys["k"], "q"))
+    assert '{"s": 1}' in seen[-1]
 
 
 @contract

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corner Shop: refunds</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --ink: #1d2330; --soft: #5b6474; --line: #dfe3ea; --ground: #f3f5f8; --paper: #fff; --yes: #1c6b4a; --no: #a03a2c; --wait: #8a5a00; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+main, header > div { max-width: 68rem; margin-inline: auto; padding-inline: 1.25rem; }
+header { background: var(--ink); color: #fff; }
+header > div { display: flex; align-items: center; justify-content: space-between; padding-block: .8rem; }
+h1 { font-size: 1.05rem; margin: 0; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block: 1.4rem .9rem; }
+h2 { font-size: 1.5rem; margin: 0; }
+#count { color: var(--soft); font-weight: 400; margin-left: .5rem; }
+ul { list-style: none; margin: 0; padding: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+li { display: grid; grid-template-columns: 11.5rem 1fr auto; gap: .3rem 1.4rem; align-items: center; padding: .75rem 1.1rem; }
+li + li { border-top: 1px solid var(--line); }
+.item b { display: block; }
+.item span, .note { color: var(--soft); font-size: .9rem; }
+.note { min-height: 1.3em; }
+.note.new { animation: in .5s ease-out; }
+.note b { color: var(--wait); }
+@keyframes in { from { opacity: 0; transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .note.new { animation: none; } }
+.choice { display: flex; gap: .4rem; }
+button { background: var(--paper); border: 1px solid #b9c0cc; border-radius: 7px; padding: .4rem .9rem; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #2b5fd0; outline-offset: 2px; }
+button[aria-pressed=true] { color: #fff; background: var(--yes); border-color: var(--yes); }
+button.no[aria-pressed=true] { background: var(--no); border-color: var(--no); }
+button:disabled { cursor: default; opacity: .55; }
+#pay { background: var(--ink); border-color: var(--ink); color: #fff; padding: .55rem 1.2rem; }
+form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-block: 1.4rem 2.5rem; color: var(--soft); }
+form input { flex: 1 1 16rem; }
+input, select { background: var(--paper); border: 1px solid #b9c0cc; border-radius: 7px; padding: .45rem .7rem; }
+@media (max-width: 44rem) { li { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><div><h1>Corner Shop</h1><span>Staff</span></div></header>
+<main>
+<div class="top"><h2>Refund requests <span id="count"></span></h2><button id="pay" disabled>Pay refunds</button></div>
+<ul id="list"></ul>
+<form id="new">
+  <label for="order">Send one as a customer:</label>
+  <select id="order"></select>
+  <input id="message" aria-label="Your message" placeholder="What is wrong with it?" required>
+  <button>Send</button>
+</form>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e; };
+const send = (url, body = {}) => fetch(url, {method: "POST", body: JSON.stringify(body)}).then(load);
+let last = "", notes = {};
+
+function row(r) {
+  const settled = r.decision === "refund" || r.decision === "decline";
+  const button = (name, value, kind) => {
+    const b = el("button", {textContent: name, className: kind, disabled: !!r.paid, onclick: () => send(`refunds/${r.id}`, {decision: value})});
+    b.setAttribute("aria-pressed", r.decision === value);
+    return b;
+  };
+  const note = el("div", {className: "note"}, r.reason || "Nobody has read this yet.");
+  if (r.reason && !settled) note.prepend(el("b", {textContent: "Needs you. "}));
+  if (r.paid) note.prepend("Paid. ");
+  if (r.reason && notes[r.id] !== r.reason) note.classList.add("new");
+  notes[r.id] = r.reason;
+  return el("li", {},
+    el("div", {className: "item"}, el("b", {textContent: r.item}), el("span", {textContent: `${r.customer}, €${r.euros.toFixed(2)}`})),
+    el("div", {}, el("div", {textContent: `“${r.message}”`}), note),
+    el("div", {className: "choice"}, button("Refund", "refund", ""), button("Decline", "decline", "no")));
+}
+
+async function load() {
+  const text = await (await fetch("refunds")).text();
+  if (text === last) return;
+  last = text;
+  const {requests, orders} = JSON.parse(text);
+  const open = requests.filter(r => r.decision !== "refund" && r.decision !== "decline").length;
+  const due = requests.filter(r => r.decision === "refund" && !r.paid).length;
+  $("count").textContent = open ? `${open} to decide` : "all decided";
+  $("pay").textContent = due ? `Pay ${due} refund${due > 1 ? "s" : ""}` : "Pay refunds";
+  $("pay").disabled = !due;
+  $("list").replaceChildren(...requests.map(row));
+  $("order").replaceChildren(...orders.map(o => el("option", {value: o.id, textContent: `${o.item} (${o.customer})`})));
+  $("new").hidden = !orders.length;
+}
+
+$("pay").onclick = () => send("pay");
+$("new").onsubmit = e => {
+  e.preventDefault();
+  send("refunds", {order_id: +$("order").value, message: $("message").value}).then(() => $("message").value = "");
+};
+load();
+setInterval(load, 500);
+</script>
+</body>
+</html>
