@@ -22,10 +22,10 @@ import threading
 import time
 from collections import Counter
 
-from backbone.core import Caller, Core, Item, Limits, Request, SourceError
-from backbone.models import Scripted
-from backbone.permissions import Everyone, RuleFile
-from backbone.runs import Store
+from culver.core import Caller, Core, Item, Limits, Request, SourceError
+from culver.models import Scripted
+from culver.permissions import Everyone, RuleFile
+from culver.runs import Store
 from proofs.company import ADMIN, PEOPLE, STOCK, Service, permissions, sources, start_service
 from proofs.report import report
 
@@ -255,14 +255,14 @@ while len(trials) < 15:
         p = subprocess.Popen([sys.executable, "-m", "proofs.p7b_limits", url, run_id, meter.name], stdout=subprocess.PIPE)
         p.stdout.readline()
         time.sleep(rnd.uniform(.05, .25)); p.send_signal(signal.SIGKILL); p.wait(); p.stdout.close()
-        saved.append(store.db.execute("select count(*) from backbone.steps where run_id = %s", [run_id]).fetchone()[0])
-    if saved[-1] == len(SKUS) and store.db.execute("select status from backbone.runs where id = %s", [run_id]).fetchone()[0] != "running":
+        saved.append(store.db.execute("select count(*) from culver.steps where run_id = %s", [run_id]).fetchone()[0])
+    if saved[-1] == len(SKUS) and store.db.execute("select status from culver.runs where id = %s", [run_id]).fetchone()[0] != "running":
         continue  # it finished before it could be killed
     asked, read = len(open(meter.name).readlines()), Counter(Service.calls)
     res = core(url, meter.name).handle(REQ, run_id)
     calls = [int(x) for x in open(meter.name).readlines()]
     checks = sum((Counter(Service.calls) - read).values()) - (len(SKUS) - saved[-1])
-    rows = [s for s, in store.db.execute("select step->>'input' from backbone.steps where run_id = %s", [run_id])]
+    rows = [s for s, in store.db.execute("select step->>'input' from culver.steps where run_id = %s", [run_id])]
     trials.append({"finished_steps_when_killed": saved, "finished": res.status == "answered" and len(res.evidence) == len(SKUS),
                    "asked_again": [c for c in calls[asked:] if c < saved[-1]], "stored_twice": len(rows) - len(set(rows)), "read_again_as_a_check": checks,
                    "spent": round(len(calls) * PRICE, 4), "reported": res.cost_usd, "limit": REQ.limits.cost_usd,

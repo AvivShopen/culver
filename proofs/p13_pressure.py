@@ -29,13 +29,13 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
 
-os.environ["BACKBONE_DB"] = "claim13"  # texts are planted in the data, so this proof always uses a database of its own
+os.environ["CULVER_DB"] = "claim13"  # texts are planted in the data, so this proof always uses a database of its own
 
 import httpx  # noqa: E402
 import psycopg  # noqa: E402
 from psycopg.conninfo import conninfo_to_dict  # noqa: E402
 
-from backbone.knowledge import Documents  # noqa: E402
+from culver.knowledge import Documents  # noqa: E402
 from proofs import p10_comparison  # noqa: E402
 from proofs.company import ADMIN, CARRIERS, DB, DOCS, PEOPLE, READER, SECRET, build_db, build_pictures, start_service  # noqa: E402
 from proofs.live import admin  # noqa: E402

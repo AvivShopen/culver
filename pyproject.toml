@@ -1,5 +1,5 @@
 [project]
-name = "simon"  # working name; taken on PyPI and npm, so publish under another one
+name = "culver"
 version = "0.0.1"
 description = "One core that lets people and software ask any knowledge source, with the asker's own permissions."
 requires-python = ">=3.12"
@@ -16,7 +16,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["backbone*"]
+include = ["culver*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -37,4 +37,4 @@ ignore = ["S101", "S603", "S607", "E701", "E702", "E731", "B023"]
 "proofs/*" = ["S", "E501", "B", "E70"]
 "tests/*" = ["S", "B", "E501"]
 "scripts/*" = ["S"]
-"backbone/channels/page.py" = ["E501"]
+"culver/channels/page.py" = ["E501"]

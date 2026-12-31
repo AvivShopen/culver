@@ -1,10 +1,10 @@
 import pytest
 from starlette.testclient import TestClient
 
-from backbone.channels import make_app
-from backbone.core import Caller, Core, Result
-from backbone.models import Scripted
-from backbone.permissions import Everyone
+from culver.channels import make_app
+from culver.core import Caller, Core, Result
+from culver.models import Scripted
+from culver.permissions import Everyone
 
 
 @pytest.fixture

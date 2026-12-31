@@ -9,16 +9,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import psycopg
 from PIL import Image, ImageDraw, ImageFont
 
-from backbone.core import Caller
-from backbone.knowledge import Documents, Images, Postgres, WebAPI
-from backbone.permissions import RuleFile
+from culver.core import Caller
+from culver.knowledge import Documents, Images, Postgres, WebAPI
+from culver.permissions import RuleFile
 
-HOST = os.environ.get("BACKBONE_PG", "host=127.0.0.1 port=5544")
-DB = os.environ.get("BACKBONE_DB", "company")  # builders working side by side each use their own
+HOST = os.environ.get("CULVER_PG", "host=127.0.0.1 port=5544")
+DB = os.environ.get("CULVER_DB", "company")  # builders working side by side each use their own
 ADMIN, READER = f"{HOST} user=admin dbname={DB}", f"{HOST} user=reader dbname={DB}"
 SECRET = "proof-secret-not-for-production"
 HERE = os.path.dirname(__file__)
-CACHE = os.environ.get("BACKBONE_CACHE", os.path.join(HERE, "..", ".cache"))
+CACHE = os.environ.get("CULVER_CACHE", os.path.join(HERE, "..", ".cache"))
 PICS = os.path.join(CACHE, "pics", DB)
 
 PEOPLE = {

@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: serve_model.sh qwen|llama|gemma PORT THREADS     (local open models, processor only)
-cd "${BACKBONE_CACHE:-$(dirname "$0")/../.cache}" || exit 1
+cd "${CULVER_CACHE:-$(dirname "$0")/../.cache}" || exit 1
 case $1 in
   qwen)  set -- "$2" "$3" -m qwen/raw-3605803b982c ;;
   llama) set -- "$2" "$3" -m llama/v3-91651317fc95 ;;

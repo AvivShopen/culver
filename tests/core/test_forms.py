@@ -4,11 +4,11 @@ import time
 
 import pytest
 
-from backbone import forms
-from backbone.core import Caller, Core, Item, Limits, Request
-from backbone.forms import BadForm, check_form, misfit
-from backbone.models import Scripted
-from backbone.permissions import Everyone
+from culver import forms
+from culver.core import Caller, Core, Item, Limits, Request
+from culver.forms import BadForm, check_form, misfit
+from culver.models import Scripted
+from culver.permissions import Everyone
 
 SLOW = {"type": "string", "pattern": "^(a+)+$"}
 EXPLODES = {"$ref": "#/$defs/a0", "$defs": {"a40": {"type": "string"},

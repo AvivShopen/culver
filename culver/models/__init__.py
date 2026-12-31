@@ -9,7 +9,7 @@ With most(), a request never costs more than its limit. Without it, the core lea
 call is over. It then guesses that the next one costs as much as the dearest so far, so the first call, or one call that
 is dearer than all before, can pass the limit. A model that reports a cost of 0 has no cost limit at all.
 
-A call that fails raises backbone.core.ModelError(message, cost). The asker sees the message, so it must not name
+A call that fails raises culver.core.ModelError(message, cost). The asker sees the message, so it must not name
 addresses. Any other error is logged and shown as "the model did not reply".
 """
 from .claude import Claude

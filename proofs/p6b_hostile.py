@@ -22,9 +22,9 @@ from types import SimpleNamespace
 import httpx
 import psycopg
 
-from backbone.core import Core, Item, Limits, Request, SourceError
-from backbone.knowledge import Postgres
-from backbone.models import Scripted
+from culver.core import Core, Item, Limits, Request, SourceError
+from culver.knowledge import Postgres
+from culver.models import Scripted
 from proofs.company import DB, DOCS, HOST, PEOPLE, SECRET, permissions, sources, start_service
 from proofs.report import report
 

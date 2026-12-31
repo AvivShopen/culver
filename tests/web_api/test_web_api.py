@@ -4,8 +4,8 @@ from urllib.parse import unquote
 
 import pytest
 
-from backbone.core import Caller, SourceError
-from backbone.knowledge import WebAPI
+from culver.core import Caller, SourceError
+from culver.knowledge import WebAPI
 from tests.contracts import contract, source_contract
 
 PATHS = [{"id": "shipments", "path": "/shipments/{order_id}", "about": "carrier of an order"}]

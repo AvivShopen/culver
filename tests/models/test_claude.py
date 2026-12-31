@@ -7,10 +7,10 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import anthropic
 import pytest
 
-from backbone.budget import Stop
-from backbone.core import Caller, Core, Limits, ModelError, Request, action_schema
-from backbone.models import Claude, claude
-from backbone.permissions import Everyone
+from culver.budget import Stop
+from culver.core import Caller, Core, Limits, ModelError, Request, action_schema
+from culver.models import Claude, claude
+from culver.permissions import Everyone
 from tests.contracts import contract, model_contract
 
 

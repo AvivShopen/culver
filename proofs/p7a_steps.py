@@ -10,8 +10,8 @@ import random
 import re
 import sys
 
-from backbone.core import Caller, Core, Item, Limits, Request, SourceError
-from backbone.permissions import Everyone
+from culver.core import Caller, Core, Item, Limits, Request, SourceError
+from culver.permissions import Everyone
 from proofs.p1_models import OPEN_MODELS, open_model
 from proofs.report import report
 

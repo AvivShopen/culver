@@ -1,10 +1,10 @@
 """What saved runs rely on: the result of the core, and how the database says that rows were left out."""
 import pytest
 
-from backbone.core import Core, Request
-from backbone.knowledge import Postgres
-from backbone.models import Scripted
-from backbone.runs import Saved, Store
+from culver.core import Core, Request
+from culver.knowledge import Postgres
+from culver.models import Scripted
+from culver.runs import Saved, Store
 from tests.contracts import contract
 
 SQL = "select sku from products order by sku"

@@ -7,8 +7,8 @@ import time
 
 import httpx
 
-from backbone.core import Caller
-from backbone.permissions import OPA, AuthZEN, RuleFile
+from culver.core import Caller
+from culver.permissions import OPA, AuthZEN, RuleFile
 from proofs.company import CACHE as C
 from proofs.company import GRANTS, PEOPLE
 from proofs.report import report

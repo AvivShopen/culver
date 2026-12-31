@@ -6,10 +6,10 @@ from dataclasses import replace
 import psycopg
 import pytest
 
-from backbone.budget import Stop
-from backbone.core import Caller, Core, Item, Limits, Request, SourceError
-from backbone.permissions import Everyone, RuleFile
-from backbone.runs import Attempt, Store
+from culver.budget import Stop
+from culver.core import Caller, Core, Item, Limits, Request, SourceError
+from culver.permissions import Everyone, RuleFile
+from culver.runs import Attempt, Store
 
 ANA = Caller("ana", {"region": "north", "groups": ["hr"]})
 ASKED = Request(ANA, "pay overview")
@@ -70,7 +70,7 @@ def setup(company):
             return Core(model, [self.papers, self.table], permissions or Everyone(), store=store or self.store).handle(req, run_id)
 
         def steps(self, run_id):
-            return self.store.db.execute("select count(*) from backbone.steps where run_id = %s", [run_id]).fetchone()[0]
+            return self.store.db.execute("select count(*) from culver.steps where run_id = %s", [run_id]).fetchone()[0]
 
     return Setup()
 
@@ -130,7 +130,7 @@ def test_a_finished_run_is_never_reopened(setup):
     first = setup.go(Model(fetch("papers", "bands"), ANSWER))
     with pytest.raises(ValueError, match="finished"):
         setup.go(Model({**ANSWER, "output": "other"}), first.run_id)
-    stored = setup.store.db.execute("select status, result->>'output' from backbone.runs where id = %s", [first.run_id]).fetchone()
+    stored = setup.store.db.execute("select status, result->>'output' from culver.runs where id = %s", [first.run_id]).fetchone()
     assert stored == ("answered", "done")
 
 
@@ -158,9 +158,9 @@ def test_only_the_newest_of_two_attempts_goes_on(setup, company):
     newer = setup.go(Model(fetch("papers", "newer"), ANSWER, cost=.02), run_id)
     thread.join()
     assert newer.status == "answered" and results["older"].status == "refused"
-    inputs = [s for s, in setup.store.db.execute("select step->>'input' from backbone.steps where run_id = %s order by n", [run_id])]
+    inputs = [s for s, in setup.store.db.execute("select step->>'input' from culver.steps where run_id = %s order by n", [run_id])]
     assert inputs == ["bands", "newer"]
-    spent = setup.store.db.execute("select sum(spent) from backbone.attempts where run_id = %s", [run_id]).fetchone()[0]
+    spent = setup.store.db.execute("select sum(spent) from culver.attempts where run_id = %s", [run_id]).fetchone()[0]
     assert spent == pytest.approx(.05)  # what the older one had already started is not forgotten
 
 
@@ -300,7 +300,7 @@ def test_an_older_total_never_replaces_a_newer_one():
 
     class Uneven:
         def execute(self, query, args=None):
-            if query.startswith("insert into backbone.attempts"):
+            if query.startswith("insert into culver.attempts"):
                 time.sleep(.002 * (len(written) % 3))
                 written.append(args[1])
             return type("Rows", (), {"rowcount": 1, "fetchone": lambda self: (written[-1],)})()

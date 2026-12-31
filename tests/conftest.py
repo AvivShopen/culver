@@ -3,7 +3,7 @@ import os
 import pytest
 
 worker = os.environ.get("PYTEST_XDIST_WORKER", "gw0")
-os.environ["BACKBONE_DB"] = f"test_{os.getpid() if worker == 'gw0' else os.getppid()}_{worker}"  # nobody shares a test database
+os.environ["CULVER_DB"] = f"test_{os.getpid() if worker == 'gw0' else os.getppid()}_{worker}"  # nobody shares a test database
 
 from proofs import company as _company  # noqa: E402
 

@@ -7,12 +7,12 @@ import httpx
 import pytest
 from jsonschema import Draft202012Validator
 
-from backbone.budget import Stop
-from backbone.core import Caller, Core, Limits, ModelError, Request
-from backbone.models import Claude, OpenAICompatible, Scripted
-from backbone.models._price import Price
-from backbone.permissions import Everyone
-from backbone.prompt import action_schema, one_form_per_action
+from culver.budget import Stop
+from culver.core import Caller, Core, Limits, ModelError, Request
+from culver.models import Claude, OpenAICompatible, Scripted
+from culver.models._price import Price
+from culver.permissions import Everyone
+from culver.prompt import action_schema, one_form_per_action
 from tests.contracts import contract, model_contract
 
 

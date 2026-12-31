@@ -1,11 +1,11 @@
 """What the channels rely on in the core: the request they build and the result they pass on."""
 import pytest
 
-from backbone.channels import cli, make_app
-from backbone.channels.server import answer
-from backbone.core import Caller, Core
-from backbone.models import Scripted
-from backbone.permissions import Everyone
+from culver.channels import cli, make_app
+from culver.channels.server import answer
+from culver.core import Caller, Core
+from culver.models import Scripted
+from culver.permissions import Everyone
 from tests.contracts import contract
 
 ANA = Caller("ana", {"region": "north"})
@@ -32,7 +32,7 @@ def test_a_lowered_limit_reaches_the_core():
 @contract
 @pytest.mark.parametrize("args", [[], ["--json"]])
 def test_the_command_line_shows_the_reply(serve, monkeypatch, capsys, args):
-    monkeypatch.setenv("BACKBONE_KEY", "key-1")
+    monkeypatch.setenv("CULVER_KEY", "key-1")
     with serve(make_app(core(), {"key-1": ANA})) as url:
         assert cli.main(["--url", url, *args, "q"]) == 0
     out = capsys.readouterr().out

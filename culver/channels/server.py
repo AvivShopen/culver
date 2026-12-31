@@ -87,7 +87,7 @@ def make_app(core, keys, saved=None, hosts=()):
         status, reply = await run_in_threadpool(repeat, saved, who(request.headers), request.path_params["name"])
         return JSONResponse(reply, status)
 
-    tools = MCPServer("backbone")
+    tools = MCPServer("culver")
 
     # The key comes from the HTTP header, so the model that calls this tool never sees it.
     @tools.tool(name="ask", description="Ask a question. Returns the answer with its evidence.")

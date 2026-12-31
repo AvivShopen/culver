@@ -1,6 +1,6 @@
 """Ask a running server from the command line.
 
-    BACKBONE_KEY=... python -m backbone.channels.cli "How many pumps are in stock?"
+    CULVER_KEY=... python -m culver.channels.cli "How many pumps are in stock?"
 
 The access key comes only from the environment: other users of a machine can read a program's arguments.
 Exit code: 0 answered, 1 no answer, 2 the server could not be asked.
@@ -40,16 +40,16 @@ def post(url, key, body):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="backbone.channels.cli", description="Ask a running server a question.")
+    p = argparse.ArgumentParser(prog="culver.channels.cli", description="Ask a running server a question.")
     p.add_argument("question")
-    p.add_argument("--url", default=os.environ.get("BACKBONE_URL", "http://127.0.0.1:8000"))
+    p.add_argument("--url", default=os.environ.get("CULVER_URL", "http://127.0.0.1:8000"))
     p.add_argument("--form", metavar="FILE", help="JSON schema that the answer must have")
     p.add_argument("--limit", metavar="NAME=VALUE", action="append", type=limit, help="lower a limit, such as steps=3")
     p.add_argument("--json", action="store_true", help="print the whole reply as JSON")
     args = p.parse_args(argv)
-    key = os.environ.get("BACKBONE_KEY")
+    key = os.environ.get("CULVER_KEY")
     if not key:
-        p.error("set the access key in the environment variable BACKBONE_KEY")
+        p.error("set the access key in the environment variable CULVER_KEY")
 
     body = {"question": args.question}
     if args.limit:

@@ -1,6 +1,6 @@
 import pytest
 
-from backbone.knowledge import Documents
+from culver.knowledge import Documents
 from tests.contracts import contract, source_contract
 
 

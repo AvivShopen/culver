@@ -4,8 +4,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from backbone.core import Caller
-from backbone.permissions import OPA, AuthZEN, RuleFile
+from culver.core import Caller
+from culver.permissions import OPA, AuthZEN, RuleFile
 from tests.contracts import contract, permission_contract
 
 ANA, STRANGER = Caller("ana", {"groups": ["sales"]}), Caller("x")

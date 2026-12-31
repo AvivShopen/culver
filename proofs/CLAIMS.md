@@ -268,3 +268,9 @@ All of it is fixed, and each finding has a test that fails on the code as it was
 fetch up to six things at once and repeat the titles they see: the old code shows 18 of 600 runs something the
 person had lost access to, the new code none. The overwritten total needs exact timing and does not show up in random
 runs; a test forces it. The proof of 6b now also reads what each source says about itself.
+
+## The project got its name, 2026-12-31
+
+The package was called `backbone` until this day and is called `culver` from here on. Records made before keep the old
+name. Only names changed: the package, the settings that begin with `CULVER_`, and the database tables. No rule, pass
+mark or result was touched, and all 484 tests pass as before.

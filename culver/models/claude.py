@@ -1,4 +1,4 @@
-"""Claude, through Anthropic's official library. Needs the extra: pip install backbone[claude]"""
+"""Claude, through Anthropic's official library. Needs the extra: pip install culver[claude]"""
 import json
 import time
 

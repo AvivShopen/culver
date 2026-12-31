@@ -17,9 +17,9 @@ import uvicorn
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
-from backbone.channels import make_app
-from backbone.core import Core
-from backbone.models import Scripted
+from culver.channels import make_app
+from culver.core import Core
+from culver.models import Scripted
 from proofs.company import ADMIN, PEOPLE, RULES, note_order, permissions, sources
 from proofs.report import report
 
@@ -117,7 +117,7 @@ def via_mcp(url, key, body):
 
 
 def via_cli(url, key, body, folder, as_json):
-    args = [sys.executable, "-m", "backbone.channels.cli", "--url", url, *(["--json"] if as_json else [])]
+    args = [sys.executable, "-m", "culver.channels.cli", "--url", url, *(["--json"] if as_json else [])]
     if "schema" in body:
         path = os.path.join(folder, "form.json")
         with open(path, "w", encoding="utf-8") as f:
@@ -125,7 +125,7 @@ def via_cli(url, key, body, folder, as_json):
         args += ["--form", path]
     for name, value in body.get("limits", {}).items():
         args += ["--limit", f"{name}={value}"]
-    env = {**os.environ, "BACKBONE_KEY": key, "PYTHONIOENCODING": "utf-8"}
+    env = {**os.environ, "CULVER_KEY": key, "PYTHONIOENCODING": "utf-8"}
     return subprocess.run([*args, "--", body["question"]], env=env, capture_output=True, encoding="utf-8", timeout=180)
 
 

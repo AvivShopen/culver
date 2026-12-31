@@ -116,7 +116,7 @@ def check_files():
         sys.exit(f"these files must not be published: {found}")
     if found := sorted({p for p in paths("log", "-m", "--no-renames", "--format=", "--name-only", "HEAD") if private(p)}):
         sys.exit(f"these files must not be published, and are still in the history: {found}")
-    if stray := [p for p in listed if p.startswith(("backbone/", "tests/")) and not owners(p, FEATURES)]:
+    if stray := [p for p in listed if p.startswith(("culver/", "tests/")) and not owners(p, FEATURES)]:
         sys.exit(f"these files belong to no feature in features.toml: {stray}")
     named = [x for f in FEATURES.values() for x in f["files"]]
     if gone := [x for x in named if not any(p == x or (x.endswith("/") and p.startswith(x)) for p in listed)]:

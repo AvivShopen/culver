@@ -16,15 +16,15 @@ from .repeat import origin, shaped
 logger = logging.getLogger(__name__)
 
 TABLES = """
-select pg_advisory_xact_lock(hashtext('backbone.tables')); -- servers that start together take turns
-create schema if not exists backbone;
-create table if not exists backbone.runs (id text primary key, caller text, question text, status text default 'running', result jsonb);
-alter table backbone.runs add column if not exists claims jsonb, add column if not exists attempt int not null default 1;
-create table if not exists backbone.attempts
-    (run_id text references backbone.runs, n int, spent float8, seconds float8, primary key (run_id, n));
-create table if not exists backbone.steps (run_id text references backbone.runs, n int, step jsonb, primary key (run_id, n));
-create table if not exists backbone.saved (name text primary key, source text, input text, form jsonb, shape text, approved_by text);
-alter table backbone.saved add column if not exists rules text;
+select pg_advisory_xact_lock(hashtext('culver.tables')); -- servers that start together take turns
+create schema if not exists culver;
+create table if not exists culver.runs (id text primary key, caller text, question text, status text default 'running', result jsonb);
+alter table culver.runs add column if not exists claims jsonb, add column if not exists attempt int not null default 1;
+create table if not exists culver.attempts
+    (run_id text references culver.runs, n int, spent float8, seconds float8, primary key (run_id, n));
+create table if not exists culver.steps (run_id text references culver.runs, n int, step jsonb, primary key (run_id, n));
+create table if not exists culver.saved (name text primary key, source text, input text, form jsonb, shape text, approved_by text);
+alter table culver.saved add column if not exists rules text;
 """
 UNFINISHED = ["running", "limit", "model_error"]
 
@@ -72,13 +72,13 @@ class Store:
         who = (_storable(req.caller.id), _storable(req.caller.claims), _storable(req.question))
         if run_id is None:
             run_id = uuid.uuid4().hex
-            self.db.execute("insert into backbone.runs (id, caller, claims, question) values (%s, %s, %s, %s) on conflict (id) do nothing",
+            self.db.execute("insert into culver.runs (id, caller, claims, question) values (%s, %s, %s, %s) on conflict (id) do nothing",
                             [run_id, who[0], json.dumps(who[1]), who[2]])
             return Attempt(self.db, run_id, 1)
         run_id = _storable(str(run_id))
-        if self.db.execute("select caller, claims, question from backbone.runs where id = %s", [run_id]).fetchone() != who:
+        if self.db.execute("select caller, claims, question from culver.runs where id = %s", [run_id]).fetchone() != who:
             raise PermissionError("this run belongs to a different caller or question, or what is known about the caller has changed")
-        taken = self.db.execute("update backbone.runs set attempt = attempt + 1, status = 'running' where id = %s and status = any(%s) "
+        taken = self.db.execute("update culver.runs set attempt = attempt + 1, status = 'running' where id = %s and status = any(%s) "
                                 "returning attempt", [run_id, UNFINISHED]).fetchone()
         if not taken:
             raise ValueError("this run is finished; ask again to get a new answer")
@@ -94,8 +94,8 @@ class Attempt:
         self.steps, self.spent, self.seconds, self.mine = [], 0.0, 0.0, 0.0
         self.lock = threading.Lock()
         if n > 1:
-            self.steps = [s for s, in db.execute("select step from backbone.steps where run_id = %s order by n", [run_id])]
-            self.spent, self.seconds = db.execute("select coalesce(sum(spent), 0), coalesce(sum(seconds), 0) from backbone.attempts "
+            self.steps = [s for s, in db.execute("select step from culver.steps where run_id = %s order by n", [run_id])]
+            self.spent, self.seconds = db.execute("select coalesce(sum(spent), 0), coalesce(sum(seconds), 0) from culver.attempts "
                                                   "where run_id = %s", [run_id]).fetchone()
 
     def _newest(self, written):
@@ -108,27 +108,27 @@ class Attempt:
         with self.lock:  # or an older total could be written over a newer one
             self.mine += dollars
             written = self.db.execute(
-                "insert into backbone.attempts select id, %s, %s, %s from backbone.runs where id = %s and (attempt = %s or %s) for share "
+                "insert into culver.attempts select id, %s, %s, %s from culver.runs where id = %s and (attempt = %s or %s) for share "
                 "on conflict (run_id, n) do update set spent = excluded.spent, seconds = excluded.seconds",
                 [self.n, self.mine, max(seconds - self.seconds, 0.0), self.run_id, self.n, settle])
             if not written.rowcount:
                 self.mine -= dollars  # the call will not be made
             self._newest(written)
-            return self.db.execute("select sum(spent) from backbone.attempts where run_id = %s", [self.run_id]).fetchone()[0]
+            return self.db.execute("select sum(spent) from culver.attempts where run_id = %s", [self.run_id]).fetchone()[0]
 
     def add(self, n, step, seconds):
         self.spend(0.0, seconds)
         self._newest(self.db.execute(
-            "insert into backbone.steps select id, %s, %s from backbone.runs where id = %s and attempt = %s for share "
+            "insert into culver.steps select id, %s, %s from culver.runs where id = %s and attempt = %s for share "
             "on conflict (run_id, n) do update set step = excluded.step", [n, json.dumps(_storable(step)), self.run_id, self.n]))
 
     def forget_after(self, n):
-        self.db.execute("delete from backbone.steps s using backbone.runs r "
+        self.db.execute("delete from culver.steps s using culver.runs r "
                         "where r.id = %s and r.attempt = %s and s.run_id = r.id and s.n > %s", [self.run_id, self.n, n])
 
     def close(self, result):
         self.spend(0.0, result.seconds, settle=True)  # time counts too when the last call failed and cost nothing
-        self.db.execute("update backbone.runs set status = %s, result = %s where id = %s and attempt = %s",
+        self.db.execute("update culver.runs set status = %s, result = %s where id = %s and attempt = %s",
                         [result.status, json.dumps(_storable(result.public())), self.run_id, self.n])
 
 
@@ -150,7 +150,7 @@ class Saved:
         if schema is not None:
             check_form(schema)
         added = self.db.execute(
-            "insert into backbone.saved (name, source, input, form, shape, approved_by, rules) values (%s, %s, %s, %s, %s, %s, %s) "
+            "insert into culver.saved (name, source, input, form, shape, approved_by, rules) values (%s, %s, %s, %s, %s, %s, %s) "
             "on conflict (name) do update set source = excluded.source, input = excluded.input, form = excluded.form, "
             "shape = excluded.shape, approved_by = excluded.approved_by, rules = excluded.rules where %s",
             [name, source, text, json.dumps(schema), shape, approved_by, self._rules(), replace]).rowcount
@@ -158,7 +158,7 @@ class Saved:
             raise ValueError("there is already a saved answer with that name")
 
     def run(self, name, caller):
-        row = self.db.execute("select source, input, form, shape, rules from backbone.saved where name = %s", [_storable(name)]).fetchone()
+        row = self.db.execute("select source, input, form, shape, rules from culver.saved where name = %s", [_storable(name)]).fetchone()
         if not row:
             return Result("invalid", reason="no saved answer with that name")
         source, text, schema, shape, rules = row

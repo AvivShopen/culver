@@ -7,8 +7,8 @@ written before the first run. Drafts cost money.
 import datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 
-from backbone.core import Request
-from backbone.runs import Saved
+from culver.core import Request
+from culver.runs import Saved
 from proofs.claude_cli import ClaudeCLI
 from proofs.company import ADMIN, PEOPLE, build_db, build_pictures
 from proofs.live import CHEAP, admin, company_core

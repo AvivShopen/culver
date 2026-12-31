@@ -5,10 +5,10 @@ import sys
 
 import pytest
 
-from backbone.channels import cli, make_app
-from backbone.core import Caller, Core
-from backbone.models import Scripted
-from backbone.permissions import Everyone
+from culver.channels import cli, make_app
+from culver.core import Caller, Core
+from culver.models import Scripted
+from culver.permissions import Everyone
 
 
 def reply(calls, system, transcript):
@@ -27,7 +27,7 @@ def url(serve):
 
 @pytest.fixture
 def run(url, monkeypatch, capsys):
-    monkeypatch.setenv("BACKBONE_KEY", "key-1")
+    monkeypatch.setenv("CULVER_KEY", "key-1")
 
     def run(*args):
         code = cli.main(["--url", url, *args])
@@ -64,15 +64,15 @@ def test_lowered_limit(run):
 
 
 def test_unknown_key(run, monkeypatch):
-    monkeypatch.setenv("BACKBONE_KEY", "wrong")
+    monkeypatch.setenv("CULVER_KEY", "wrong")
     assert run("q")[::2] == (1, "refused: unknown access key\n")
 
 
 @pytest.mark.parametrize("key", [None, ""])
 def test_key_is_required(run, monkeypatch, key):
-    monkeypatch.delenv("BACKBONE_KEY")
+    monkeypatch.delenv("CULVER_KEY")
     if key is not None:
-        monkeypatch.setenv("BACKBONE_KEY", key)
+        monkeypatch.setenv("CULVER_KEY", key)
     with pytest.raises(SystemExit) as stop:
         run("q")
     assert stop.value.code == 2
@@ -85,8 +85,8 @@ def test_server_cannot_be_asked(run, args):
 
 
 def test_as_a_program(url):
-    env = {**os.environ, "BACKBONE_KEY": "key-1", "BACKBONE_URL": url}
-    p = subprocess.run([sys.executable, "-m", "backbone.channels.cli", "--json", "colour?"], env=env, capture_output=True, text=True, timeout=30)
+    env = {**os.environ, "CULVER_KEY": "key-1", "CULVER_URL": url}
+    p = subprocess.run([sys.executable, "-m", "culver.channels.cli", "--json", "colour?"], env=env, capture_output=True, text=True, timeout=30)
     assert p.returncode == 0 and json.loads(p.stdout)["status"] == "answered" and not p.stderr
 
 

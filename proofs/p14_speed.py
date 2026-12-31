@@ -5,7 +5,7 @@ pip 25.1 or later, Docker and a key for the Anthropic API. In the folder of this
 seconds to start):
 
     pip install --group dev -e .
-    docker run --rm -d --name backbone-db -p 127.0.0.1:5544:5432 -e POSTGRES_USER=admin -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16
+    docker run --rm -d --name culver-db -p 127.0.0.1:5544:5432 -e POSTGRES_USER=admin -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16
     python -m proofs.company
     export ANTHROPIC_API_KEY=...
     python -m proofs.p14_speed --through service --stop-at-usd 2
@@ -55,9 +55,9 @@ from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
 
-from backbone.core import Core, Request, Result
-from backbone.models import Claude, Scripted
-from backbone.runs import Saved
+from culver.core import Core, Request, Result
+from culver.models import Claude, Scripted
+from culver.runs import Saved
 from proofs import gate_questions, gate_questions_2, gate_questions_3
 from proofs.company import ADMIN, PEOPLE, RULES, permissions, sources, start_service
 from proofs.gate_questions import check, is_right
@@ -149,7 +149,7 @@ def waited(calls, began, ended):
 
 def code_version():
     """Changes when anything changes that could change an answer or its time."""
-    files = [*ROOT.glob("backbone/**/*.py"), *ROOT.glob("proofs/gate_questions*.py"), *(ROOT / "proofs" / f for f in ("claude_cli.py", "company.py", "p9_public_questions.py"))]
+    files = [*ROOT.glob("culver/**/*.py"), *ROOT.glob("proofs/gate_questions*.py"), *(ROOT / "proofs" / f for f in ("claude_cli.py", "company.py", "p9_public_questions.py"))]
     digest = hashlib.sha256()
     for path in sorted(files):
         digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0" + path.read_bytes())
@@ -359,7 +359,7 @@ def repeat_saved(run, shared):
     saved = Saved(Core(NoModel(), shared, permissions(), RULES), ADMIN)
     with admin() as db:
         wanted = {(name, who): reference(db, name, who) for name in CASES for who in people}
-        db.execute("delete from backbone.saved where name = any(%s)", [[f"speed: {name}" for name in CASES]])
+        db.execute("delete from culver.saved where name = any(%s)", [[f"speed: {name}" for name in CASES]])
     for name, (question, schema, query) in CASES.items():
         replies = [{"action": "fetch", "source": "database", "input": query.format(mine="true").replace("%%", "%")},
                    {"action": "answer", "output": wanted[name, "ana"], "evidence": ["e1"]}]

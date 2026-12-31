@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 
-from backbone.core import Core, Limits, Request
+from culver.core import Core, Limits, Request
 from proofs.company import ADMIN, PEOPLE, RULES, permissions, sources
 from proofs.questions import right
 

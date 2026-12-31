@@ -6,8 +6,8 @@ import time
 import psycopg
 import pytest
 
-from backbone.core import Caller, SourceError
-from backbone.knowledge import Postgres
+from culver.core import Caller, SourceError
+from culver.knowledge import Postgres
 from tests.contracts import contract, source_contract
 
 

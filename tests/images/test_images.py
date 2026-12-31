@@ -1,7 +1,7 @@
-from backbone.core import Caller, Core, Limits, Request
-from backbone.knowledge import Images
-from backbone.models import Scripted
-from backbone.permissions import Everyone
+from culver.core import Caller, Core, Limits, Request
+from culver.knowledge import Images
+from culver.models import Scripted
+from culver.permissions import Everyone
 from tests.contracts import contract, source_contract
 
 

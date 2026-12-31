@@ -3,9 +3,9 @@ import time
 
 import pytest
 
-from backbone.core import Caller, Core, Item, Limits, ModelError, Request, SourceError
-from backbone.models import Scripted
-from backbone.permissions import Everyone
+from culver.core import Caller, Core, Item, Limits, ModelError, Request, SourceError
+from culver.models import Scripted
+from culver.permissions import Everyone
 
 FETCH = {"action": "fetch", "source": "facts", "input": "x"}
 

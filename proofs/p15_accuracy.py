@@ -31,9 +31,9 @@ import random
 from collections import Counter, defaultdict
 from functools import partial
 
-from backbone.core import Caller, Core, Request
-from backbone.knowledge import Postgres
-from backbone.permissions import Everyone
+from culver.core import Caller, Core, Request
+from culver.knowledge import Postgres
+from culver.permissions import Everyone
 from proofs import p9_public_questions as public_set
 from proofs.company import sources, start_service
 from proofs.gate_questions import check, plain

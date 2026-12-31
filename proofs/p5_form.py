@@ -13,9 +13,9 @@ from collections import Counter
 import fastjsonschema  # a different checker from the one the core uses
 import psycopg
 
-from backbone.core import Caller, Core, Item, Limits, Request
-from backbone.models import Scripted
-from backbone.permissions import Everyone
+from culver.core import Caller, Core, Item, Limits, Request
+from culver.models import Scripted
+from culver.permissions import Everyone
 from proofs import p4_channels, p8_saved, p9_public_questions, p10_comparison, p13_pressure
 from proofs.company import ADMIN, note_order
 from proofs.questions import thirty, twenty

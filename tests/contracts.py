@@ -2,7 +2,7 @@
 import jsonschema
 import pytest
 
-from backbone.core import Item, SourceError
+from culver.core import Item, SourceError
 
 FORM = {"type": "object", "properties": {"action": {"type": "string"}}, "required": ["action"]}
 

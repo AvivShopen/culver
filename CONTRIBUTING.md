@@ -2,7 +2,7 @@
 
 ## Where things go
 
-Every request takes one path, in `backbone/core.py`. Everything else is a feature that plugs into it:
+Every request takes one path, in `culver/core.py`. Everything else is a feature that plugs into it:
 models, kinds of knowledge, permission systems, channels and saved runs. `features.toml` lists each
 feature, the files it owns and where its tests are.
 
@@ -11,7 +11,7 @@ If you need a change in the core, make that a separate change first.
 
 ## Adding an adapter
 
-1. Read the contract at the top of the package, such as `backbone/knowledge/__init__.py`.
+1. Read the contract at the top of the package, such as `culver/knowledge/__init__.py`.
 2. Write the adapter in its own file and add it to `features.toml`.
 3. Add `tests/<feature>/` and call the shared contract from `tests/contracts.py`. Mark it `@contract`.
    Every feature but the core needs at least one short test with this mark, for what it relies on.
@@ -29,7 +29,7 @@ A change to a feature that others are built on (`contracts = true`), to the chec
 feature, such as the dependencies, also runs the core tests and every feature's contract tests.
 
 A feature must finish within 60 seconds and everything within 5 minutes. A slower run fails, so the
-project stays fast as it grows. Tests need PostgreSQL 16; set `BACKBONE_PG` to its host and port.
+project stays fast as it grows. Tests need PostgreSQL 16; set `CULVER_PG` to its host and port.
 Tests never call a paid model. Checks that do live in `proofs/`.
 
 ## Proofs

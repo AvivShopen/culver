@@ -2,10 +2,10 @@ from dataclasses import asdict, replace
 
 import pytest
 
-from backbone.core import Caller, Core, Request, Result, SourceError, today
-from backbone.forms import BadForm
-from backbone.models import Scripted
-from backbone.runs import Saved, Store
+from culver.core import Caller, Core, Request, Result, SourceError, today
+from culver.forms import BadForm
+from culver.models import Scripted
+from culver.runs import Saved, Store
 
 FORM = {"type": "array", "items": {"type": "object", "properties": {"region": {"type": "string"}, "n": {"type": "integer"}}, "required": ["region", "n"]}}
 SQL = "select region, count(*) as n from customers group by region order by region"
@@ -13,7 +13,7 @@ SQL = "select region, count(*) as n from customers group by region order by regi
 
 @pytest.fixture
 def core(company):
-    from backbone.knowledge import Postgres
+    from culver.knowledge import Postgres
 
     db = Postgres(company.READER, company.SECRET, open_tables=["products"])
 

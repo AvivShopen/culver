@@ -3,7 +3,7 @@ import json
 import subprocess
 import tempfile
 
-from backbone.models._image import read_image
+from culver.models._image import read_image
 
 
 class ClaudeCLI:
@@ -11,7 +11,7 @@ class ClaudeCLI:
 
     def __init__(self, model="claude-haiku-5-5", timeout=120, effort=None):
         self.model, self.timeout, self.effort = model, timeout, effort
-        self.cwd = tempfile.mkdtemp(prefix="backbone-")
+        self.cwd = tempfile.mkdtemp(prefix="culver-")
 
     def _call(self, system, schema, stdin, extra=()):
         cmd = ["claude", "-p", "--model", self.model, "--system-prompt", system, "--tools", "",

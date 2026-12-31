@@ -6,10 +6,10 @@ import pytest
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
-from backbone.channels import make_app
-from backbone.core import Caller, Core
-from backbone.models import Scripted
-from backbone.permissions import Everyone
+from culver.channels import make_app
+from culver.core import Caller, Core
+from culver.models import Scripted
+from culver.permissions import Everyone
 
 
 def reply(calls, system, transcript):

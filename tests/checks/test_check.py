@@ -13,12 +13,12 @@ CONFIG = """[limits]
 feature_seconds = 60
 everything_seconds = 300
 [features.core]
-files = ["backbone/core.py"]
+files = ["culver/core.py"]
 contracts = true
 [features.one]
-files = ["backbone/one.py"]
+files = ["culver/one.py"]
 [features.two]
-files = ["backbone/two.py"]
+files = ["culver/two.py"]
 [features.checks]
 files = ["scripts/check.py"]
 contracts = true
@@ -38,7 +38,7 @@ class Repo:
         self.write(".gitignore", "__pycache__/\n.*_cache/\n")
         for name in ALL:
             if name != "checks":
-                self.write(f"backbone/{name}.py", f"# {name}\n")
+                self.write(f"culver/{name}.py", f"# {name}\n")
             self.write(f"tests/{name}/test_{name}.py", TEST)
         self.commit()
 
@@ -81,17 +81,17 @@ def repo(tmp_path, monkeypatch):
 def test_a_branch_checks_what_it_changed(repo):
     repo.git("checkout", "-q", "-b", "work")
     assert repo.changed() == set()
-    repo.write("backbone/one.py")
+    repo.write("culver/one.py")
     assert repo.changed() == {"one"}
     repo.commit()
-    repo.write("backbone/two.py")  # not committed yet
+    repo.write("culver/two.py")  # not committed yet
     assert repo.changed() == {"one", "two"}
 
 
 def test_commits_made_on_main_are_compared_with_what_was_there(repo):
-    repo.write("backbone/one.py")
+    repo.write("culver/one.py")
     first = repo.commit()
-    repo.write("backbone/two.py")
+    repo.write("culver/two.py")
     repo.commit()
     assert repo.changed() == repo.changed("main") == {"one", "two"}  # no origin: everything since this version was set
     repo.git("update-ref", "refs/remotes/origin/main", first)
@@ -101,7 +101,7 @@ def test_commits_made_on_main_are_compared_with_what_was_there(repo):
 @pytest.mark.parametrize("base", ["", "0" * 40, "1234567890" * 4])  # a new branch, or a commit that is gone
 def test_a_base_that_cannot_be_used(repo, base):
     repo.git("checkout", "-q", "-b", "work")
-    repo.write("backbone/one.py")
+    repo.write("culver/one.py")
     repo.commit()
     assert repo.changed(base) == {"one"}
     repo.git("checkout", "-q", "main")
@@ -111,7 +111,7 @@ def test_a_base_that_cannot_be_used(repo, base):
 def test_a_mistyped_base_and_a_shallow_clone_fail(repo, tmp_path):
     with pytest.raises(SystemExit, match="unknown commit"):
         repo.changed("mian")
-    repo.write("backbone/one.py")
+    repo.write("culver/one.py")
     repo.commit()
     subprocess.run(["git", "clone", "-q", "--depth", "1", repo.root.as_uri(), str(tmp_path / "shallow")], check=True)
     repo.root = tmp_path / "shallow"
@@ -121,7 +121,7 @@ def test_a_mistyped_base_and_a_shallow_clone_fail(repo, tmp_path):
 
 def test_moving_history_backwards_is_a_change(repo):
     old = repo.git("rev-parse", "HEAD")
-    repo.write("backbone/one.py")
+    repo.write("culver/one.py")
     later = repo.commit()
     repo.git("reset", "-q", "--hard", old)
     assert repo.changed(later) == {"one"}
@@ -129,20 +129,20 @@ def test_moving_history_backwards_is_a_change(repo):
 
 def test_both_ends_of_a_move_and_every_deletion_count(repo):
     repo.git("checkout", "-q", "-b", "work")
-    repo.git("mv", "backbone/one.py", "backbone/moved.py")
-    repo.write("features.toml", CONFIG.replace('"backbone/two.py"', '"backbone/two.py", "backbone/moved.py"')
-               .replace('"backbone/one.py"', '"backbone/none.py"'))
+    repo.git("mv", "culver/one.py", "culver/moved.py")
+    repo.write("features.toml", CONFIG.replace('"culver/two.py"', '"culver/two.py", "culver/moved.py"')
+               .replace('"culver/one.py"', '"culver/none.py"'))
     assert {"one", "two"} <= repo.changed()
     repo.git("reset", "-q", "--hard")
-    (repo.root / "backbone/two.py").unlink()
+    (repo.root / "culver/two.py").unlink()
     assert repo.changed() == {"two"}
 
 
 def test_a_change_undone_on_disk_but_committed_counts(repo):
     repo.git("checkout", "-q", "-b", "work")
-    repo.write("backbone/one.py")
+    repo.write("culver/one.py")
     repo.commit()
-    repo.write("backbone/one.py", "# one\n")
+    repo.write("culver/one.py", "# one\n")
     assert repo.changed() == {"one"}
 
 
@@ -164,11 +164,11 @@ def test_documents_change_nothing_and_a_new_version_changes_everything(repo):
 
 
 def test_names_with_accents_and_spaces(repo):
-    repo.write("features.toml", CONFIG.replace('"backbone/one.py"', '"backbone/one.py", "backbone/sub/"'))
-    repo.write("backbone/sub/a.py")
+    repo.write("features.toml", CONFIG.replace('"culver/one.py"', '"culver/one.py", "culver/sub/"'))
+    repo.write("culver/sub/a.py")
     repo.commit()
     repo.git("checkout", "-q", "-b", "work")
-    repo.write("backbone/sub/é t.txt")
+    repo.write("culver/sub/é t.txt")
     assert repo.changed() == {"one"}
     repo.write("notes é/CLAUDE.md")
     repo.commit()
@@ -191,9 +191,9 @@ def test_a_private_file_stays_refused_while_it_is_in_the_history(repo):
 
 
 def test_a_feature_whose_files_are_gone_fails(repo):
-    (repo.root / "backbone/two.py").unlink()
+    (repo.root / "culver/two.py").unlink()
     code, out = repo.run("one")
-    assert code == 1 and "do not exist: ['backbone/two.py']" in out
+    assert code == 1 and "do not exist: ['culver/two.py']" in out
 
 
 @pytest.mark.parametrize(("text", "args", "complaint"), [
@@ -210,7 +210,7 @@ def test_a_whole_run(repo):
     repo.write("tests/two/test_two.py", TEST + "\n\ndef test_not_a_contract():\n    raise AssertionError\n")
     repo.commit()
     repo.git("checkout", "-q", "-b", "work")
-    repo.write("backbone/core.py")
+    repo.write("culver/core.py")
     code, out = repo.run("--changed")
     assert code == 0, out  # of two, which did not change, only the contract test ran
     assert "checked core and the contracts of checks, one, two" in out

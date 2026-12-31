@@ -4,10 +4,10 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from backbone.budget import Budget, Stop
-from backbone.core import Caller, Core, Item, Limits, Request, SourceError, tells, today
-from backbone.models import Scripted
-from backbone.permissions import Everyone, RuleFile
+from culver.budget import Budget, Stop
+from culver.core import Caller, Core, Item, Limits, Request, SourceError, tells, today
+from culver.models import Scripted
+from culver.permissions import Everyone, RuleFile
 
 TOTAL = {"type": "object", "properties": {"total": {"type": "number"}}, "required": ["total"]}
 FETCH = {"action": "fetch", "source": "facts", "input": "x"}
