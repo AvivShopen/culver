@@ -19,6 +19,8 @@ If you need a change in the core, make that a separate change first.
 
 ## Checks
 
+Set up once with `uv sync --group dev`, then `source .venv/bin/activate`.
+
     python scripts/check.py <feature>     while you work
     python scripts/check.py --changed     before you push: only what you changed
     python scripts/check.py --all         only when the version changes

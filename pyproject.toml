@@ -3,6 +3,9 @@ name = "culver"
 version = "0.0.1"
 description = "One core that lets people and software ask any knowledge source, with the asker's own permissions."
 requires-python = ">=3.12"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 dependencies = ["httpx>=0.28", "jsonschema>=4.23", "mcp>=2.4,<3", "psycopg[binary]>=3.2", "starlette>=1.0", "uvicorn>=0.40"]
 
 [project.optional-dependencies]
@@ -10,6 +13,9 @@ claude = ["anthropic>=2.25,<3"]
 
 [dependency-groups]
 dev = ["anthropic>=2.25,<3", "fastjsonschema>=2.21", "pandas>=3,<4", "pillow>=11", "pytest>=9", "pytest-xdist>=3.8", "ruff>=0.17"]
+
+[tool.uv]
+default-groups = []  # people who only use it need none of the tools for building it
 
 [build-system]
 requires = ["setuptools>=77"]

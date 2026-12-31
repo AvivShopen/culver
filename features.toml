@@ -36,6 +36,9 @@ files = ["culver/runs.py"]
 [features.channels]
 files = ["culver/channels/"]
 
+[features.examples]
+files = ["examples/"]
+
 [features.gate]
 # The scripts that decide whether speed and accuracy are good enough. A mistake there would make every result worthless.
 files = ["proofs/p14_speed.py", "proofs/p15_accuracy.py", "proofs/gate_questions.py", "proofs/claude_cli.py", "proofs/gate_questions_2.py", "proofs/gate_questions_3.py"]
